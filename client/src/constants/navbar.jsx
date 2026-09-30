@@ -1,142 +1,172 @@
 import React, { useState } from "react";
+import PNGlogo from "../assets/images/logo/pngLogo.png";
+
+// Poppins font family constant for use throughout the application
+export const poppinsFont = '"Poppins", sans-serif';
 
 const Navbar = () => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navLinks = [
-    { name: "Quiz", href: "#" },
-    { name: "Retreats", href: "#" },
-    { name: "Packages", href: "#" },
-    { name: "Coaches", href: "#" },
-    { name: "Resources", href: "#" },
-    { name: "About Us", href: "#" },
-    { name: "Contacts", href: "#" },
+    { label: "Home", href: "#" },
+    { label: "Universities", href: "#universities" },
+    { label: "Research", href: "#research" },
+    { label: "Services", href: "#services" },
+    { label: "Guides", href: "#guides" },
   ];
 
   return (
-    <nav className="absolute top-0 left-0 w-full z-50 px-screen py-mid md:py-large font-sans">
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
+    <header className="w-full bg-background">
+      <nav className="mx-auto flex h-20 max-w-360 items-center justify-between px-6 lg:px-12 xl:px-16">
+
         
-        {/* Left Side: Brand Logo & Search */}
-        <div className="flex items-center gap-large">
-          <a href="#" className="flex items-center gap-small text-surface font-bold text-subheading tracking-wide">
-            {/* Globe Icon SVG */}
-            <svg
-              className="w-6 h-6 text-primarylight"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
+        {/* ================= LOGO ================= */}
+        <a
+          href="/"
+          className="flex items-center gap-3 shrink-0"
+          aria-label="Abrovia Home"
+        >
+          {/* Logo Mark */}
+          <div className="relative flex h-11 w-11 items-center justify-center">
+            <img src={PNGlogo} alt="Abrovia Logo" className="h-full w-full object-contain" />
+          </div>
+
+          {/* Brand */}
+          <div className="leading-none">
+            <div className="font-sans text-[22px] font-black tracking-[-0.5px]">
+              Abrovia
+            </div>
+
+            <div className="mt-1 hidden text-[10px] font-medium tracking-wide text-mutedtext sm:block">
+              Your Study Abroad Partner
+            </div>
+          </div>
+        </a>
+
+        {/* ================= DESKTOP NAV ================= */}
+        <div className="hidden items-center gap-8 lg:flex">
+          {navLinks.map((link, index) => (
+            <a
+              key={link.label}
+              href={link.href}
+              className={`relative py-2 text-[14px] font-medium transition-colors duration-200 ${
+                index === 0
+                  ? "text-primary"
+                  : "text-text hover:text-primary"
+              }`}
             >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="2" y1="12" x2="22" y2="12" />
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-            </svg>
-            <span>Abrovia</span>
+              {link.label}
+
+              {index === 0 && (
+                <span className="absolute -bottom-0.5 left-0 h-0.5 w-full rounded-full bg-primary" />
+              )}
+            </a>
+          ))}
+        </div>
+
+        {/* ================= DESKTOP ACTIONS ================= */}
+        <div className="hidden items-center gap-3 lg:flex">
+          <a
+            href="/login"
+            className="flex h-11 items-center justify-center rounded-[20px] border border-border bg-white px-6 text-[14px] font-medium text-text transition-all duration-200 hover:border-primary hover:text-primary"
+          >
+            Sign In
           </a>
 
-          {/* Search Bar - Hidden on small mobile screens */}
-          <div className="hidden sm:flex items-center gap-small text-surface/80 bg-surface/10 hover:bg-surface/20 transition-all duration-200 px-mid py-extrasmall rounded-full border border-surface/20 cursor-pointer backdrop-blur-md">
-            {/* Search Icon SVG */}
+          <a
+            href="/register"
+            className="group flex h-11 items-center gap-2 rounded-[20px] bg-primary px-6 text-[14px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-primarydark"
+          >
+            Get Started
+
             <svg
-              className="w-4 h-4 text-surface/80"
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+              viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              viewBox="0 0 24 24"
             >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
             </svg>
-            <span className="text-description font-normal">Search</span>
-          </div>
+          </a>
         </div>
 
-        {/* Desktop Navigation Links */}
-        <div className="hidden lg:flex items-center gap-large">
-          {navLinks.map((link, index) => (
-            <a
-              key={index}
-              href={link.href}
-              className="text-description text-surface/90 hover:text-surface transition-colors duration-200 font-medium"
+        {/* ================= MOBILE MENU BUTTON ================= */}
+        <button
+          type="button"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-white lg:hidden"
+          aria-label="Toggle navigation"
+          aria-expanded={isMenuOpen}
+        >
+          {isMenuOpen ? (
+            <svg
+              className="h-5 w-5 text-text"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
             >
-              {link.name}
-            </a>
-          ))}
-        </div>
+              <path d="M6 6l12 12" />
+              <path d="M18 6 6 18" />
+            </svg>
+          ) : (
+            <svg
+              className="h-5 w-5 text-text"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M4 7h16" />
+              <path d="M4 12h16" />
+              <path d="M4 17h16" />
+            </svg>
+          )}
+        </button>
+      </nav>
 
-        {/* Mobile Menu Button */}
-        <div className="lg:hidden flex items-center gap-mid">
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="text-surface focus:outline-none p-extrasmall"
-            aria-label="Toggle menu"
-          >
-            {isMobileMenuOpen ? (
-              /* Close (X) Icon SVG */
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
+      {/* ================= MOBILE MENU ================= */}
+      <div
+        className={`overflow-hidden border-b border-border bg-white transition-all duration-300 lg:hidden ${
+          isMenuOpen
+            ? "max-h-105 opacity-100"
+            : "max-h-0 opacity-0"
+        }`}
+      >
+        <div className="mx-auto max-w-360 px-screen pb-6 pt-2">
+          <div className="flex flex-col">
+            {navLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={() => setIsMenuOpen(false)}
+                className="border-b border-border py-4 text-[15px] font-medium text-text transition-colors hover:text-primary"
               >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            ) : (
-              /* Menu (Hamburger) Icon SVG */
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
+                {link.label}
+              </a>
+            ))}
+
+            <div className="mt-5 flex gap-3">
+              <a
+                href="/login"
+                className="flex h-11 flex-1 items-center justify-center rounded-[20px] border border-border text-[14px] font-medium text-text"
               >
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
-            )}
-          </button>
+                Sign In
+              </a>
+
+              <a
+                href="/register"
+                className="flex h-11 flex-1 items-center justify-center rounded-[20px] bg-primary text-[14px] font-semibold text-white"
+              >
+                Get Started
+              </a>
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* Mobile Drawer Navigation */}
-      {isMobileMenuOpen && (
-        <div className="lg:hidden absolute top-full left-0 w-full bg-text/95 backdrop-blur-lg border-b border-border/10 py-large px-screen flex flex-col gap-mid shadow-lg">
-          {/* Search bar inside mobile menu */}
-          <div className="flex items-center gap-small text-surface/80 bg-surface/10 px-mid py-small rounded-lg mb-small border border-surface/20">
-            <svg
-              className="w-4 h-4 text-surface/80"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              type="text"
-              placeholder="Search..."
-              className="bg-transparent text-surface text-description placeholder-surface/60 focus:outline-none w-full"
-            />
-          </div>
-
-          {navLinks.map((link, index) => (
-            <a
-              key={index}
-              href={link.href}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="text-subheading text-surface/90 hover:text-primarylight py-extrasmall transition-colors"
-            >
-              {link.name}
-            </a>
-          ))}
-        </div>
-      )}
-    </nav>
+    </header>
   );
 };
 
