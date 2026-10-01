@@ -1,4 +1,10 @@
 import React from "react";
+import {
+  BlackHeading,
+  BlueHeading,
+  Description,
+  PrimaryButton,
+} from "../../components/componentsLayout";
 import Navbar from "../../constants/navbar";
 import HeroImage from "../../assets/images/heroGirl.png";
 
@@ -34,38 +40,22 @@ const Hero = () => {
 
               <span>Build Your Future</span>
             </div>
-
-            <h1 className="max-w-162.5 text-[44px] font-bold leading-[1.04] tracking-[-2px] text-text sm:text-[54px] md:text-[62px] lg:text-[64px] xl:text-[72px]">
-              Your Global
-              <br />
-              Education Goals
-              <br />
-              <span className="text-primary">Start Here</span>
-            </h1>
-
-            <p className="mt-7 max-w-142.5 text-[14px] font-regular leading-[1.8] text-mutedtext sm:text-[15px] md:text-[16px]">
-              Discover the right universities, explore programs, understand
-              admission requirements, find scholarships, and connect with
-              trusted professionals — all in one place.
-            </p>
+            <div>
+              <BlackHeading text="Your Global" />
+              <BlackHeading text="Education Goals" />
+              <BlueHeading text="Start Here" />
+            </div>
+            <Description text="Discover the right universities, explore programs, understand admission requirements, find scholarships, and connect with trusted professionals — all in one place." />
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <button
+              {/* <button
                 href="/universities"
                 className="group cursor-pointer flex h-12 items-center justify-center gap-3 rounded-[20px] bg-primary px-7 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-primarydark hover:shadow-md"
               >
                 Signup
-                <svg
-                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M5 12h14" />
-                  <path d="m13 6 6 6-6 6" />
-                </svg>
-              </button>
+                
+              </button> */}
+              <PrimaryButton btnText="Signup" />
             </div>
 
             <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-[11px] font-medium text-mutedtext">

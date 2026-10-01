@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import PNGlogo from "../assets/images/logo/pngLogo.png";
+import { BorderedButton, PrimaryButton } from "../components/componentsLayout";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -15,17 +16,17 @@ const Navbar = () => {
   return (
     <header className="w-full bg-background">
       <nav className="mx-auto flex h-20 max-w-360 items-center justify-between px-6 lg:px-12 xl:px-16">
-
-        
-        {/* ================= LOGO ================= */}
         <a
           href="/"
           className="flex items-center gap-3 shrink-0"
           aria-label="Abrovia Home"
         >
-          {/* Logo Mark */}
           <div className="relative flex h-11 w-11 items-center justify-center">
-            <img src={PNGlogo} alt="Abrovia Logo" className="h-full w-full object-contain" />
+            <img
+              src={PNGlogo}
+              alt="Abrovia Logo"
+              className="h-full w-full object-contain"
+            />
           </div>
 
           {/* Brand */}
@@ -39,17 +40,13 @@ const Navbar = () => {
             </div>
           </div>
         </a>
-
-        {/* ================= DESKTOP NAV ================= */}
         <div className="hidden items-center gap-8 lg:flex">
           {navLinks.map((link, index) => (
             <a
               key={link.label}
               href={link.href}
               className={`relative py-2 text-[14px] font-medium transition-colors duration-200 ${
-                index === 0
-                  ? "text-primary"
-                  : "text-text hover:text-primary"
+                index === 0 ? "text-primary" : "text-text hover:text-primary"
               }`}
             >
               {link.label}
@@ -60,17 +57,8 @@ const Navbar = () => {
             </a>
           ))}
         </div>
-
-        {/* ================= DESKTOP ACTIONS ================= */}
         <div className="hidden items-center gap-3 lg:flex">
-          <a
-            href="/login"
-            className="flex h-11 items-center justify-center rounded-[20px] border border-border bg-white px-6 text-[14px] font-medium text-text transition-all duration-200 hover:border-primary hover:text-primary"
-          >
-            Log In
-          </a>
-
-          
+          <BorderedButton navPath="/login" btnText="Log In" />
         </div>
 
         {/* ================= MOBILE MENU BUTTON ================= */}
@@ -107,17 +95,13 @@ const Navbar = () => {
           )}
         </button>
       </nav>
-
-      {/* ================= MOBILE MENU ================= */}
       <div
         className={`overflow-hidden border-b border-border bg-white transition-all duration-300 lg:hidden ${
-          isMenuOpen
-            ? "max-h-105 opacity-100"
-            : "max-h-0 opacity-0"
+          isMenuOpen ? "max-h-105 opacity-100" : "max-h-0 opacity-0"
         }`}
       >
         <div className="mx-auto max-w-360 px-screen pb-6 pt-2">
-          <div className="flex flex-col">
+          <div className="flex flex-col w-full">
             {navLinks.map((link) => (
               <a
                 key={link.label}
@@ -129,20 +113,8 @@ const Navbar = () => {
               </a>
             ))}
 
-            <div className="mt-5 flex gap-3">
-              <a
-                href="/login"
-                className="flex h-11 flex-1 items-center justify-center rounded-[20px] border border-border text-[14px] font-medium text-text"
-              >
-                Sign In
-              </a>
-
-              <a
-                href="/register"
-                className="flex h-11 flex-1 items-center justify-center rounded-[20px] bg-primary text-[14px] font-semibold text-white"
-              >
-                Get Started
-              </a>
+            <div className="mt-5 w-full flex gap-3">
+              <BorderedButton navPath="/login" btnText="Log In" />
             </div>
           </div>
         </div>

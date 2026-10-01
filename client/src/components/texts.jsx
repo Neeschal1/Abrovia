@@ -1,0 +1,43 @@
+export const BlackHeading = ({ text }) => {
+  return (
+    <h1
+      className={`max-w-162.5 text-[44px] font-bold leading-[1.04] tracking-[-2px] text-text sm:text-[54px] md:text-[62px] lg:text-[64px] xl:text-[72px]`}
+    >
+      {text}
+    </h1>
+  );
+};
+
+export const BlueHeading = ({ text }) => {
+  return (
+    <h1
+      className={`max-w-162.5 text-[44px] font-bold leading-[1.04] tracking-[-2px] text-primary sm:text-[54px] md:text-[62px] lg:text-[64px] xl:text-[72px]`}
+    >
+      {text}
+    </h1>
+  );
+};
+
+export const YellowHeading = ({ text }) => {
+  return (
+    <h1
+      className={`max-w-162.5 text-[44px] font-bold leading-[1.04] tracking-[-2px] text-secondary sm:text-[54px] md:text-[62px] lg:text-[64px] xl:text-[72px]`}
+    >
+      {text}
+    </h1>
+  );
+};
+
+export const SubHeading = ({ text, className }) => {};
+
+export const Title = () => {};
+
+export const SubTitle = () => {};
+
+export const Description = ({ text }) => {
+  return (
+    <h1 className="mt-7 max-w-142.5 text-[14px] font-regular leading-[1.8] text-mutedtext sm:text-[15px] md:text-[16px]">
+      {text}
+    </h1>
+  );
+};
