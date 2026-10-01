@@ -67,26 +67,10 @@ const Navbar = () => {
             href="/login"
             className="flex h-11 items-center justify-center rounded-[20px] border border-border bg-white px-6 text-[14px] font-medium text-text transition-all duration-200 hover:border-primary hover:text-primary"
           >
-            Sign In
+            Log In
           </a>
 
-          <a
-            href="/register"
-            className="group flex h-11 items-center gap-2 rounded-[20px] bg-primary px-6 text-[14px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-primarydark"
-          >
-            Get Started
-
-            <svg
-              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M5 12h14" />
-              <path d="m13 6 6 6-6 6" />
-            </svg>
-          </a>
+          
         </div>
 
         {/* ================= MOBILE MENU BUTTON ================= */}

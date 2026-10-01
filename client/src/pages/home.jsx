@@ -1,12 +1,13 @@
-import React from 'react'
-import Hero from '../ui/home/hero'
+import React from "react";
+import { Hero, Stats } from "../ui/home/homeLayout";
 
 const Home = () => {
   return (
     <div>
-        <Hero />
+      <Hero />
+      <Stats />
     </div>
-  )
-}
+  );
+};
 
-export default Home
+export default Home;
