@@ -1,20 +1,14 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+
   theme: {
     extend: {
       fontFamily: {
         sans: ["Poppins", "sans-serif"],
         poppins: ["Poppins", "sans-serif"],
       },
-      fontWeight: {
-        light: "300",
-        normal: "400",
-        medium: "500",
-        semibold: "600",
-        bold: "700",
-        black: "900",
-      },
+
       colors: {
         primary: "#3157E8",
         primarydark: "#2341B8",
@@ -30,6 +24,7 @@ module.exports = {
         success: "#16A36A",
         error: "#E5484D",
       },
+
       fontSize: {
         screenname: "32px",
         heading: "18px",
@@ -37,13 +32,16 @@ module.exports = {
         description: "14px",
         hobbies: "10px",
       },
+
       padding: {
         screen: "20px",
         midscreen: "10px",
       },
+
       borderRadius: {
-        button: "20",
+        button: "20px",
       },
+
       spacing: {
         extrasmall: "4px",
         small: "8px",
@@ -53,5 +51,6 @@ module.exports = {
       },
     },
   },
+
   plugins: [],
 };

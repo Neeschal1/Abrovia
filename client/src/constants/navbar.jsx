@@ -1,9 +1,6 @@
 import React, { useState } from "react";
 import PNGlogo from "../assets/images/logo/pngLogo.png";
 
-// Poppins font family constant for use throughout the application
-export const poppinsFont = '"Poppins", sans-serif';
-
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
