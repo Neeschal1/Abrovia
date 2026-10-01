@@ -1,9 +1,10 @@
 import React from "react";
 import Navbar from "../../constants/navbar";
+import HeroImage from "../../assets/images/heroGirl.png";
 
 const Hero = () => {
   return (
-    <section className="relative w-full overflow-hidden bg-background">
+    <section className="relative w-full h-screen overflow-hidden bg-background">
       <Navbar />
       
       {/* ================= DECORATIVE BACKGROUND ================= */}
@@ -71,10 +72,10 @@ const Hero = () => {
               trusted professionals — all in one place.
             </p>
 
-            <p className="mt-2 max-w-[570px] text-[14px] font-regular leading-[1.8] text-mutedtext sm:text-[15px]">
+            {/* <p className="mt-2 max-w-[570px] text-[14px] font-regular leading-[1.8] text-mutedtext sm:text-[15px]">
               Turn your dream of studying abroad into a clear, informed path
               with Abrovia.
-            </p>
+            </p> */}
 
             {/* CTA */}
 
@@ -145,7 +146,7 @@ const Hero = () => {
               RIGHT VISUAL
           ====================================================== */}
 
-          <div className="relative min-h-[520px] lg:min-h-[610px]">
+          <div className="relative min-h-full lg:min-h-152.5">
 
             {/* Large soft circle behind student */}
 
@@ -157,7 +158,7 @@ const Hero = () => {
 
             {/* Orange decorative strokes */}
 
-            <div className="absolute right-[15%] top-[8%] z-10 hidden rotate-[25deg] sm:block">
+            <div className="absolute right-[15%] top-[8%] z-10 hidden rotate-25 sm:block">
               <span className="mb-2 block h-7 w-2 rounded-full bg-secondary" />
               <span className="ml-3 block h-5 w-2 rounded-full bg-secondary" />
               <span className="ml-5 block h-3 w-2 rounded-full bg-secondary" />
@@ -169,12 +170,12 @@ const Hero = () => {
                 Replace this path with your actual image.
             ================================================== */}
 
-            <div className="absolute bottom-0 left-1/2 z-10 w-[88%] max-w-[560px] -translate-x-1/2 sm:w-[78%] lg:w-[92%]">
+            <div className="absolute bottom-0 left-1/2 z-10 w-[88%] max-w-140 h-screen -translate-x-1/2 sm:w-[78%] lg:w-[92%]">
 
               <img
-                src="/images/hero-student.png"
+                src={HeroImage}
                 alt="Student planning to study abroad"
-                className="h-auto w-full object-contain drop-shadow-[0_20px_30px_rgba(17,24,39,0.12)]"
+                className="h-screen w-full object-contain drop-shadow-[0_20px_30px_rgba(17,24,39,0.12)]"
               />
 
             </div>
@@ -183,7 +184,7 @@ const Hero = () => {
                 50K+ COMMUNITY CARD
             ================================================== */}
 
-            <div className="absolute right-0 top-[18%] z-20 hidden w-[190px] rounded-2xl bg-white p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] sm:block lg:right-[-10px] xl:right-0">
+            <div className="absolute right-0 top-[18%] z-20 hidden w-47.5 rounded-2xl bg-white p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] sm:block lg:right-2.5 xl:right-0">
 
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primarylight text-primary">
 
@@ -206,7 +207,7 @@ const Hero = () => {
                 50K+
               </p>
 
-              <p className="mt-1 text-[11px] leading-[1.5] text-mutedtext">
+              <p className="mt-1 text-[11px] leading-normal text-mutedtext">
                 Students building their global future
               </p>
             </div>
@@ -215,7 +216,7 @@ const Hero = () => {
                 EXPERT GUIDANCE CARD
             ================================================== */}
 
-            <div className="absolute bottom-[25%] right-0 z-20 hidden w-[210px] rounded-2xl bg-white p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] md:block lg:right-[-20px] xl:right-0">
+            <div className="absolute bottom-[25%] right-0 z-20 hidden w-52.5 rounded-2xl bg-white p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] md:block lg:right-5 xl:right-0">
 
               <div className="flex gap-3">
 
@@ -240,7 +241,7 @@ const Hero = () => {
                     Expert Guidance
                   </p>
 
-                  <p className="mt-1 text-[10px] leading-[1.5] text-mutedtext">
+                  <p className="mt-1 text-[10px] leading-normal text-mutedtext">
                     From university selection to visa support
                   </p>
                 </div>
@@ -252,7 +253,7 @@ const Hero = () => {
                 VERIFIED CARD
             ================================================== */}
 
-            <div className="absolute bottom-[7%] left-[0%] z-20 hidden w-[200px] rounded-2xl border border-border bg-white p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] sm:block lg:left-[-10px]">
+            <div className="absolute bottom-[7%] left-[0%] z-20 hidden w-50 rounded-2xl border border-border bg-white p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] sm:block lg:left-[-10px]">
 
               <div className="flex items-center gap-3">
 
@@ -291,11 +292,9 @@ const Hero = () => {
             STATS / TRUST SECTION
         ====================================================== */}
 
-        <div className="relative z-30 mt-0 lg:-mt-1">
+        {/* <div className="relative z-30 mt-0 lg:-mt-1">
 
           <div className="grid overflow-hidden rounded-t-[28px] bg-primary px-6 py-7 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:px-10">
-
-            {/* Stat 1 */}
 
             <div className="border-b border-white/20 py-4 sm:border-r sm:pr-6 lg:border-b-0 lg:py-2">
               <p className="text-[28px] font-bold text-white">
@@ -307,8 +306,6 @@ const Hero = () => {
               </p>
             </div>
 
-            {/* Stat 2 */}
-
             <div className="border-b border-white/20 py-4 sm:pl-6 lg:border-b-0 lg:border-r lg:pr-6 lg:py-2">
               <p className="text-[28px] font-bold text-white">
                 2K+
@@ -319,8 +316,6 @@ const Hero = () => {
               </p>
             </div>
 
-            {/* Stat 3 */}
-
             <div className="border-b border-white/20 py-4 sm:border-r sm:pl-6 lg:border-b-0 lg:pr-6 lg:py-2">
               <p className="text-[28px] font-bold text-white">
                 50+
@@ -330,8 +325,6 @@ const Hero = () => {
                 Study destinations
               </p>
             </div>
-
-            {/* Stat 4 */}
 
             <div className="py-4 sm:pl-6 lg:py-2">
               <div className="flex items-center gap-2">
@@ -351,7 +344,7 @@ const Hero = () => {
 
           </div>
 
-        </div>
+        </div> */}
 
       </div>
     </section>

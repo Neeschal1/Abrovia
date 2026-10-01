@@ -30,7 +30,7 @@ const Navbar = () => {
 
           {/* Brand */}
           <div className="leading-none">
-            <div className="font-sans text-[22px] font-black tracking-[-0.5px]">
+            <div className="font-sans text-[22px] font-medium text-black tracking-[-0.5px]">
               Abrovia
             </div>
 
