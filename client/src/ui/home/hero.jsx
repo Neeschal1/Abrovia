@@ -48,14 +48,7 @@ const Hero = () => {
             <Description text="Discover the right universities, explore programs, understand admission requirements, find scholarships, and connect with trusted professionals — all in one place." />
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              {/* <button
-                href="/universities"
-                className="group cursor-pointer flex h-12 items-center justify-center gap-3 rounded-[20px] bg-primary px-7 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-primarydark hover:shadow-md"
-              >
-                Signup
-                
-              </button> */}
-              <PrimaryButton btnText="Signup" />
+              <PrimaryButton navPath="/register" btnText="Signup" />
             </div>
 
             <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-[11px] font-medium text-mutedtext">

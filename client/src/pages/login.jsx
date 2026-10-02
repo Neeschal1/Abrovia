@@ -4,10 +4,15 @@ import ImageDetails from "../ui/login/imageDetails";
 
 const Login = () => {
   return (
-    <div className="w-full flex h-screen items-center justify-center flex-row">
-      <Oauth />
-      <ImageDetails />
-    </div>
+    <main className="h-screen w-full bg-background">
+      <div className="flex min-h-screen w-full flex-col lg:flex-row">
+        {/* Authentication Section */}
+        <Oauth />
+
+        {/* Image Section */}
+        <ImageDetails />
+      </div>
+    </main>
   );
 };
 

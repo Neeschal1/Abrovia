@@ -1,5 +1,5 @@
 import React from "react";
-import {Home, Login} from "./pages/pagesLayout";
+import {Home, Login, Signup} from "./pages/pagesLayout";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 const App = () => {
@@ -8,6 +8,7 @@ const App = () => {
       <Routes>
          <Route path="/" element={<Home />} />
          <Route path="/login" element={<Login />} />
+         <Route path="/register" element={<Signup />} />
       </Routes>
     </BrowserRouter>
   );

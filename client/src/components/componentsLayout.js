@@ -1,5 +1,19 @@
-import { PrimaryButton, BorderedButton } from "./buttons";
-import { Title, SubTitle, BlackHeading, SubHeading, Description, BlueHeading, YellowHeading } from "./texts";
+import {
+  PrimaryButton,
+  BorderedButton,
+  OauthButton,
+  TextualButton,
+} from "./buttons";
+import {
+  Title,
+  SubTitle,
+  BlackHeading,
+  SubHeading,
+  Description,
+  BlueHeading,
+  YellowHeading,
+} from "./texts";
+import { Brand } from "./brand";
 
 export {
   PrimaryButton,
@@ -11,4 +25,7 @@ export {
   YellowHeading,
   SubHeading,
   Description,
+  OauthButton,
+  TextualButton,
+  Brand
 };
