@@ -34,7 +34,7 @@ module.exports = {
       },
 
       padding: {
-        screen: "20px",
+        screen: "40px",
         midscreen: "10px",
       },
 

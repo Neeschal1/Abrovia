@@ -2,7 +2,7 @@ import React from "react";
 
 const Stats = () => {
   return (
-    <div className="relative z-30 mt-0 lg:-mt-1 p-screen">
+    <div className="relative w-full z-30 mt-0 lg:-mt-1 p-screen">
       <div className="grid overflow-hidden rounded-t-[28px] bg-primary px-6 py-7 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:px-10">
         <div className="border-b border-white/20 py-4 sm:border-r sm:pr-6 lg:border-b-0 lg:py-2">
           <p className="text-[28px] font-bold text-white">500+</p>

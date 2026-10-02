@@ -14,6 +14,7 @@ import {
   YellowHeading,
 } from "./texts";
 import { Brand } from "./brand";
+import { Tags } from "./tags";
 
 export {
   PrimaryButton,
@@ -27,5 +28,6 @@ export {
   Description,
   OauthButton,
   TextualButton,
-  Brand
+  Brand,
+  Tags
 };

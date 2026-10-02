@@ -3,8 +3,8 @@ import {
   BlueHeading,
   Description,
   PrimaryButton,
+  Tags,
 } from "../../components/componentsLayout";
-
 import Navbar from "../../constants/navbar";
 import HeroImage from "../../assets/images/heroGirl.png";
 
@@ -14,26 +14,10 @@ const Hero = () => {
       <Navbar />
       <div className="pointer-events-none absolute -right-32 top-20 h-105 w-105 rounded-full bg-primarylight/60 blur-3xl" />
       <div className="pointer-events-none absolute -left-45 top-105 h-87.5 w-87.5 rounded-full bg-tertiary/70 blur-3xl" />
-      <div className="relative mx-auto max-w-360 px-6 pb-12 pt-12 sm:px-8 sm:pt-16 lg:px-12 lg:pb-0 lg:pt-20 xl:px-16">
+      <div className="relative mx-auto w-full p-screen">
         <div className="grid items-center gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:gap-6 xl:gap-10">
           <div className="relative z-20 mx-auto max-w-162.5 text-center lg:mx-0 lg:text-left">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-primarylight px-4 py-2 text-[11px] font-semibold text-primary sm:text-[12px]">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white">
-                <svg
-                  className="h-3 w-3"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M22 10 12 5 2 10l10 5 10-5Z" />
-                  <path d="M6 12v5c3 2 7 2 10 0v-5" />
-                </svg>
-              </span>
-              <span>Study Abroad</span>
-              <span className="text-primary/40">•</span>
-              <span>Build Your Future</span>
-            </div>
+            <Tags tagText="Study Abroad • Build Your Future" />
 
             <div>
               <BlackHeading text="Your Global" />
@@ -65,16 +49,16 @@ const Hero = () => {
               </div>
             </div>
           </div>
-
           <div className="relative min-h-75 sm:min-h-100 lg:min-h-152.5">
-            <div className="absolute left-1/2 top-[8%] hidden h-105 w-105 -translate-x-1/2 rounded-full bg-secondary lg:block sm:lg:h-125 sm:lg:w-125 lg:h-142.5 lg:w-142.5" />
+            <div className="absolute left-1/2 top-[8%] hidden h-105 w-105 -translate-x-1/2 rounded-full bg-secondary lg:block sm:lg:h-125 sm:lg:w-125 lg:h-160 lg:w-160" />
 
-            <div className="absolute bottom-[10%] left-[5%] hidden h-32.5 w-32.5 rounded-full bg-secondary lg:block sm:h-42.5 sm:w-42.5" />
-            <div className="absolute bottom-0 left-1/2 z-10 hidden h-screen w-[88%] max-w-140 -translate-x-1/2 lg:block">
+            <div className="absolute bottom-[10%] left-[5%] hidden h-40 w-40 rounded-full bg-secondary lg:block sm:h-60 sm:w-60" />
+
+            <div className="absolute top-0 left-1/2 z-10 hidden h-[calc(92vh-90px)] w-full max-w-180 -translate-x-1/2 lg:block">
               <img
                 src={HeroImage}
                 alt="Student planning to study abroad"
-                className="h-screen w-full object-contain drop-shadow-[0_20px_30px_rgba(17,24,39,0.12)]"
+                className="absolute bottom-10 left-1/2 h-full w-full -translate-x-1/2 object-contain object-bottom drop-shadow-[0_20px_30px_rgba(17,24,39,0.12)]"
               />
             </div>
             <div className="absolute right-[15%] top-[8%] z-10 hidden rotate-25 sm:block">
@@ -82,7 +66,6 @@ const Hero = () => {
               <span className="ml-3 block h-5 w-2 rounded-full bg-secondary" />
               <span className="ml-5 block h-3 w-2 rounded-full bg-secondary" />
             </div>
-
             <div className="absolute right-0 top-[18%] z-20 hidden w-47.5 rounded-2xl bg-white p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] sm:block lg:right-2.5 xl:right-0">
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primarylight text-primary">
                 <svg
@@ -132,7 +115,6 @@ const Hero = () => {
                 </div>
               </div>
             </div>
-
             <div className="absolute bottom-[7%] left-[0%] z-20 hidden w-50 rounded-2xl border border-border bg-white p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] sm:block lg:left-2.5">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E9FAF3] text-success">

@@ -11,6 +11,7 @@ const Navbar = () => {
     { label: "Research", href: "#research" },
     { label: "Services", href: "#services" },
     { label: "Guides", href: "#guides" },
+    { label: "Latest Updates", href: "#latest-updates" },
   ];
 
   return (
