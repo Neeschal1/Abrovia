@@ -7,7 +7,7 @@ import {
   Brand,
 } from "../../components/componentsLayout";
 
-const Oauth = () => {
+const LoginOauth = () => {
   return (
     <section className="flex min-h-screen w-full items-center justify-center bg-background px-6 py-12 lg:w-1/2 lg:px-12">
       <div className="flex w-full max-w-107.5 flex-col items-center">
@@ -30,9 +30,28 @@ const Oauth = () => {
             <TextualButton btnText="Sign up" reference="/register" />
           </div>
         </div>
+        <div className="mt-10 w-full">
+          <p className="text-center text-sm leading-6 text-mutedtext">
+            By continuing, you agree to our{" "}
+            <a
+              href="/terms"
+              className="font-regular underline"
+            >
+              Terms of Service
+            </a>{" "}
+            and<br/>
+            <a
+              href="/privacy"
+              className="font-regular underline"
+            >
+              Privacy Policy
+            </a>
+            .
+          </p>
+        </div>
       </div>
     </section>
   );
 };
 
-export default Oauth;
+export default LoginOauth;
