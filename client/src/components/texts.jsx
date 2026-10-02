@@ -38,7 +38,11 @@ export const SubHeading = ({ text }) => {
   );
 };
 
-export const Title = () => {};
+export const Title = ({text}) => {
+  return (
+    <h1 className="text-xl font-bold text-slate-900">{text}</h1>
+  )
+};
 
 export const SubTitle = () => {};
 
