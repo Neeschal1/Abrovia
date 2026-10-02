@@ -68,9 +68,8 @@ export const OauthButton = ({ btnText = "Continue with Google" }) => {
     <button
       type="button"
       onClick={handleClick}
-      className="flex h-11 items-center justify-center cursor-pointer rounded-[20px] border border-border bg-white lg:w-full px-6 text-[14px] font-medium text-text transition-all duration-200 hover:shadow "
+      className="flex h-12 items-center w-full justify-center cursor-pointer rounded-[20px] border border-border bg-white lg:w-full px-6 text-[14px] font-medium text-text transition-all duration-200 hover:shadow "
     >
-      {/* Google Icon */}
       <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
         <path
           fill="#4285F4"

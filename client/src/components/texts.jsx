@@ -44,7 +44,7 @@ export const SubTitle = () => {};
 
 export const Description = ({ text }) => {
   return (
-    <h1 className=" max-w-142.5 text-[14px] font-regular leading-[1.8] text-mutedtext sm:text-[15px] md:text-[16px]">
+    <h1 className=" max-w-142.5 text-center lg:text-start text-[14px] font-regular leading-[1.8] text-mutedtext sm:text-[15px] md:text-[16px]">
       {text}
     </h1>
   );

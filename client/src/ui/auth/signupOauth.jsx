@@ -31,7 +31,7 @@ const SignupOauth = () => {
           </div>
         </div>
         <div className="mt-10 w-full">
-          <p className="text-center text-sm leading-6 text-mutedtext">
+          <p className="text-center text-[10px] lg:text-sm leading-6 text-mutedtext">
             By continuing, you agree to our{" "}
             <a
               href="/terms"
