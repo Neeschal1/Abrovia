@@ -1,4 +1,6 @@
 import { useNavigate } from "react-router-dom";
+import {auth, googleProvider, fbProvider} from "../utils/firebase";
+import { signInWithPopup } from "firebase/auth";
 
 export const PrimaryButton = ({ btnText, navPath, action }) => {
   const navigation = useNavigate();
@@ -57,8 +59,9 @@ export const BorderedButton = ({ btnText, navPath, action }) => {
 };
 
 export const OauthButton = ({ btnText = "Continue with Google" }) => {
-  const handleClick = () => {
-    // Google OAuth logic here
+  const handleClick = async () => {
+    const response = await signInWithPopup(auth, googleProvider);
+    console.log("Data: ", response);
   };
 
   return (
