@@ -1,9 +1,11 @@
-import UK from "../assets/images/uk.jpg"
-import USA from "../assets/images/usa.jpg"
-import Canada from "../assets/images/canada.jpg"
-import Germany from "../assets/images/germany.jpg"
-import Australia from "../assets/images/australia.jpg"
-import NewZealand from "../assets/images/newzealand.jpg"
+import UK from "../assets/images/uk.jpg";
+import USA from "../assets/images/usa.jpg";
+import Canada from "../assets/images/canada.jpg";
+import Germany from "../assets/images/germany.jpg";
+import Australia from "../assets/images/australia.jpg";
+import NewZealand from "../assets/images/newzealand.jpg";
+import Ireland from "../assets/images/ireland.jpg";
+import Singapore from "../assets/images/singapore.jpg";
 
 export const DestinationsData = [
   {
@@ -44,8 +46,24 @@ export const DestinationsData = [
   {
     id: 6,
     name: "Germany",
-    description: "Tuition-free public universities with an 18-month post-study work visa.",
+    description: "Tuition-free public universities with an 18-month PSW visa.",
     image: Germany,
     link: "/destinations/germany",
+  },
+  {
+    id: 7,
+    name: "Ireland",
+    description:
+      "English-taught programs with up to 2 years of post-study work opportunities.",
+    image: Ireland,
+    link: "/destinations/ireland",
+  },
+  {
+    id: 8,
+    name: "Singapore",
+    description:
+      "Globally recognized universities with strong career opportunities in Asia.",
+    image: Singapore,
+    link: "/destinations/singapore",
   },
 ];

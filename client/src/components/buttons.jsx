@@ -18,7 +18,7 @@ export const PrimaryButton = ({ btnText, navPath, action }) => {
   return (
     <button
       onClick={handleClick}
-      className="group cursor-pointer flex h-12 items-center justify-center gap-3 rounded-[20px] bg-primary px-7 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-primarydark hover:shadow-md"
+      className="group cursor-pointer flex h-12 items-center w-full justify-center gap-3 rounded-[20px] bg-primary px-7 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-primarydark hover:shadow-md"
     >
       {btnText}
       <svg

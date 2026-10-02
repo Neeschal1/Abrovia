@@ -26,7 +26,7 @@ const Hero = () => {
             <div className="mx-auto mt-4 max-w-145 lg:mx-0">
               <Description text="Discover the right universities, explore programs, understand admission requirements, find scholarships, and connect with trusted professionals — all in one place." />
             </div>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row sm:items-center lg:justify-start">
+            <div className="mt-8 lg:w-1/4 flex flex-col justify-center gap-3 sm:flex-row sm:items-center lg:justify-start">
               <PrimaryButton navPath="/register" btnText="Signup" />
             </div>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[11px] font-medium text-mutedtext lg:justify-start">
