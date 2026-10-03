@@ -9,6 +9,7 @@ import {
   Title,
 } from "../components/componentsLayout";
 import { FieldofStudy } from "../constants/studyFields";
+import { useNavigate } from "react-router-dom";
 
 const steps = [
   {
@@ -32,6 +33,8 @@ const ProfileSetup = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const usersOauthData = JSON.parse(localStorage.getItem("userData")) || {};
   const [error, setError] = useState("");
+
+  const navigation = useNavigate()
 
   const [formData, setFormData] = useState({
     fullName: usersOauthData.fullName || "",
@@ -126,6 +129,7 @@ const ProfileSetup = () => {
 
   const handleSubmit = () => {
     console.log("Submitted Data:", formData);
+    navigation('/dashboard')
   };
 
   const progress = (currentStep / steps.length) * 100;
