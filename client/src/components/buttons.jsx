@@ -131,10 +131,9 @@ export const TextualButton = ({ btnText, reference }) => {
 };
 
 export const ProfileButton = ({ data, action }) => {
+  const navigation = useNavigate()
   const handleClick = () => {
-    if (action) {
-      action();
-    }
+    navigation('/user-profile')
   };
   return (
     <button

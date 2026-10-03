@@ -41,7 +41,7 @@ const App = () => {
           <Route path="applications" element={<Applications />} />
           <Route path="documents" element={<Documents />} />
           <Route path="notifications" element={<Notifications />} />
-          <Route path="profile" element={<Profile />} />
+          <Route path="user-profile" element={<Profile />} />
           <Route path="saved" element={<Saved />} />
           <Route path="services" element={<Services />} />
           <Route path="settings" element={<Settings />} />

@@ -8,130 +8,192 @@ import {
   FileText,
   FolderOpen,
   BriefcaseBusiness,
-  UserRound,
-  Bell,
   Settings,
-  ChevronDown,
-  PanelLeftClose,
-  PanelLeftOpen,
   SaveIcon,
   LogOut,
+  X,
 } from "lucide-react";
 
 import PNGlogo from "../../assets/images/logo/pngLogo.png";
 
 const navItems = [
-  { label: "Home", path: "/dashboard", icon: House },
+  {
+    label: "Home",
+    path: "/dashboard",
+    icon: House,
+  },
   {
     label: "Universities",
     path: "/dashboard/universities",
     icon: GraduationCap,
   },
-  { label: "Research", path: "/dashboard/research", icon: Search },
-  { label: "Saved", path: "/dashboard/saved", icon: SaveIcon },
-  { label: "Applications", path: "/dashboard/applications", icon: FileText },
-  { label: "Documents", path: "/dashboard/documents", icon: FolderOpen },
-  { label: "Services", path: "/dashboard/services", icon: BriefcaseBusiness },
+  {
+    label: "Research",
+    path: "/dashboard/research",
+    icon: Search,
+  },
+  {
+    label: "Saved",
+    path: "/dashboard/saved",
+    icon: SaveIcon,
+  },
+  {
+    label: "Applications",
+    path: "/dashboard/applications",
+    icon: FileText,
+  },
+  {
+    label: "Documents",
+    path: "/dashboard/documents",
+    icon: FolderOpen,
+  },
+  {
+    label: "Services",
+    path: "/dashboard/services",
+    icon: BriefcaseBusiness,
+  },
 ];
 
 const bottomNavItems = [
-  { label: "Settings", path: "/dashboard/settings", icon: Settings },
-  { label: "Logout", path: "/dashboard/logout", icon: LogOut },
+  {
+    label: "Settings",
+    path: "/dashboard/settings",
+    icon: Settings,
+  },
+  {
+    label: "Logout",
+    path: "/dashboard/logout",
+    icon: LogOut,
+  },
 ];
 
-const Sidebar = ({ collapsed = false }) => {
+const Sidebar = ({
+  collapsed = false,
+  mobileOpen = false,
+  onClose = () => {},
+}) => {
   return (
-    <aside
-      className={`fixed left-0 top-0 z-40 hidden h-screen border-r border-border bg-surface transition-[width] duration-200 lg:block ${
-        collapsed ? "w-20" : "w-64"
-      }`}
-    >
-      <div className="flex h-full flex-col px-4 py-6">
-        <div
-          className={`mb-8 flex shrink-0 ${
+    <>
+      {/* =========================
+          MOBILE OVERLAY
+      ========================= */}
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Close sidebar"
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px] lg:hidden"
+        />
+      )}
+
+      {/* =========================
+          SIDEBAR
+      ========================= */}
+      <aside
+        className={`
+          fixed left-0 top-0 z-50 h-screen
+          border-r border-border
+          bg-surface
+          shadow-xl
+          transition-all duration-200
+
+          w-72
+
+          lg:z-40
+          lg:block
+          lg:shadow-none
+          ${
             collapsed
-              ? "flex-col items-center gap-4"
-              : "items-center justify-between px-2"
-          }`}
-        >
-          <a
-            href="/"
-            className="flex items-center gap-3"
-            aria-label="Abrovia Home"
-          >
-            <img
-              src={PNGlogo}
-              alt="Abrovia Logo"
-              className="h-10 w-10 shrink-0 object-contain"
-            />
+              ? "lg:w-20"
+              : "lg:w-64"
+          }
 
-            {!collapsed && (
-              <div className="leading-none">
-                <div className="font-sans text-[22px] font-medium tracking-[-0.5px] text-text">
-                  Abrovia
-                </div>
-                <div className="mt-1 text-[9px] font-medium tracking-wide text-mutedtext">
-                  Your Study Abroad Partner
-                </div>
-              </div>
-            )}
-          </a>
-        </div>
+          ${
+            mobileOpen
+              ? "translate-x-0"
+              : "-translate-x-full lg:translate-x-0"
+          }
+        `}
+      >
+        <div className="flex h-full flex-col px-4 py-5 sm:py-6">
 
-        {/* Navigation */}
-        <nav className="flex-1 space-y-1.5 overflow-y-auto">
-          {navItems.map(({ label, path, icon: Icon }) => (
-            <NavLink
-              key={path}
-              to={path}
-              end={path === "/dashboard"}
-              title={collapsed ? label : undefined}
-              className={({ isActive }) =>
-                `group flex h-12 items-center rounded-xl border text-[15px] transition-all duration-200 ${
-                  collapsed ? "justify-center px-0" : "gap-3 px-3.5"
-                } ${
-                  isActive
-                    ? "border-primary bg-primary font-medium text-white shadow-sm"
-                    : "border-transparent font-normal text-mutedtext hover:bg-primarylight hover:text-primary"
-                }`
+          {/* =========================
+              LOGO HEADER
+          ========================= */}
+          <div
+            className={`
+              mb-6 flex shrink-0 items-center
+              ${
+                collapsed
+                  ? "justify-center"
+                  : "justify-between px-2"
               }
+            `}
+          >
+            <a
+              href="/"
+              className="flex min-w-0 items-center gap-3"
+              aria-label="Abrovia Home"
             >
-              {({ isActive }) => (
-                <>
-                  <Icon
-                    size={20}
-                    strokeWidth={isActive ? 2.4 : 1.6}
-                    className={`shrink-0 transition-colors ${
-                      isActive
-                        ? "text-white"
-                        : "text-mutedtext group-hover:text-primary"
-                    }`}
-                  />
+              <img
+                src={PNGlogo}
+                alt="Abrovia Logo"
+                className="h-10 w-10 shrink-0 object-contain"
+              />
 
-                  {!collapsed && <span>{label}</span>}
-                </>
+              {!collapsed && (
+                <div className="min-w-0 leading-none">
+                  <div className="truncate font-sans text-[22px] font-medium tracking-[-0.5px] text-text">
+                    Abrovia
+                  </div>
+
+                  <div className="mt-1 truncate text-[9px] font-medium tracking-wide text-mutedtext">
+                    Your Study Abroad Partner
+                  </div>
+                </div>
               )}
-            </NavLink>
-          ))}
-        </nav>
+            </a>
 
-        {/* User card */}
-        <div className="mt-4 shrink-0 border-t border-border pt-4">
-          <nav className="flex-1 space-y-1.5 overflow-y-auto">
-            {bottomNavItems.map(({ label, path, icon: Icon }) => (
+            {/* Mobile close button */}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close sidebar"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-mutedtext transition-colors hover:bg-primarylight hover:text-primary lg:hidden"
+            >
+              <X size={19} />
+            </button>
+          </div>
+
+          {/* =========================
+              MAIN NAVIGATION
+          ========================= */}
+          <nav className="sidebar-scroll flex-1 space-y-1.5 overflow-y-auto">
+            {navItems.map(({ label, path, icon: Icon }) => (
               <NavLink
                 key={path}
                 to={path}
                 end={path === "/dashboard"}
                 title={collapsed ? label : undefined}
+                onClick={onClose}
                 className={({ isActive }) =>
-                  `group flex h-12 items-center rounded-xl border text-[15px] transition-all duration-200 ${
-                    collapsed ? "justify-center px-0" : "gap-3 px-3.5"
-                  } ${
+                  `
+                  group flex h-11 items-center rounded-xl
+                  border text-sm transition-all duration-200
+                  sm:h-12 sm:text-[15px]
+
+                  ${
+                    collapsed
+                      ? "justify-center px-0"
+                      : "gap-3 px-3.5"
+                  }
+
+                  ${
                     isActive
                       ? "border-primary bg-primary font-medium text-white shadow-sm"
                       : "border-transparent font-normal text-mutedtext hover:bg-primarylight hover:text-primary"
-                  }`
+                  }
+                  `
                 }
               >
                 {({ isActive }) => (
@@ -139,22 +201,91 @@ const Sidebar = ({ collapsed = false }) => {
                     <Icon
                       size={20}
                       strokeWidth={isActive ? 2.4 : 1.6}
-                      className={`shrink-0 transition-colors ${
-                        isActive
-                          ? "text-white"
-                          : "text-mutedtext group-hover:text-primary"
-                      }`}
+                      className={`
+                        shrink-0 transition-colors
+                        ${
+                          isActive
+                            ? "text-white"
+                            : "text-mutedtext group-hover:text-primary"
+                        }
+                      `}
                     />
 
-                    {!collapsed && <span>{label}</span>}
+                    {!collapsed && (
+                      <span className="truncate">
+                        {label}
+                      </span>
+                    )}
                   </>
                 )}
               </NavLink>
             ))}
           </nav>
+
+          {/* =========================
+              BOTTOM NAVIGATION
+          ========================= */}
+          <div className="mt-4 shrink-0 border-t border-border pt-4">
+            <nav className="space-y-1.5">
+              {bottomNavItems.map(
+                ({ label, path, icon: Icon }) => (
+                  <NavLink
+                    key={path}
+                    to={path}
+                    title={collapsed ? label : undefined}
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      `
+                      group flex h-11 items-center rounded-xl
+                      border text-sm transition-all duration-200
+                      sm:h-12 sm:text-[15px]
+
+                      ${
+                        collapsed
+                          ? "justify-center px-0"
+                          : "gap-3 px-3.5"
+                      }
+
+                      ${
+                        isActive
+                          ? "border-primary bg-primary font-medium text-white shadow-sm"
+                          : "border-transparent font-normal text-mutedtext hover:bg-primarylight hover:text-primary"
+                      }
+                      `
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <Icon
+                          size={20}
+                          strokeWidth={
+                            isActive ? 2.4 : 1.6
+                          }
+                          className={`
+                            shrink-0 transition-colors
+                            ${
+                              isActive
+                                ? "text-white"
+                                : "text-mutedtext group-hover:text-primary"
+                            }
+                          `}
+                        />
+
+                        {!collapsed && (
+                          <span className="truncate">
+                            {label}
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </NavLink>
+                )
+              )}
+            </nav>
+          </div>
         </div>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
 };
 
