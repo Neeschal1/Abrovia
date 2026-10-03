@@ -63,11 +63,10 @@ export const OauthButton = ({ btnText = "Continue with Google" }) => {
   const handleClick = async () => {
     const response = await signInWithPopup(auth, googleProvider);
     console.log("User's Data: ", response);
-    const userEmail = "neecsit@gmail.com"
-    const userFullName= "Neeschal Pokhrel"
     const responseEmail = response.user.email
     const responseFullName = response.user.displayName
     const responsePhotoURL = response.user.photoURL
+    const VerifiedResponse = response.user.emailVerified
 
     const UsersOauthData = {
       email: responseEmail,
@@ -76,7 +75,7 @@ export const OauthButton = ({ btnText = "Continue with Google" }) => {
     };
     localStorage.setItem("userData", JSON.stringify(UsersOauthData));
 
-    if (responseEmail === userEmail && responseFullName === userFullName) {
+    if (VerifiedResponse === true) {
       navigation("/profile-setup");
     } else {
       alert("You are not authorized to access this page.");
