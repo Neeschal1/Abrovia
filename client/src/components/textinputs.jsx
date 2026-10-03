@@ -16,7 +16,7 @@ export const TextInputs = ({
         value={Value}
         onChange={changeEffect}
         placeholder={placeHolder}
-        className="h-12 w-full rounded-xl border border-border bg-white px-4 text-sm font-medium text-text outline-none transition placeholder:text-mutedtext/60 focus:border-primary focus:ring-4 focus:ring-primary/10"
+        className="h-12 w-full rounded-xl border border-border bg-white px-4 text-sm font-regular text-text outline-none transition placeholder:text-mutedtext/60 focus:border-primary focus:ring-4 focus:ring-primary/10"
       />
     </div>
   );
@@ -32,7 +32,7 @@ export const SelectOption = ({ label, value, onChange, options }) => (
       <select
         value={value}
         onChange={onChange}
-        className={`h-12 w-full cursor-pointer appearance-none rounded-xl border px-4 pr-11 text-sm font-medium outline-none transition
+        className={`h-12 w-full cursor-pointer appearance-none rounded-xl border px-4 pr-11 text-sm font-regular outline-none transition
           ${
             value
               ? "border-border bg-primarylight/30 text-text"

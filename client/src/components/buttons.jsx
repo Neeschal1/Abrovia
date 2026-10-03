@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import {auth, googleProvider, fbProvider} from "../utils/firebase";
+import { auth, googleProvider, fbProvider } from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
 
 export const PrimaryButton = ({ btnText, navPath, action }) => {
@@ -63,17 +63,21 @@ export const OauthButton = ({ btnText = "Continue with Google" }) => {
   const handleClick = async () => {
     const response = await signInWithPopup(auth, googleProvider);
     console.log("User's Data: ", response);
-    const responseEmail = response.user.email
-    const responseFullName = response.user.displayName
-    const responsePhotoURL = response.user.photoURL
-    const VerifiedResponse = response.user.emailVerified
+    const responseEmail = response.user.email;
+    const responseFullName = response.user.displayName;
+    const responsePhotoURL = response.user.photoURL;
+    const VerifiedResponse = response.user.emailVerified;
 
     const UsersOauthData = {
       email: responseEmail,
       fullName: responseFullName,
-      photoURL: responsePhotoURL
+      photoURL: responsePhotoURL,
     };
     localStorage.setItem("userData", JSON.stringify(UsersOauthData));
+    console.log(
+      "Users Data after saving in local storage: ",
+      localStorage.getItem("userData"),
+    );
 
     if (VerifiedResponse === true) {
       navigation("/profile-setup");
@@ -123,5 +127,32 @@ export const TextualButton = ({ btnText, reference }) => {
     >
       {btnText}
     </a>
+  );
+};
+
+export const ProfileButton = ({ data, action }) => {
+  const handleClick = () => {
+    if (action) {
+      action();
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      className="flex h-11 items-center cursor-pointer gap-2 rounded-xl px-4 shadow-[0_6px_16px_rgba(49,87,232,0.28)] transition-colors"
+    >
+      {data.imageURL ? (
+        <img
+          src={data.imageURL}
+          alt={userData.fullName || "Profile"}
+          className="h-10 w-10 rounded-full object-cover"
+        />
+      ) : (
+        <div className="flex items-center justify-center rounded-full">
+          {data.fullName?.charAt(0)?.toUpperCase() || "U"}
+        </div>
+      )}
+    </button>
   );
 };

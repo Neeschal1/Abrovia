@@ -5,5 +5,12 @@ import ProfileSetup from "./buildProfile";
 import DashboardHome from "./dashboardHome";
 import Research from "./research";
 import Universities from "./universities";
+import Applications from "./applications"
+import Documents from "./documents"
+import Notifications from "./notifications"
+import Profile from "./profile"
+import Saved from "./saved"
+import Services from "./services"
+import Settings from "./settings"
 
-export { Home, Login, Signup, ProfileSetup, DashboardHome, Research, Universities };
+export { Home, Login, Signup, ProfileSetup, DashboardHome, Research, Universities, Applications, Documents, Notifications, Profile, Saved, Services, Settings };

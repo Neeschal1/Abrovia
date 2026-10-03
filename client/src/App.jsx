@@ -7,6 +7,13 @@ import {
   DashboardHome,
   Research,
   Universities,
+  Applications,
+  Documents,
+  Notifications,
+  Profile,
+  Saved,
+  Services,
+  Settings,
 } from "./pages/pagesLayout";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import smoothScroll from "./utils/smoothScroll";
@@ -31,6 +38,13 @@ const App = () => {
           <Route index element={<DashboardHome />} />
           <Route path="research" element={<Research />} />
           <Route path="universities" element={<Universities />} />
+          <Route path="applications" element={<Applications />} />
+          <Route path="documents" element={<Documents />} />
+          <Route path="notifications" element={<Notifications />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="saved" element={<Saved />} />
+          <Route path="services" element={<Services />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
       </Routes>
     </BrowserRouter>
