@@ -1,17 +1,13 @@
 import React from "react";
+import {Intro, Cards} from '../ui/dashboard/dashboardhome/dashboardHomeLayout'
 
-const DashboardHome = () => {
+const Home = () => {
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-text">
-        Home
-      </h1>
-
-      <p className="mt-2 text-sm text-mutedtext">
-        Home page content goes here.
-      </p>
+    <div className="flex flex-col gap-large">
+      <Intro />
+      <Cards />
     </div>
   );
 };
 
-export default DashboardHome;
+export default Home;

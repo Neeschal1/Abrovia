@@ -38,13 +38,13 @@ export const SubHeading = ({ text }) => {
   );
 };
 
-export const Title = ({text}) => {
-  return (
-    <h1 className="text-xl font-bold text-slate-900">{text}</h1>
-  )
+export const Title = ({ text }) => {
+  return <h1 className="text-2xl font-bold text-text">{text}</h1>;
 };
 
-export const SubTitle = () => {};
+export const SubTitle = ({ text }) => {
+  return <h1 className="text-xl font-bold text-slate-900">{text}</h1>;
+};
 
 export const Description = ({ text }) => {
   return (
@@ -55,9 +55,5 @@ export const Description = ({ text }) => {
 };
 
 export const SmallDescription = ({ text }) => {
-  return (
-    <p className="mt-5 text-center text-[11px] text-mutedtext">
-          {text}
-        </p>
-  )
-}
+  return <p className="mt-5 text-center text-[11px] text-mutedtext">{text}</p>;
+};
