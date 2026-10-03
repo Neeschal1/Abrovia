@@ -3,7 +3,8 @@ import {
   BorderedButton,
   OauthButton,
   TextualButton,
-  ProfileButton
+  ProfileButton,
+  SecondaryButton
 } from "./buttons";
 import {
   Title,
@@ -31,6 +32,7 @@ export {
   Description,
   OauthButton,
   TextualButton,
+  SecondaryButton,
   Brand,
   ProfileButton,
   Tags,

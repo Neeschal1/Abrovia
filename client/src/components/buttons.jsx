@@ -35,6 +35,39 @@ export const PrimaryButton = ({ btnText, navPath, action }) => {
   );
 };
 
+export const SecondaryButton = ({ btnText, navPath, action }) => {
+  const navigation = useNavigate();
+  const handleClick = () => {
+    if (navPath) {
+      navigation(navPath);
+      return;
+    }
+
+    if (action) {
+      action();
+    }
+  };
+
+  return (
+    <button
+      onClick={handleClick}
+      className="group cursor-pointer flex h-12 items-center w-full justify-center gap-3 rounded-[20px] bg-secondary px-7 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-secondarydark hover:shadow-md"
+    >
+      {btnText}
+      <svg
+        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
+        <path d="M5 12h14" />
+        <path d="m13 6 6 6-6 6" />
+      </svg>
+    </button>
+  );
+};
+
 export const BorderedButton = ({ btnText, navPath, action }) => {
   const navigation = useNavigate();
   const handleClick = () => {
