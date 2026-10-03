@@ -53,3 +53,11 @@ export const Description = ({ text }) => {
     </h1>
   );
 };
+
+export const SmallDescription = ({ text }) => {
+  return (
+    <p className="mt-5 text-center text-[11px] text-mutedtext">
+          {text}
+        </p>
+  )
+}

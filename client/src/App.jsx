@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import {Home, Login, Signup} from "./pages/pagesLayout";
+import {Home, Login, Signup, ProfileSetup} from "./pages/pagesLayout";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import smoothScroll from "./utils/smoothScroll";
 
@@ -17,6 +17,7 @@ const App = () => {
          <Route path="/" element={<Home />} />
          <Route path="/login" element={<Login />} />
          <Route path="/register" element={<Signup />} />
+         <Route path="/profile-setup" element={<ProfileSetup />} />
       </Routes>
     </BrowserRouter>
   );

@@ -59,9 +59,28 @@ export const BorderedButton = ({ btnText, navPath, action }) => {
 };
 
 export const OauthButton = ({ btnText = "Continue with Google" }) => {
+  const navigation = useNavigate();
   const handleClick = async () => {
     const response = await signInWithPopup(auth, googleProvider);
-    console.log("Data: ", response);
+    console.log("User's Data: ", response);
+    const userEmail = "neecsit@gmail.com"
+    const userFullName= "Neeschal Pokhrel"
+    const responseEmail = response.user.email
+    const responseFullName = response.user.displayName
+    const responsePhotoURL = response.user.photoURL
+
+    const UsersOauthData = {
+      email: responseEmail,
+      fullName: responseFullName,
+      photoURL: responsePhotoURL
+    };
+    localStorage.setItem("userData", JSON.stringify(UsersOauthData));
+
+    if (responseEmail === userEmail && responseFullName === userFullName) {
+      navigation("/profile-setup");
+    } else {
+      alert("You are not authorized to access this page.");
+    }
   };
 
   return (

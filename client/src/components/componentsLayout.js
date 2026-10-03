@@ -12,7 +12,9 @@ import {
   Description,
   BlueHeading,
   YellowHeading,
+  SmallDescription,
 } from "./texts";
+import { TextInputs, SelectOption } from "./textinputs";
 import { Brand } from "./brand";
 import { Tags } from "./tags";
 
@@ -29,5 +31,8 @@ export {
   OauthButton,
   TextualButton,
   Brand,
-  Tags
+  Tags,
+  SmallDescription,
+  TextInputs,
+  SelectOption
 };
