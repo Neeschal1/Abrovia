@@ -1,6 +1,7 @@
 from fastapi import FastAPI, status
 from fastapi.responses import JSONResponse
-from fastapi.middleware.cors import CORSMiddleware
+from middleware.cors import setup_cors
+from middleware.rate_limitting import RateLimitMiddleware
 import pandas as pd
 from env_config import Config
 import ast
@@ -9,27 +10,12 @@ app = FastAPI()
 data = []
 df = pd.read_csv(Config.CSV_DATA_URL)
 
-raw_origins = Config.ALLOWED_ORIGINS
-if raw_origins:
-    origins = [o.strip() for o in raw_origins.split(",") if o.strip()]
-else:
-    origins = [
-        "http://localhost:5173",
-        "http://localhost:3000",
-        "http://127.0.0.1:5173",
-        "https://abrovia-brown.vercel.app/",
-        "abrovia-brown.vercel.app/",
-    ]
+setup_cors(app)
+app.add_middleware(RateLimitMiddleware)
 
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_origin_regex=r"https://.*\.vercel\.app|http://localhost:\d+|https://.*",
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+@app.get("/")
+async def home():
+    return {"message":"hello world!"}
 
 @app.get("/uni-details")
 async def read_root():
