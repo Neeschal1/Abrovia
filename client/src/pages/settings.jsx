@@ -1,8 +1,11 @@
 import React from 'react'
+import Review from '../constants/review'
 
 const Settings = () => {
   return (
-    <div>Settings</div>
+    <div className="flex flex-col gap-10">
+      <Review />
+    </div>
   )
 }
 

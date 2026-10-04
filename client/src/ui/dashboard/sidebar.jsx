@@ -12,6 +12,7 @@ import {
   SaveIcon,
   LogOut,
   X,
+  Notebook,
 } from "lucide-react";
 
 import PNGlogo from "../../assets/images/logo/pngLogo.png";
@@ -36,6 +37,11 @@ const navItems = [
     label: "Saved",
     path: "/dashboard/saved",
     icon: SaveIcon,
+  },
+  {
+    label: "Blogs",
+    path: "/dashboard/blogs",
+    icon: Notebook,
   },
   {
     label: "Applications",

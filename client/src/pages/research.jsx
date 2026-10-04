@@ -1,11 +1,10 @@
 import React from "react";
+import Review from "../constants/review";
 
 const Research = () => {
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-text">
-        Research
-      </h1>
+    <div className="flex flex-col gap-10">
+      <Review />
     </div>
   );
 };

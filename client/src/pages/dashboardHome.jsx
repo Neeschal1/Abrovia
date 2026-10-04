@@ -1,6 +1,7 @@
 import React from "react";
 import {Intro, Cards, Deadline} from '../ui/dashboard/dashboardhome/dashboardHomeLayout'
 import LearningCorner from "../ui/dashboard/dashboardhome/learningCorner";
+import Review from "../constants/review";
 
 const Home = () => {
   return (
@@ -12,6 +13,7 @@ const Home = () => {
       <Deadline />
       <LearningCorner />
       <Deadline />
+      <Review />
     </div>
   );
 };

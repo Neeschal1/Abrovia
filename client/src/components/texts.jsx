@@ -43,7 +43,7 @@ export const Title = ({ text }) => {
 };
 
 export const SubTitle = ({ text }) => {
-  return <h1 className="text-xl font-bold text-slate-900">{text}</h1>;
+  return <h1 className="text-lg font-semibold text-text sm:text-xl">{text}</h1>;
 };
 
 export const Description = ({ text }) => {

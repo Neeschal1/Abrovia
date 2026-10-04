@@ -18,7 +18,7 @@ import {
 } from "./texts";
 import { TextInputs, SelectOption } from "./textinputs";
 import { Brand } from "./brand";
-import { Tags } from "./tags";
+import { Tags, NormalTags } from "./tags";
 
 export {
   PrimaryButton,
@@ -38,5 +38,6 @@ export {
   Tags,
   SmallDescription,
   TextInputs,
-  SelectOption
+  SelectOption,
+  NormalTags
 };

@@ -14,6 +14,7 @@ import {
   Saved,
   Services,
   Settings,
+  Blogs,
 } from "./pages/pagesLayout";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import smoothScroll from "./utils/smoothScroll";
@@ -44,6 +45,7 @@ const App = () => {
           <Route path="user-profile" element={<Profile />} />
           <Route path="saved" element={<Saved />} />
           <Route path="services" element={<Services />} />
+          <Route path="blogs" element={<Blogs />} />
           <Route path="settings" element={<Settings />} />
         </Route>
       </Routes>

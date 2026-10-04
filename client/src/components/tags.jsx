@@ -17,3 +17,11 @@ export const Tags = ({ tagText }) => {
     </div>
   );
 };
+
+export const NormalTags = ({ tagText }) => {
+  return (
+    <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-primarylight px-4 py-2 text-[11px] font-semibold text-primary sm:text-[12px]">
+      <span>{tagText}</span>
+    </div>
+  );
+};
