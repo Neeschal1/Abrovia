@@ -91,7 +91,7 @@ export const BorderedButton = ({ btnText, navPath, action }) => {
   );
 };
 
-export const OauthButton = ({ btnText = "Continue with Google" }) => {
+export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
   const navigation = useNavigate();
   const handleClick = async () => {
     const response = await signInWithPopup(auth, googleProvider);
@@ -112,8 +112,10 @@ export const OauthButton = ({ btnText = "Continue with Google" }) => {
       localStorage.getItem("userData"),
     );
 
-    if (VerifiedResponse === true) {
+    if (VerifiedResponse === true && btnName === "signup") {
       navigation("/profile-setup");
+    } else if (VerifiedResponse === true && btnName === "login") {
+      navigation("/dashboard");
     } else {
       alert("You are not authorized to access this page.");
     }

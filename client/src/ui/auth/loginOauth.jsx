@@ -18,7 +18,7 @@ const LoginOauth = () => {
             <Description text="Login to your account in order to continue!" />
           </div>
           <div className="mt-8 w-full">
-            <OauthButton btnText="Continue with Google" />
+            <OauthButton btnText="Continue with Google" btnName="login" />
           </div>
           <div className="my-7 flex w-full items-center gap-4">
             <div className="h-px flex-1 bg-border" />
