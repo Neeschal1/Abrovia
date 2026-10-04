@@ -163,6 +163,17 @@ export const TextualButton = ({ btnText, reference }) => {
   );
 };
 
+export const SmallTextualButton = ({ btnText, reference }) => {
+  return (
+    <a
+      href={`${reference}`}
+      className="items-center gap-1 text-[13px] font-semibold text-primary transition hover:text-primarydark sm:flex"
+    >
+      {btnText}
+    </a>
+  );
+};
+
 export const ProfileButton = ({ data, action }) => {
   const navigation = useNavigate()
   const handleClick = () => {

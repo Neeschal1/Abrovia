@@ -13,6 +13,7 @@ import Saved from "./saved";
 import Services from "./services";
 import Settings from "./settings";
 import Blogs from "./blogs";
+import BlogDetails from "./blogDetails";
 
 export {
   Home,
@@ -29,5 +30,6 @@ export {
   Saved,
   Services,
   Settings,
-  Blogs
+  Blogs,
+  BlogDetails
 };

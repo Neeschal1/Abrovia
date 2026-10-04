@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ArrowRight,
 } from "lucide-react";
+import { SmallDescription, SmallTextualButton, SubTitle, TextualButton } from "../../../components/componentsLayout";
 
 const LearningCorner = () => {
   const guides = [
@@ -46,22 +47,20 @@ const LearningCorner = () => {
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-text sm:text-xl">
-            Learning Corner
-          </h2>
-
-          <p className="mt-0.5 text-[10px] text-mutedtext sm:text-xs">
-            Essential guides and visa information for international applicants
-          </p>
+          <SubTitle text="Learning Corner" />
+          <div className="flex items-start -mt-4">
+            <SmallDescription text="Essential guides and visa information for international applicants" />
+          </div>
         </div>
 
-        <button
+        {/* <button
           type="button"
           className="hidden shrink-0 cursor-pointer items-center gap-1 text-xs font-semibold text-primary transition hover:text-primarydark sm:flex"
         >
           <span>Browse all guides</span>
           <ArrowRight size={13} />
-        </button>
+        </button> */}
+        <SmallTextualButton btnText="Browse all guides" />
       </div>
 
       {/* Guides */}

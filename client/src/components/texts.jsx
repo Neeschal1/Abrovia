@@ -55,5 +55,5 @@ export const Description = ({ text }) => {
 };
 
 export const SmallDescription = ({ text }) => {
-  return <p className="mt-5 text-center text-[11px] text-mutedtext">{text}</p>;
+  return <p className="mt-5 text-start lg:text-start text-[11px] text-mutedtext">{text}</p>;
 };

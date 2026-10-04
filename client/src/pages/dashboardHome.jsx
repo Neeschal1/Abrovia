@@ -10,9 +10,6 @@ const Home = () => {
       <Cards />
       <Deadline />
       <LearningCorner />
-      <Deadline />
-      <LearningCorner />
-      <Deadline />
       <Review />
     </div>
   );

@@ -4,7 +4,8 @@ import {
   OauthButton,
   TextualButton,
   ProfileButton,
-  SecondaryButton
+  SecondaryButton,
+  SmallTextualButton
 } from "./buttons";
 import {
   Title,
@@ -34,6 +35,7 @@ export {
   TextualButton,
   SecondaryButton,
   Brand,
+  SmallTextualButton,
   ProfileButton,
   Tags,
   SmallDescription,
