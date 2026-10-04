@@ -25,7 +25,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         current_time = time.time()
 
         # Rate limit
-        if current_time - self.rate_limit_records[client_ip] <= 2:
+        if current_time - self.rate_limit_records[client_ip] <= 1:
             return JSONResponse(status_code=status.HTTP_429_TOO_MANY_REQUESTS, content={"message": "Rate limit exceeded!"},)
 
         self.rate_limit_records[client_ip] = current_time
