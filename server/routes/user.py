@@ -1,4 +1,4 @@
-from fastapi import status, APIRouter, HTTPException, Response
+from fastapi import status, APIRouter, HTTPException, Response, Request
 from fastapi.responses import JSONResponse
 from models.user import User as UserDB
 from schemas.user import User as UserSchema
@@ -84,4 +84,21 @@ async def account_login(db: db_dependencies, userSchema: UserSchema, response: R
     
     except Exception as e:
             db.rollback()
+            return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})
+
+
+# logout an existing account
+@userrouter.post("/logout/")
+async def logout(response: Response, request: Request):
+    try:
+        access_token = request.cookies.get("access_token")
+        if access_token:
+            response.delete_cookie(key="access_token", path="/")
+            return {"message": "Logged out successfully :)"}
+        return {"message": "No active session found!"}
+        
+    except HTTPException:
+        raise
+    
+    except Exception as e:
             return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})
