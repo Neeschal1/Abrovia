@@ -3,6 +3,8 @@ from typing import Dict, Optional, Callable
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
+from fastapi import Request
+from .auth import get_user_id
 import time
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
@@ -31,10 +33,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
         user_id = None
         if self.get_user_id:
-            try:
-                user_id = await self.get_user_id(request)
-            except Exception:
-                user_id = None
+            user_id = await self.get_user_id(request)
 
         if user_id:
             identifier = f"user:{user_id}"
