@@ -2,6 +2,7 @@ from fastapi import FastAPI, status
 from fastapi.responses import JSONResponse
 from middleware.cors import setup_cors
 from middleware.rate_limitting import RateLimitMiddleware
+from routes.user import userrouter
 from routes.universities import university
 from core.database import Base, engine
 from env_config import Config
@@ -23,5 +24,6 @@ app.add_middleware(RateLimitMiddleware, get_user_id=get_user_id)
 
 # routes integration
 app.include_router(university)
+app.include_router(userrouter)
 
 Base.metadata.create_all(bind=engine)

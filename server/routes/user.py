@@ -1,0 +1,49 @@
+from fastapi import status, APIRouter, HTTPException, Response
+from fastapi.responses import JSONResponse
+from models.user import User as UserDB
+from schemas.user import User as UserSchema
+from core.database import db_dependencies
+from core.security import create_access_token, verify_access_token
+
+userrouter = APIRouter(prefix="/user", tags=["Authentications"])
+
+# Sign up a fresh account
+@userrouter.post('/create-new-user/', status_code=status.HTTP_201_CREATED)
+async def create_user(db: db_dependencies, userSchema: UserSchema, response: Response):
+    try:
+        existing_email = db.query(UserDB).filter(UserDB.email == userSchema.email).first()
+        if existing_email:
+            return HTTPException(status_code=status.HTTP_409_CONFLICT, content={"message": "Email already exists."})
+        
+        new_user = UserDB(
+            fullname = userSchema.fullname,
+            email = userSchema.email
+        )
+        
+        db.add(new_user)
+        db.flush()
+        access_token = create_access_token(new_user.id)
+        db.commit()
+        db.refresh(new_user)
+        
+        response.set_cookie(
+            key="access_token",
+            value=access_token,
+            httponly=True, 
+            secure=False, # for production in both http and https
+            samesite="lax",
+            max_age=1800
+        )
+        
+        return {
+            "message": "User added successfully :)",
+            "data": {
+                "id": new_user.id,
+                "fullname": new_user.fullname,
+                "email": new_user.email,
+            },
+        }
+        
+    except Exception as e:
+        db.rollback()
+        return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)},)

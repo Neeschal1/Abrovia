@@ -5,7 +5,7 @@ from env_config import Config
 
 SECRET_KEY = Config.ENCRYPTION_KEY
 ALGORITHM = Config.HASH_ALGORITHM
-ACCESS_TOKEN_EXPIRE_MINUTES = Config.ACCESS_TOKEN_EXPIRY
+ACCESS_TOKEN_EXPIRE_MINUTES = int(Config.ACCESS_TOKEN_EXPIRY)
 
 def create_access_token(user_id: int):
     expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
