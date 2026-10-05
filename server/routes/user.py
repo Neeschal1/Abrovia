@@ -3,12 +3,12 @@ from fastapi.responses import JSONResponse
 from models.user import User as UserDB
 from schemas.user import User as UserSchema
 from core.database import db_dependencies
-from core.security import create_access_token, verify_access_token
+from core.security import create_access_token
 
 userrouter = APIRouter(prefix="/user", tags=["Authentications"])
 
 # Sign up a fresh account
-@userrouter.post('/create-new-user/', status_code=status.HTTP_201_CREATED)
+@userrouter.post('/register-new-user/', status_code=status.HTTP_201_CREATED)
 async def create_user(db: db_dependencies, userSchema: UserSchema, response: Response):
     try:
         existing_email = db.query(UserDB).filter(UserDB.email == userSchema.email).first()
@@ -44,6 +44,44 @@ async def create_user(db: db_dependencies, userSchema: UserSchema, response: Res
             },
         }
         
+    except HTTPException:
+        raise
+        
     except Exception as e:
         db.rollback()
-        return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)},)
+        return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})
+    
+
+# Log in an existing account
+@userrouter.post('/sign-in/', status_code=status.HTTP_200_OK)
+async def account_login(db: db_dependencies, userSchema: UserSchema, response: Response):
+    try:
+        existing_user = db.query(UserDB).filter(userSchema.email == UserDB.email).first()
+        if not existing_user:
+            return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={"message": "Email not found!"})
+        
+        access_token = create_access_token(existing_user.id)
+        
+        response.set_cookie(
+            key="access_token",
+            value=access_token,
+            httponly=True, 
+            secure=False, # for production in both http and https
+            samesite="lax",
+            max_age=1800
+        )
+        
+        return {
+            "message": "Login Successful :)",
+            "user": {
+                "fullName": existing_user.fullname,
+                "email": existing_user.email,
+            },
+        }
+        
+    except HTTPException:
+        raise
+    
+    except Exception as e:
+            db.rollback()
+            return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})
