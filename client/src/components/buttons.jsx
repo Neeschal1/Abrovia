@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { auth, googleProvider, fbProvider } from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
+import Login from "../services/auth/login";
 
 export const PrimaryButton = ({ btnText, navPath, action }) => {
   const navigation = useNavigate();
@@ -115,7 +116,12 @@ export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
     if (VerifiedResponse === true && btnName === "signup") {
       navigation("/profile-setup");
     } else if (VerifiedResponse === true && btnName === "login") {
-      navigation("/dashboard");
+        const data = await Login(responseEmail, responseFullName);
+        if (data === 200) {
+          navigation("/dashboard");
+        } else {
+          alert("Failed to log in!");
+        }
     } else {
       alert("You are not authorized to access this page.");
     }
@@ -177,9 +183,9 @@ export const SmallTextualButton = ({ btnText, reference }) => {
 };
 
 export const ProfileButton = ({ data, action }) => {
-  const navigation = useNavigate()
+  const navigation = useNavigate();
   const handleClick = () => {
-    navigation('/user-profile')
+    navigation("/user-profile");
   };
   return (
     <button
