@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse
 from middleware.cors import setup_cors
 from middleware.rate_limitting import RateLimitMiddleware
 from routes.universities import university
+from core.database import Base, engine
 from env_config import Config
 
 document, redocument, openapiurl = None, None, None
@@ -22,6 +23,4 @@ app.add_middleware(RateLimitMiddleware)
 # routes integration
 app.include_router(university)
 
-@app.get("/")
-async def home():
-    return {"message":"hello world!"}
+Base.metadata.create_all(bind=engine)
