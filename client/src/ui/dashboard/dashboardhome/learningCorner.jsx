@@ -4,47 +4,22 @@ import {
   PiggyBank,
   Award,
   ChevronRight,
+  CalendarDays,
   ArrowRight,
 } from "lucide-react";
 import { SmallDescription, SmallTextualButton, SubTitle, TextualButton } from "../../../components/componentsLayout";
+import { BlogsData } from "../../../constants/BlogData";
+import { useNavigate } from "react-router-dom";
 
 const LearningCorner = () => {
-  const guides = [
-    {
-      id: 1,
-      title: "How to write a strong SOP",
-      description:
-        "Step-by-step framework to structure your motivation letter for German & Australian universities.",
-      icon: FileText,
-      iconBg: "bg-primarylight",
-      iconColor: "text-primary",
-    },
-    {
-      id: 2,
-      title: "Germany blocked account explained",
-      description:
-        "Requirements, providers like Expatrio and Fintiba, and transfer process from Nepal step-by-step.",
-      icon: PiggyBank,
-      iconBg: "bg-secondary/15",
-      iconColor: "text-secondarydark",
-    },
-    {
-      id: 3,
-      title: "Scholarships for Nepali students",
-      description:
-        "Comprehensive list of DAAD, Australia Awards, and merit grants open for Nepalese applicants.",
-      icon: Award,
-      iconBg: "bg-primarylight",
-      iconColor: "text-primary",
-    },
-  ];
+  const navigate = useNavigate();
+  const visibleBlogs = BlogsData.slice(0, 4);
 
   return (
     <div
       id="learning"
       className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6"
     >
-      {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div>
           <SubTitle text="Learning Corner" />
@@ -52,57 +27,42 @@ const LearningCorner = () => {
             <SmallDescription text="Essential guides and visa information for international applicants" />
           </div>
         </div>
-
-        {/* <button
-          type="button"
-          className="hidden shrink-0 cursor-pointer items-center gap-1 text-xs font-semibold text-primary transition hover:text-primarydark sm:flex"
+        <SmallTextualButton reference="dashboard/blogs" btnText="Browse all guides" />
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {visibleBlogs.map((blog) => (
+        <article
+          key={blog.id}
+          onClick={() => navigate(`/dashboard/blogs/${blog.id}`)}
+          className="group cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
         >
-          <span>Browse all guides</span>
-          <ArrowRight size={13} />
-        </button> */}
-        <SmallTextualButton btnText="Browse all guides" />
-      </div>
-
-      {/* Guides */}
-      <div className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-3">
-        {guides.map((guide) => {
-          const Icon = guide.icon;
-
-          return (
-            <div
-              key={guide.id}
-              className="group cursor-pointer rounded-xl border border-border bg-background/50 p-4 transition-all duration-200 hover:border-primary/40 hover:shadow-md"
-            >
-              {/* Icon */}
-              <div
-                className={`mb-3 flex h-9 w-9 items-center justify-center rounded-lg ${guide.iconBg} ${guide.iconColor} transition-all duration-200 group-hover:bg-primary group-hover:text-white`}
-              >
-                <Icon size={17} strokeWidth={2} />
-              </div>
-
-              {/* Title */}
-              <h3 className="text-sm font-semibold text-text transition-colors group-hover:text-primary">
-                {guide.title}
-              </h3>
-
-              {/* Description */}
-              <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-mutedtext sm:text-xs">
-                {guide.description}
-              </p>
-
-              {/* Read Guide */}
-              <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-primary">
-                <span>Read guide</span>
-
-                <ChevronRight
-                  size={12}
-                  className="transition-transform duration-200 group-hover:translate-x-0.5"
-                />
-              </div>
+          <div className="relative h-44 w-full overflow-hidden">
+            <img
+              src={blog.coverPicture}
+              alt={blog.blogName}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-medium text-primary backdrop-blur-sm">
+              Study Abroad
+            </span>
+          </div>
+          <div className="p-4">
+            <div className="flex items-center gap-1.5 text-[10px] text-mutedtext">
+              <CalendarDays size={12} />
+              <span>{blog.publishedDate}</span>
             </div>
-          );
-        })}
-      </div>
+
+            <SubTitle text={blog.blogName} />
+
+            <div className="-mt-4 flex items-start">
+              <SmallDescription
+                text={blog.sections[0].description}
+              />
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
 
       {/* Mobile Browse Button */}
       <button

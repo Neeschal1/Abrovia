@@ -5,4 +5,11 @@ import Destinations from "./destinations";
 import StudyArea from "./studyArea";
 import WhyAbrovia from "./whyAbrovia";
 
-export { Hero, Stats, Blogs, Destinations, StudyArea, WhyAbrovia };
+export {
+  Hero,
+  Stats,
+  Blogs,
+  Destinations,
+  StudyArea,
+  WhyAbrovia,
+};

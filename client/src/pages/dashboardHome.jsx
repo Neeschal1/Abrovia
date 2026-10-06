@@ -1,6 +1,11 @@
 import React from "react";
-import {Intro, Cards, Deadline} from '../ui/dashboard/dashboardhome/dashboardHomeLayout'
-import LearningCorner from "../ui/dashboard/dashboardhome/learningCorner";
+import {
+  Intro,
+  Cards,
+  Deadline,
+  LearningCorner,
+  PopularPrograms,
+} from "../ui/dashboard/dashboardhome/dashboardHomeLayout";
 import Review from "../constants/review";
 
 const Home = () => {
@@ -10,6 +15,7 @@ const Home = () => {
       <Cards />
       <Deadline />
       <LearningCorner />
+      <PopularPrograms />
       <Review />
     </div>
   );
