@@ -28,11 +28,11 @@ const navItems = [
     path: "/dashboard/universities",
     icon: GraduationCap,
   },
-  {
-    label: "Research",
-    path: "/dashboard/research",
-    icon: Search,
-  },
+  // {
+  //   label: "Research",
+  //   path: "/dashboard/research",
+  //   icon: Search,
+  // },
   {
     label: "Saved",
     path: "/dashboard/saved",
@@ -48,16 +48,16 @@ const navItems = [
     path: "/dashboard/applications",
     icon: FileText,
   },
-  {
-    label: "Documents",
-    path: "/dashboard/documents",
-    icon: FolderOpen,
-  },
-  {
-    label: "Services",
-    path: "/dashboard/services",
-    icon: BriefcaseBusiness,
-  },
+  // {
+  //   label: "Documents",
+  //   path: "/dashboard/documents",
+  //   icon: FolderOpen,
+  // },
+  // {
+  //   label: "Services",
+  //   path: "/dashboard/services",
+  //   icon: BriefcaseBusiness,
+  // },
 ];
 
 const bottomNavItems = [

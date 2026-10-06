@@ -115,23 +115,23 @@ export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
     );
 
     if (VerifiedResponse === true && btnName === "signup") {
-      const data = await Signup(responseEmail, responseFullName);
-      if (data === 201) {
-        navigation("/profile-setup");
-      } else if (data === 409) {
-        alert("You already have an account linked with that email.");
-      } else {
-        alert("Failed to sign up. Please try again later!")
-      }
+      navigation("/profile-setup");
+      // const data = await Signup(responseEmail, responseFullName);
+      // if (data === 201) {
+      // } else if (data === 409) {
+      //   alert("You already have an account linked with that email.");
+      // } else {
+      //   alert("Failed to sign up. Please try again later!")
+      // }
     } else if (VerifiedResponse === true && btnName === "login") {
-      const data = await Login(responseEmail, responseFullName);
-      if (data === 200) {
-        navigation("/dashboard");
-      } else {
-        alert("Failed to log in!");
-      }
-    } else {
-      alert("You are not authorized to access this page.");
+      navigation("/dashboard");
+    //   const data = await Login(responseEmail, responseFullName);
+    //   if (data === 200) {
+    //   } else {
+    //     alert("Failed to log in!");
+    //   }
+    // } else {
+    //   alert("You are not authorized to access this page.");
     }
   };
 

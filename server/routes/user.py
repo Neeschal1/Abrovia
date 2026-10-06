@@ -3,7 +3,8 @@ from fastapi.responses import JSONResponse
 from models.user import User as UserDB
 from schemas.user import User as UserSchema
 from core.database import db_dependencies
-from core.security import create_access_token
+from core.security import create_access_token, verify_access_token
+from core.token import get_access_token
 
 userrouter = APIRouter(prefix="/user", tags=["Authentications"])
 
@@ -85,6 +86,16 @@ async def account_login(db: db_dependencies, userSchema: UserSchema, response: R
     except Exception as e:
             db.rollback()
             return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})
+        
+        
+# Checks whether the token is available in cookie or not
+@userrouter.get("/me/", status_code=status.HTTP_200_OK)
+async def get_current_user(request: Request):
+    token = get_access_token(request)
+    payload = verify_access_token(token)
+    if payload["status"] == False:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={"message": payload["message"]})
+    return {"message": "Authenticated", "data": payload,}
 
 
 # logout an existing account
