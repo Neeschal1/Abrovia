@@ -7,6 +7,7 @@ import RecommendedUniversities from "./recommendedUni";
 import UpcomingDeadlines from "./upcomingDeadlines";
 import Leaderboard from "./leaderboard"
 import WhatsAppCommunity from "./community"
+import CompleteProfile from "./completeProfile"
 
 export {
   Cards,

@@ -11,19 +11,21 @@ import {
 } from "../ui/dashboard/dashboardhome/dashboardHomeLayout";
 import Review from "../constants/review";
 import Leaderboard from "../ui/dashboard/dashboardhome/leaderboard";
+import CompleteProfile from "../ui/dashboard/dashboardhome/completeProfile";
 
 const Home = () => {
   return (
     <div className="flex flex-col gap-10">
       <Intro />
       <Cards />
+      <CompleteProfile />
       <UpcomingDeadlines />
-      <WhatsAppCommunity />
-      <Deadline />
+      {/* <Deadline /> */}
       <RecommendedUniversities />
+      <WhatsAppCommunity />
       <LearningCorner />
       <PopularPrograms />
-      <Leaderboard />
+      {/* <Leaderboard /> */}
       <Review />
     </div>
   );
