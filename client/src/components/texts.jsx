@@ -42,8 +42,8 @@ export const Title = ({ text }) => {
   return <h1 className="text-2xl font-bold text-text">{text}</h1>;
 };
 
-export const SubTitle = ({ text }) => {
-  return <h1 className="text-lg font-semibold text-text sm:text-xl">{text}</h1>;
+export const SubTitle = ({ text, color }) => {
+  return <h1 className={`text-lg font-semibold text-${color ? color : "text"} sm:text-xl`}>{text}</h1>;
 };
 
 export const Description = ({ text }) => {
@@ -54,6 +54,29 @@ export const Description = ({ text }) => {
   );
 };
 
-export const SmallDescription = ({ text }) => {
-  return <p className="mt-5 text-start lg:text-start text-[11px] text-mutedtext">{text}</p>;
+export const SmallDescription = ({
+  text,
+  color = "mutedtext",
+  size = 12,
+}) => {
+  const colorClasses = {
+    mutedtext: "text-mutedtext",
+    text: "text-text",
+    primary: "text-primary",
+    secondary: "text-secondary",
+    success: "text-success",
+    error: "text-error",
+    white: "text-background"
+  };
+
+  return (
+    <p
+      className={`mt-5 text-start ${
+        colorClasses[color] || "text-mutedtext"
+      }`}
+      style={{ fontSize: `${size}px` }}
+    >
+      {text}
+    </p>
+  );
 };

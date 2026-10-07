@@ -14,6 +14,7 @@ import {
   X,
   Notebook,
   Handshake,
+  LockKeyhole,
 } from "lucide-react";
 
 import PNGlogo from "../../assets/images/logo/pngLogo.png";
@@ -30,9 +31,10 @@ const navItems = [
     icon: GraduationCap,
   },
   {
-    label: "Matches",
+    label: "Matches (12)",
     path: "/dashboard/matches",
     icon: Handshake,
+    premium: true
   },
   // {
   //   label: "Research",
@@ -181,57 +183,124 @@ const Sidebar = ({
               MAIN NAVIGATION
           ========================= */}
           <nav className="sidebar-scroll flex-1 space-y-1.5 overflow-y-auto">
-            {navItems.map(({ label, path, icon: Icon }) => (
-              <NavLink
-                key={path}
-                to={path}
-                end={path === "/dashboard"}
-                title={collapsed ? label : undefined}
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `
-                  group flex h-11 items-center rounded-xl
-                  border text-sm transition-all duration-200
-                  sm:h-12 sm:text-[15px]
+            {navItems.map(({ label, path, icon: Icon, premium }) =>
+  premium ? (
+    <button
+      key={path}
+      type="button"
+      title={collapsed ? `${label} — Premium` : undefined}
+      onClick={() => {
+        // Open your upgrade/payment modal here
+        console.log(`Upgrade required for ${label}`);
+      }}
+      className={`
+        group relative flex h-11 w-full items-center rounded-xl
+        border border-transparent text-sm
+        text-mutedtext transition-all duration-200
+        hover:bg-primarylight hover:text-primary
+        sm:h-12 sm:text-[15px]
+        ${collapsed
+          ? "justify-center px-0"
+          : "gap-3 px-3.5"
+        }
+      `}
+    >
+      <Icon
+        size={20}
+        strokeWidth={1.6}
+        className="
+          shrink-0 text-mutedtext
+          transition-colors
+          group-hover:text-primary
+        "
+      />
 
-                  ${
-                    collapsed
-                      ? "justify-center px-0"
-                      : "gap-3 px-3.5"
-                  }
+      {!collapsed && (
+        <>
+          <span className="truncate">
+            {label}
+          </span>
 
-                  ${
-                    isActive
-                      ? "border-primary bg-primary font-medium text-white shadow-sm"
-                      : "border-transparent font-normal text-mutedtext hover:bg-primarylight hover:text-primary"
-                  }
-                  `
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon
-                      size={20}
-                      strokeWidth={isActive ? 2.4 : 1.6}
-                      className={`
-                        shrink-0 transition-colors
-                        ${
-                          isActive
-                            ? "text-white"
-                            : "text-mutedtext group-hover:text-primary"
-                        }
-                      `}
-                    />
+          <span className="ml-auto flex items-center gap-1.5">
+            <span
+              className="
+                rounded-md bg-purple-600 px-1.5 py-0.5
+                text-[9px] font-semibold uppercase
+                tracking-wide text-background
+              "
+            >
+              PRO
+            </span>
 
-                    {!collapsed && (
-                      <span className="truncate">
-                        {label}
-                      </span>
-                    )}
-                  </>
-                )}
-              </NavLink>
-            ))}
+            <LockKeyhole
+              size={14}
+              strokeWidth={2}
+              className="text-purple-600"
+            />
+          </span>
+        </>
+      )}
+
+      {collapsed && (
+        <LockKeyhole
+          size={11}
+          strokeWidth={2.2}
+          className="
+            absolute right-1.5 top-1.5
+            text-mutedtext
+          "
+        />
+      )}
+    </button>
+  ) : (
+    <NavLink
+      key={path}
+      to={path}
+      end={path === "/dashboard"}
+      title={collapsed ? label : undefined}
+      onClick={onClose}
+      className={({ isActive }) => `
+        group flex h-11 items-center rounded-xl
+        border text-sm transition-all duration-200
+        sm:h-12 sm:text-[15px]
+
+        ${collapsed
+          ? "justify-center px-0"
+          : "gap-3 px-3.5"
+        }
+
+        ${
+          isActive
+            ? "border-primary bg-primary font-medium text-white shadow-sm"
+            : "border-transparent font-normal text-mutedtext hover:bg-primarylight hover:text-primary"
+        }
+      `}
+    >
+      {({ isActive }) => (
+        <>
+          <Icon
+            size={20}
+            strokeWidth={isActive ? 2.4 : 1.6}
+            className={`
+              shrink-0 transition-colors
+              ${
+                isActive
+                  ? "text-white"
+                  : "text-mutedtext group-hover:text-primary"
+              }
+            `}
+          />
+
+          {!collapsed && (
+            <span className="truncate">
+              {label}
+            </span>
+          )}
+        </>
+      )}
+    </NavLink>
+  )
+)}
           </nav>
 
           {/* =========================

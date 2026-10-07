@@ -1,12 +1,12 @@
-import React from 'react'
-import Review from '../constants/review'
+import React from "react";
+import Review from "../constants/review";
 
 const Matches = () => {
   return (
     <div className="flex flex-col gap-10">
-        <Review />
+      <Review />
     </div>
-  )
-}
+  );
+};
 
-export default Matches
+export default Matches;

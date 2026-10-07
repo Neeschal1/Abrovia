@@ -19,10 +19,10 @@ const Cards = () => {
     },
     {
       id: 3,
-      key: "Documents",
-      value: "8/12",
+      key: "Matched",
+      value: "12",
       color: "#A3F3D2",
-      navigateTo: "/dashboard/documents",
+      navigateTo: "/dashboard/matches",
     },
     {
       id: 4,

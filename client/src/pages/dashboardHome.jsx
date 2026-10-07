@@ -5,6 +5,7 @@ import {
   Deadline,
   LearningCorner,
   PopularPrograms,
+  RecommendedUniversities,
 } from "../ui/dashboard/dashboardhome/dashboardHomeLayout";
 import Review from "../constants/review";
 
@@ -14,6 +15,7 @@ const Home = () => {
       <Intro />
       <Cards />
       <Deadline />
+      <RecommendedUniversities />
       <LearningCorner />
       <PopularPrograms />
       <Review />
