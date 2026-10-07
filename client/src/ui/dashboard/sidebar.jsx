@@ -15,6 +15,10 @@ import {
   Notebook,
   Handshake,
   LockKeyhole,
+  GroupIcon,
+  Group,
+  Globe,
+  Globe2,
 } from "lucide-react";
 
 import PNGlogo from "../../assets/images/logo/pngLogo.png";
@@ -56,6 +60,11 @@ const navItems = [
     path: "/dashboard/applications",
     icon: FileText,
   },
+  // {
+  //   label: "Communities",
+  //   path: "/dashboard/communities",
+  //   icon: Globe2,
+  // },
   // {
   //   label: "Documents",
   //   path: "/dashboard/documents",

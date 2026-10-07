@@ -1,8 +1,20 @@
 import Cards from "./cards";
 import Intro from "./intro";
-import Deadline from './deadlines'
-import LearningCorner from './learningCorner'
-import PopularPrograms from './popularPrograms'
-import RecommendedUniversities from './recommendedUni'
+import Deadline from "./deadlines";
+import LearningCorner from "./learningCorner";
+import PopularPrograms from "./popularPrograms";
+import RecommendedUniversities from "./recommendedUni";
+import UpcomingDeadlines from "./upcomingDeadlines";
+import Leaderboard from "./leaderboard"
+import WhatsAppCommunity from "./community"
 
-export { Cards, Intro, Deadline, LearningCorner, PopularPrograms, RecommendedUniversities };
+export {
+  Cards,
+  Intro,
+  Deadline,
+  LearningCorner,
+  PopularPrograms,
+  RecommendedUniversities,
+  UpcomingDeadlines,
+  WhatsAppCommunity
+};

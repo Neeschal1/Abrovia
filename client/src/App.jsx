@@ -17,6 +17,7 @@ import {
   Blogs,
   BlogDetails,
   Matches,
+  Community,
 } from "./pages/pagesLayout";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import smoothScroll from "./utils/smoothScroll";
@@ -48,6 +49,7 @@ const App = () => {
           <Route path="documents" element={<Documents />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="saved" element={<Saved />} />
+          <Route path="communities" element={<Community />} />
           <Route path="services" element={<Services />} />
           <Route path="blogs" element={<Blogs />} />
           <Route path="settings" element={<Settings />} />

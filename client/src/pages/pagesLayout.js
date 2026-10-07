@@ -15,6 +15,7 @@ import Settings from "./settings";
 import Blogs from "./blogs";
 import BlogDetails from "./blogDetails";
 import Matches from "./matches"
+import Community from "./community"
 
 export {
   Home,
@@ -33,5 +34,6 @@ export {
   Settings,
   Blogs,
   BlogDetails,
-  Matches
+  Matches,
+  Community
 };
