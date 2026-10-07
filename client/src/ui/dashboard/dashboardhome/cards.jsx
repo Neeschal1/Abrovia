@@ -29,7 +29,7 @@ const Cards = () => {
       key: "Profile Completion",
       value: "82%",
       color: "#EAF0FF",
-      navigateTo: "/dashboard/profile",
+      navigateTo: "/user-profile",
     },
   ];
 

@@ -13,6 +13,7 @@ import {
   LogOut,
   X,
   Notebook,
+  Handshake,
 } from "lucide-react";
 
 import PNGlogo from "../../assets/images/logo/pngLogo.png";
@@ -27,6 +28,11 @@ const navItems = [
     label: "Universities",
     path: "/dashboard/universities",
     icon: GraduationCap,
+  },
+  {
+    label: "Matches",
+    path: "/dashboard/matches",
+    icon: Handshake,
   },
   // {
   //   label: "Research",
