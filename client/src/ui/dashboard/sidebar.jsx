@@ -1,5 +1,5 @@
-import React from "react";
-import { NavLink } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
 
 import {
   House,
@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 import PNGlogo from "../../assets/images/logo/pngLogo.png";
+import { SUBSCRIPTION_CHANGED_EVENT, getSubscription } from "../../utils/subscription";
 
 const navItems = [
   {
@@ -101,6 +102,25 @@ const Sidebar = ({
   mobileOpen = false,
   onClose = () => {},
 }) => {
+  const navigate = useNavigate();
+  const [subscription, setSubscription] = useState(getSubscription);
+  const isPro = subscription.plan !== "free";
+
+  useEffect(() => {
+    const sync = () => setSubscription(getSubscription());
+    window.addEventListener(SUBSCRIPTION_CHANGED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(SUBSCRIPTION_CHANGED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const goPremium = () => {
+    onClose();
+    navigate("/dashboard/services");
+  };
+
   return (
     <>
       {/* =========================
@@ -199,15 +219,12 @@ const Sidebar = ({
           ========================= */}
           <nav className="sidebar-scroll flex-1 space-y-1.5 overflow-y-auto">
             {navItems.map(({ label, path, icon: Icon, premium }) =>
-  premium ? (
+  (premium && !isPro) ? (
     <button
       key={path}
       type="button"
       title={collapsed ? `${label} — Premium` : undefined}
-      onClick={() => {
-        // Open your upgrade/payment modal here
-        console.log(`Upgrade required for ${label}`);
-      }}
+      onClick={goPremium}
       className={`
         group relative flex h-11 w-full items-center rounded-xl
         border border-transparent text-sm
@@ -309,6 +326,12 @@ const Sidebar = ({
           {!collapsed && (
             <span className="truncate">
               {label}
+            </span>
+          )}
+
+          {!collapsed && premium && isPro && (
+            <span className="ml-auto rounded-md bg-gradient-to-r from-secondary to-secondarydark px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
+              PRO
             </span>
           )}
         </>
