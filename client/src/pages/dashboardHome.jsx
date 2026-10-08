@@ -2,6 +2,7 @@ import React from "react";
 import {
   Intro,
   Cards,
+  Spotlight,
   Deadline,
   LearningCorner,
   PopularPrograms,
@@ -18,6 +19,7 @@ const Home = () => {
     <div className="flex flex-col gap-10">
       <Intro />
       <Cards />
+      <Spotlight />
       <CompleteProfile />
       <UpcomingDeadlines />
       {/* <Deadline /> */}
