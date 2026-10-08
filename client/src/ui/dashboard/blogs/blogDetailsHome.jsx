@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, CalendarDays, Clock3 } from "lucide-react";
 
 import { BlogsData } from "../../../constants/BlogData"
-import { BlackHeading, BlueHeading, Description, SmallDescription, Title } from "../../../components/componentsLayout";
+import { Description, SmallDescription, Title } from "../../../components/componentsLayout";
 
 const BlogDetailsHome = () => {
   const { id } = useParams();

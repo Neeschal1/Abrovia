@@ -231,17 +231,54 @@ const ProfileHome = () => {
       : "";
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+    <div className="mx-auto flex w-full flex-col gap-5">
       <div className="flex flex-col items-start gap-2">
-        <Tags tagText="My Profile" />
         <div className="flex flex-wrap items-center gap-2">
           <Title text="Your Study" />
           <span className="text-2xl font-bold text-primary">Profile :)</span>
         </div>
-        <div className="w-full lg:w-[80%]">
-          <Description text="Complete every section for sharper matches and a stronger application story. Everything saves to this device." />
+        <div className="w-full -mt-6">
+          <SmallDescription text="Complete every section for sharper matches and a stronger application story. Everything saves to this device." />
         </div>
       </div>
+
+      {/* Completion hero */}
+      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
+        <CompletionRing percent={completion.percent} />
+        <div className="min-w-0 flex-1">
+          <SubTitle text="Profile strength" />
+          <div className="-mt-4">
+            <SmallDescription
+              text={`${completion.filledCount} of ${completion.totalCount} fields complete — universities match you better as this grows.`}
+            />
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {completion.sections.map((s) => (
+              <div key={s.id} className="rounded-xl bg-background px-3 py-2">
+                <p className="truncate text-[11px] font-semibold text-text">{s.label}</p>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-border/60">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      s.percent === 100 ? "bg-success" : "bg-primary"
+                    }`}
+                    style={{ width: `${s.percent}%` }}
+                  />
+                </div>
+                <p className="mt-1 text-[10px] text-mutedtext">
+                  {s.done}/{s.total} · {s.percent}%
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleSave}
+          className="h-12 shrink-0 cursor-pointer rounded-[20px] bg-primary px-7 text-[13px] font-semibold text-white shadow-sm transition hover:bg-primarydark sm:self-center"
+        >
+          {savedTick ? "Saved ✓" : "Save Profile"}
+        </button>
+      </section>
 
       {/* Profile photo */}
       <section className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
@@ -304,44 +341,6 @@ const ProfileHome = () => {
             </button>
           )}
         </div>
-      </section>
-
-      {/* Completion hero */}
-      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
-        <CompletionRing percent={completion.percent} />
-        <div className="min-w-0 flex-1">
-          <SubTitle text="Profile strength" />
-          <div className="-mt-4">
-            <SmallDescription
-              text={`${completion.filledCount} of ${completion.totalCount} fields complete — universities match you better as this grows.`}
-            />
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {completion.sections.map((s) => (
-              <div key={s.id} className="rounded-xl bg-background px-3 py-2">
-                <p className="truncate text-[11px] font-semibold text-text">{s.label}</p>
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-border/60">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${
-                      s.percent === 100 ? "bg-success" : "bg-primary"
-                    }`}
-                    style={{ width: `${s.percent}%` }}
-                  />
-                </div>
-                <p className="mt-1 text-[10px] text-mutedtext">
-                  {s.done}/{s.total} · {s.percent}%
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={handleSave}
-          className="h-12 shrink-0 cursor-pointer rounded-[20px] bg-primary px-7 text-[13px] font-semibold text-white shadow-sm transition hover:bg-primarydark sm:self-center"
-        >
-          {savedTick ? "Saved ✓" : "Save Profile"}
-        </button>
       </section>
 
       {/* 1. Basic info */}

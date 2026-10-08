@@ -8,7 +8,7 @@ const Profile = () => {
   const navigate = useNavigate()
   return (
     <div className="min-h-screen w-full bg-background px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-4xl">
+      <div className="mx-auto w-full">
         <button
           type="button"
           onClick={() => navigate(-1)}

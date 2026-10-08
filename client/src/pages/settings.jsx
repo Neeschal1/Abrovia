@@ -6,7 +6,7 @@ const Settings = () => {
   return (
     <div className="flex flex-col gap-10">
       <SettingsHome />
-      <Review />
+      {/* <Review /> */}
     </div>
   )
 }
