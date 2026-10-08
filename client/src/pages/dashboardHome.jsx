@@ -3,6 +3,8 @@ import {
   Intro,
   Cards,
   Spotlight,
+  CountryMarquee,
+  ScholarshipSpotlight,
   Deadline,
   LearningCorner,
   PopularPrograms,
@@ -20,6 +22,8 @@ const Home = () => {
       <Intro />
       <Cards />
       <Spotlight />
+      <CountryMarquee />
+      <ScholarshipSpotlight />
       <CompleteProfile />
       <UpcomingDeadlines />
       {/* <Deadline /> */}
