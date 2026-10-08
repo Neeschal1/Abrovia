@@ -455,4 +455,5 @@ const UniversityCard = () => {
   );
 };
 
+export { LearningCornerUniversityCard };
 export default UniversityCard;
