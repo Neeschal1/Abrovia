@@ -1,5 +1,5 @@
 import React from "react";
-import { Hero, Stats, Blogs, Destinations, StudyArea, WhyAbrovia } from "../ui/home/homeLayout";
+import { Hero, Stats, Blogs, Destinations, StudyFields, WhyAbrovia } from "../ui/home/homeLayout";
 import Footer from "../constants/footer";
 
 const Home = () => {
@@ -9,7 +9,7 @@ const Home = () => {
       <Stats />
       <Destinations />
       <WhyAbrovia />
-      <StudyArea />
+      <StudyFields />
       <Blogs />
       <Footer />
     </div>
