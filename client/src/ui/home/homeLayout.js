@@ -1,6 +1,6 @@
 import Hero from "./hero/hero";
 import Stats from "./stats/stats";
-import Blogs from "./blogs";
+import Blogs from "./blogs/blogs";
 import Destinations from "./destinations/destinations";
 import StudyFields from "./studyFields/studyFields";
 import Testimonials from "./testimonials/testimonials";
