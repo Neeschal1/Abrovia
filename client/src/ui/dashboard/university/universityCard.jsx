@@ -33,7 +33,7 @@ const PAGE_SIZE_OPTIONS = [20, 50, 100];
 export const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen, price, priceText }) => (
   <article
     onClick={onOpen}
-    className="flex flex-col group w-full grid-cols-4 cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+    className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
   >
     <div className="relative h-44 w-full overflow-hidden">
       <img
