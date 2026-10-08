@@ -485,12 +485,12 @@ const BaseUniversities = [
 // whole catalogue (base + 100 global extras) supports city / country /
 // domain / language filters and dual USD+NPR pricing.
 const BASE_ENRICHMENT = {
-  1: { city: "St. Cloud", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 5727, livingUSD: 10970, appFeeUSD: 50 },
-  2: { city: "Mankato", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 6140, livingUSD: 11400, appFeeUSD: 40 },
-  3: { city: "Tempe", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 36400, livingUSD: 16800, appFeeUSD: 115 },
-  4: { city: "Richardson", domains: ["Computer Science", "Business"], teachingLanguages: ["English"], tuitionUSD: 35000, livingUSD: 14200, appFeeUSD: 50 },
-  5: { city: "Boston", domains: ["Computer Science", "Business"], teachingLanguages: ["English"], tuitionUSD: 56800, livingUSD: 21500, appFeeUSD: 100 },
-  6: { city: "Long Beach", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 17800, livingUSD: 18600, appFeeUSD: 70 },
+  1: { city: "St. Cloud", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 5727, livingUSD: 10970, appFeeUSD: 50, applyLink: "https://www.stcloudstate.edu/" },
+  2: { city: "Mankato", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 6140, livingUSD: 11400, appFeeUSD: 40, applyLink: "https://mankato.mnsu.edu/" },
+  3: { city: "Tempe", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 36400, livingUSD: 16800, appFeeUSD: 115, applyLink: "https://www.asu.edu/" },
+  4: { city: "Richardson", domains: ["Computer Science", "Business"], teachingLanguages: ["English"], tuitionUSD: 35000, livingUSD: 14200, appFeeUSD: 50, applyLink: "https://www.utdallas.edu/" },
+  5: { city: "Boston", domains: ["Computer Science", "Business"], teachingLanguages: ["English"], tuitionUSD: 56800, livingUSD: 21500, appFeeUSD: 100, applyLink: "https://www.northeastern.edu/" },
+  6: { city: "Long Beach", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 17800, livingUSD: 18600, appFeeUSD: 70, applyLink: "https://www.csulb.edu/" },
 };
 
 const EnrichedBase = BaseUniversities.map((u) => ({

@@ -19,6 +19,7 @@ import {
   Group,
   Globe,
   Globe2,
+  BookOpen,
 } from "lucide-react";
 
 import PNGlogo from "../../assets/images/logo/pngLogo.png";
@@ -33,6 +34,11 @@ const navItems = [
     label: "Universities",
     path: "/dashboard/universities",
     icon: GraduationCap,
+  },
+  {
+    label: "Subjects",
+    path: "/dashboard/subjects",
+    icon: BookOpen,
   },
   {
     label: "Matches (12)",

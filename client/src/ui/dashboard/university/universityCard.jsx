@@ -28,7 +28,7 @@ import {
 } from "../../../utils/savedUniversities";
 import { formatDualCurrency, formatNPR, useExchangeRate, withNPR } from "../../../utils/currency";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE_OPTIONS = [20, 50, 100];
 const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen, rate }) => (
   <article
     onClick={onOpen}
@@ -184,6 +184,7 @@ const UniversityCard = () => {
   const [budget, setBudget] = useState("");
   const [sort, setSort] = useState("match");
   const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(50);
   const [savedIds, setSavedIds] = useState(getSavedUniversityIds());
 
   // Reset to first page from the event that changed a filter (no effect needed).
@@ -202,6 +203,10 @@ const UniversityCard = () => {
   const setLanguagePage = bindFilter(setLanguage);
   const setBudgetPage = bindFilter(setBudget);
   const setSortPage = bindFilter(setSort);
+  const setPerPagePage = (v) => {
+    setPerPage(Number(v));
+    setPage(1);
+  };
 
   useEffect(() => {
     const sync = () => setSavedIds(getSavedUniversityIds());
@@ -256,11 +261,11 @@ const UniversityCard = () => {
     return list;
   }, [query, country, city, domain, language, budget, sort]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const safePage = Math.min(page, totalPages);
-  const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-  const from = filtered.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const to = Math.min(safePage * PAGE_SIZE, filtered.length);
+  const pageItems = filtered.slice((safePage - 1) * perPage, safePage * perPage);
+  const from = filtered.length === 0 ? 0 : (safePage - 1) * perPage + 1;
+  const to = Math.min(safePage * perPage, filtered.length);
 
   const pageNumbers = useMemo(() => {
     if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -276,6 +281,7 @@ const UniversityCard = () => {
     setLanguage("");
     setBudget("");
     setSort("match");
+    setPerPage(50);
     setPage(1);
   };
 
@@ -358,8 +364,27 @@ const UniversityCard = () => {
           <NormalTags tagText={`${filtered.length} universities`} />
           <NormalTags tagText={`${savedIds.length} saved`} />
           <span className="text-[11px] text-mutedtext">
-            Showing {from}–{to} · {PAGE_SIZE} per page
+            Showing {from}–{to}
           </span>
+          <label className="ml-auto flex items-center gap-1.5 text-[11px] font-medium text-mutedtext">
+            Show
+            <span className="relative">
+              <select
+                value={perPage}
+                onChange={(e) => setPerPagePage(e.target.value)}
+                className="h-8 cursor-pointer appearance-none rounded-lg border border-border bg-surface pl-2.5 pr-7 text-[12px] font-semibold text-text outline-none transition hover:border-primary/40 focus:border-primary"
+                aria-label="Universities per page"
+              >
+                {PAGE_SIZE_OPTIONS.map((n) => (
+                  <option key={n} value={n}>{n}</option>
+                ))}
+              </select>
+              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-mutedtext">
+                <ChevronLeft size={13} className="-rotate-90" />
+              </span>
+            </span>
+            / page
+          </label>
         </div>
       </div>
 
@@ -430,4 +455,5 @@ const UniversityCard = () => {
   );
 };
 
+export { LearningCornerUniversityCard };
 export default UniversityCard;

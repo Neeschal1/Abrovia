@@ -410,6 +410,8 @@ const buildEntry = (row, id) => {
     internationalInfo: ["Dedicated international office", "Visa and arrival support", "Post-study work guidance"],
     i20Info: [`Minimum ${money(firstYear)} available for first-year education`, "Bank statement dated within 6 months", "Sponsor affidavit if sponsored"],
     website: site,
+    // Official application portal entry point for this university.
+    applyLink: site,
     matchScore: match,
     rating,
   };
