@@ -5,6 +5,7 @@ import {
   SmallDescription,
 } from "../../../components/componentsLayout";
 import { useNavigate } from "react-router-dom";
+import { getProfile, saveProfile } from "../../../utils/profile";
 import {
   FormDescription,
   SETUP_STEPS,
@@ -112,7 +113,22 @@ const ProfileSetupHome = () => {
   };
 
   const handleSubmit = () => {
-    console.log("Submitted Data:", formData);
+    const base = getProfile();
+    saveProfile({
+      ...base,
+      fullName: formData.fullName.trim() || base.fullName,
+      email: formData.email.trim() || base.email,
+      phone: formData.phone.trim(),
+      educationLevel: formData.education,
+      degree: formData.education,
+      gpa: formData.gpa.trim(),
+      gradYear: formData.graduationYear,
+      destination: formData.destination || base.destination,
+      priority1: base.priority1 || formData.destination,
+      degreeToStudy: formData.degree,
+      field: formData.field.trim(),
+      fieldOfStudy: formData.field.trim(),
+    });
     navigation('/dashboard')
   };
 
