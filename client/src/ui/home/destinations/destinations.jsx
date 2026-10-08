@@ -8,8 +8,8 @@ import {
   BorderedButton,
   PrimaryButton,
   TextualButton,
-} from "../../components/componentsLayout";
-import { DestinationsData } from "../../constants/DestinationData";
+} from "../../../components/componentsLayout";
+import { DestinationsData } from "../../../constants/DestinationData";
 
 const ArrowRight = ({ size = 18 }) => (
   <svg
