@@ -3,7 +3,9 @@
 // Programs, Duration, Tuition, Living Expenses, Requirements, Deadlines,
 // Scholarships, Housing, Insurance, F-1 info, I-20 support, Website.
 
-export const UniversityDataStatic = [
+import { UniversityDataExtra } from "./UniversityDataExtra";
+
+const BaseUniversities = [
   {
     id: 1,
     name: "St. Cloud State University",
@@ -478,3 +480,22 @@ export const UniversityDataStatic = [
     rating: 4.3,
   },
 ];
+
+// Filter + currency enrichment for the six hand-written base entries so the
+// whole catalogue (base + 100 global extras) supports city / country /
+// domain / language filters and dual USD+NPR pricing.
+const BASE_ENRICHMENT = {
+  1: { city: "St. Cloud", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 5727, livingUSD: 10970, appFeeUSD: 50 },
+  2: { city: "Mankato", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 6140, livingUSD: 11400, appFeeUSD: 40 },
+  3: { city: "Tempe", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 36400, livingUSD: 16800, appFeeUSD: 115 },
+  4: { city: "Richardson", domains: ["Computer Science", "Business"], teachingLanguages: ["English"], tuitionUSD: 35000, livingUSD: 14200, appFeeUSD: 50 },
+  5: { city: "Boston", domains: ["Computer Science", "Business"], teachingLanguages: ["English"], tuitionUSD: 56800, livingUSD: 21500, appFeeUSD: 100 },
+  6: { city: "Long Beach", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 17800, livingUSD: 18600, appFeeUSD: 70 },
+};
+
+const EnrichedBase = BaseUniversities.map((u) => ({
+  ...u,
+  ...(BASE_ENRICHMENT[u.id] || {}),
+}));
+
+export const UniversityDataStatic = [...EnrichedBase, ...UniversityDataExtra];
