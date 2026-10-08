@@ -10,6 +10,7 @@ import {
   FileText,
   GraduationCap,
   Heart,
+  Images,
   Languages,
   MapPin,
   ShieldCheck,
@@ -18,6 +19,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
+import { getUniversityGallery } from "../../../constants/UniversityDataExtra";
+import Testimonials from "./testimonials";
 import {
   BorderedButton,
   Description,
@@ -31,7 +34,7 @@ import {
   getSavedUniversityIds,
   toggleSaveUniversity,
 } from "../../../utils/savedUniversities";
-import { formatDualCurrency, withNPR } from "../../../utils/currency";
+import { formatDualCurrency, useExchangeRate, withNPR } from "../../../utils/currency";
 
 const InfoCard = ({ icon: Icon, label, value, bg = "bg-primarylight", tint = "text-primary" }) => (
   <div className={`rounded-2xl ${bg} p-4`}>
@@ -71,11 +74,65 @@ const BulletList = ({ items }) => (
   </ul>
 );
 
+/* Eye-catchy photo mosaic breaking up the info sections. Alternates the
+   large photo left / right so consecutive strips feel different. */
+const GalleryStrip = ({ photos, title, flip = false }) => {
+  if (!photos || photos.length === 0) return null;
+  const [lead, ...rest] = photos;
+  return (
+    <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+      <div className="flex items-center gap-2 px-5 pt-4 sm:px-6">
+        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primarylight text-primary">
+          <Images size={16} />
+        </span>
+        <SubTitle text={title} />
+      </div>
+      <div className="grid grid-cols-1 gap-2.5 p-4 sm:grid-cols-3 sm:p-5">
+        <div
+          className={`group relative h-56 overflow-hidden rounded-2xl sm:col-span-2 sm:h-64 ${
+            flip ? "sm:order-2" : ""
+          }`}
+        >
+          <img
+            src={lead.image}
+            alt={lead.caption}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+            {lead.caption}
+          </span>
+        </div>
+        <div className={`grid grid-cols-2 gap-2.5 sm:grid-cols-1 ${flip ? "sm:order-1" : ""}`}>
+          {rest.slice(0, 2).map((photo) => (
+            <div
+              key={photo.image}
+              className="group relative h-28 overflow-hidden rounded-2xl sm:h-[7.75rem]"
+            >
+              <img
+                src={photo.image}
+                alt={photo.caption}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm">
+                {photo.caption}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
 const UniversityDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const university = UniversityDataStatic.find((u) => String(u.id) === String(id));
   const [savedIds, setSavedIds] = useState(getSavedUniversityIds());
+  const { rate } = useExchangeRate();
+  const gallery = getUniversityGallery(university, 9);
 
   useEffect(() => {
     const sync = () => setSavedIds(getSavedUniversityIds());
@@ -100,7 +157,7 @@ const UniversityDetails = () => {
   const saved = savedIds.includes(university.id);
 
   return (
-    <article className="mx-auto flex w-full flex-col gap-5 lg:w-[80%] lg:max-w-6xl">
+    <article className="mx-auto flex w-full flex-col gap-5 lg:w-full lg:max-w-8xl">
       <button
         type="button"
         onClick={() => navigate(-1)}
@@ -111,14 +168,14 @@ const UniversityDetails = () => {
       </button>
 
       {/* Hero in arena style */}
-      <div className="overflow-hidden rounded-3xl rounded-tr-[90px] bg-white shadow-sm">
+      <div className="overflow-hidden rounded-3xl rounded-tr-[90px] bg-surface shadow-sm">
         <div className="relative h-60 w-full overflow-hidden rounded-tr-[90px] sm:h-80">
           <img
             src={university.image}
             alt={university.name}
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/55 via-black/10 to-transparent" />
           <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-primary backdrop-blur-sm">
             {university.countryFlag} {university.country}
           </span>
@@ -162,7 +219,7 @@ const UniversityDetails = () => {
               className={`flex h-11 cursor-pointer items-center gap-2 rounded-[20px] border px-5 text-[13px] font-semibold transition-all duration-200 ${
                 saved
                   ? "border-error bg-error text-white hover:opacity-90"
-                  : "border-border bg-white text-text hover:border-error hover:text-error"
+                  : "border-border bg-surface text-text hover:border-error hover:text-error"
               }`}
             >
               <Heart size={15} fill={saved ? "currentColor" : "none"} />
@@ -182,17 +239,17 @@ const UniversityDetails = () => {
       </div>
 
       <Section title="Overview" subtitle="Complete description about the university">
-        <p className="w-full text-sm leading-7 text-text/80 lg:w-[80%]">{university.description}</p>
+        <p className="w-full text-sm leading-7 text-text/80">{university.description}</p>
         <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
           <InfoCard
             icon={CircleDollarSign}
             label="Tuition / year (USD · NPR)"
-            value={university.tuitionUSD ? formatDualCurrency(university.tuitionUSD) : withNPR(university.tuitionFees)}
+            value={university.tuitionUSD ? formatDualCurrency(university.tuitionUSD, rate) : withNPR(university.tuitionFees, rate)}
           />
           <InfoCard
             icon={Wallet}
             label="Living / year (USD · NPR)"
-            value={university.livingUSD ? formatDualCurrency(university.livingUSD) : withNPR(university.livingExpenses)}
+            value={university.livingUSD ? formatDualCurrency(university.livingUSD, rate) : withNPR(university.livingExpenses, rate)}
             bg="bg-tertiary"
             tint="text-secondarydark"
           />
@@ -200,12 +257,14 @@ const UniversityDetails = () => {
           <InfoCard
             icon={Banknote}
             label="Application Fee (USD · NPR)"
-            value={university.appFeeUSD ? formatDualCurrency(university.appFeeUSD) : withNPR(university.applicationFee)}
+            value={university.appFeeUSD ? formatDualCurrency(university.appFeeUSD, rate) : withNPR(university.applicationFee, rate)}
             bg="bg-tertiary"
             tint="text-secondarydark"
           />
         </div>
       </Section>
+
+      <GalleryStrip photos={gallery.slice(0, 3)} title="Campus Glimpses" />
 
       <Section title="Available Programs" subtitle={`${university.programs.length} degree options · ${university.duration.graduate}`}>
         <div className="flex flex-wrap gap-2">
@@ -224,11 +283,13 @@ const UniversityDetails = () => {
               className="grid grid-cols-2 border-t border-border px-4 py-2.5 text-[13px]"
             >
               <span className="font-semibold text-text">{row.program}</span>
-              <span className="text-mutedtext">{withNPR(row.cost)}</span>
+              <span className="text-mutedtext">{withNPR(row.cost, rate)}</span>
             </div>
           ))}
         </div>
       </Section>
+
+      <GalleryStrip photos={gallery.slice(3, 6)} title="Life on Campus" flip />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Section title="Admission" subtitle="Requirements, GPA and tests">
@@ -294,7 +355,7 @@ const UniversityDetails = () => {
           {university.scholarships.map((s) => (
             <div key={s.name} className="rounded-2xl bg-primarylight p-4">
               <p className="text-[13px] font-semibold text-primary">{s.name}</p>
-              <p className="mt-1 text-[13px] leading-6 text-text/80">{withNPR(s.detail)}</p>
+              <p className="mt-1 text-[13px] leading-6 text-text/80">{withNPR(s.detail, rate)}</p>
             </div>
           ))}
         </div>
@@ -304,7 +365,7 @@ const UniversityDetails = () => {
         <Section title="Housing & Campus Life" subtitle="Where you will live">
           <BulletList items={university.housing} />
           <p className="mt-3 rounded-xl bg-background p-3 text-[13px] text-mutedtext">
-            {withNPR(university.healthInsurance)}
+            {withNPR(university.healthInsurance, rate)}
           </p>
           <div className="mt-3">
             <p className="mb-2 text-xs font-semibold text-text">Practical opportunities</p>
@@ -317,12 +378,16 @@ const UniversityDetails = () => {
             <p className="text-xs font-semibold text-text">I-20 / Proof of financial support</p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-6 text-mutedtext">
               {university.i20Info.map((info) => (
-                <li key={info}>{withNPR(info)}</li>
+                <li key={info}>{withNPR(info, rate)}</li>
               ))}
             </ul>
           </div>
         </Section>
       </div>
+
+      <GalleryStrip photos={gallery.slice(6, 9)} title="Around the City" />
+
+      <Testimonials universityId={university.id} universityName={university.name} />
 
       <section className="flex flex-col items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-primary to-purple-600 p-5 text-center sm:flex-row sm:text-left sm:p-6">
         <div>
