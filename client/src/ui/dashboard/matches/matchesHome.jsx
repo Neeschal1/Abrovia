@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Crown, LockKeyhole, Sparkles } from "lucide-react";
+import { Clock, Crown, LockKeyhole, MessageCircle, Sparkles } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
 import { LearningCornerUniversityCard } from "../university/universityCard";
 import { getProfile } from "../../../utils/profile";
 import {
+  ADMIN_WHATSAPP_URL,
   SUBSCRIPTION_CHANGED_EVENT,
   getSubscription,
+  isPendingUser,
+  isProUser,
 } from "../../../utils/subscription";
 import {
   getSavedUniversityIds,
@@ -18,6 +21,7 @@ import {
   Description,
   NormalTags,
   SmallDescription,
+  SubTitle,
   Tags,
   Title,
 } from "../../../components/componentsLayout";
@@ -114,7 +118,7 @@ const MatchesHome = () => {
   }, []);
 
   const matches = useMemo(() => {
-    if (subscription.plan === "free") return [];
+    if (!isProUser(subscription)) return [];
     return UniversityDataStatic.map((u) => ({
       ...u,
       computedMatch: scoreUniversity(u, profile),
@@ -127,7 +131,40 @@ const MatchesHome = () => {
       .slice(0, 12);
   }, [subscription.plan, profile]);
 
-  if (subscription.plan === "free") {
+  if (isPendingUser(subscription)) {
+    return (
+      <section className="w-full">
+        <div className="flex flex-col items-start gap-2">
+          <Tags tagText="Matches" />
+          <div className="flex flex-wrap items-center gap-2">
+            <Title text="Your Top" />
+            <span className="text-2xl font-bold text-primary">Matches :)</span>
+          </div>
+        </div>
+        <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-secondary/40 bg-gradient-to-r from-secondary/10 via-surface to-surface p-8 text-center sm:p-10">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary text-white">
+            <Clock size={26} />
+          </span>
+          <SubTitle text="Payment received — activation pending" />
+          <p className="-mt-4 max-w-md text-[13px] leading-6 text-mutedtext">
+            The admin is verifying your screenshot. Message on WhatsApp now for
+            fast activation and your Matches will unlock right after.
+          </p>
+          <a
+            href={ADMIN_WHATSAPP_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="flex h-12 cursor-pointer items-center gap-2 rounded-[20px] bg-[#25D366] px-7 text-[13px] font-bold text-white shadow-sm transition hover:opacity-90"
+          >
+            <MessageCircle size={16} />
+            Message Admin on WhatsApp
+          </a>
+        </div>
+      </section>
+    );
+  }
+
+  if (!isProUser(subscription)) {
     return (
       <section className="w-full">
         <div className="flex flex-col items-start gap-2">

@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 
 import PNGlogo from "../../assets/images/logo/pngLogo.png";
-import { SUBSCRIPTION_CHANGED_EVENT, getSubscription } from "../../utils/subscription";
+import { SUBSCRIPTION_CHANGED_EVENT, getSubscription, isProUser } from "../../utils/subscription";
 
 const navItems = [
   {
@@ -104,7 +104,7 @@ const Sidebar = ({
 }) => {
   const navigate = useNavigate();
   const [subscription, setSubscription] = useState(getSubscription);
-  const isPro = subscription.plan !== "free";
+  const isPro = isProUser(subscription);
 
   useEffect(() => {
     const sync = () => setSubscription(getSubscription());

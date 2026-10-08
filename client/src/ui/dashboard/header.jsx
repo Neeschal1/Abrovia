@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
+  Clock,
   Crown,
   PanelLeftClose,
   PanelLeftOpen,
@@ -11,7 +12,7 @@ import {
 import { ProfileButton, ThemeToggle } from "../../components/componentsLayout";
 import { usePreferences } from "../../utils/preferences";
 import { USER_CHANGED_EVENT, getUserData } from "../../utils/profile";
-import { SUBSCRIPTION_CHANGED_EVENT, getSubscription } from "../../utils/subscription";
+import { SUBSCRIPTION_CHANGED_EVENT, getSubscription, isProUser } from "../../utils/subscription";
 
 const pageTitles = {
   "/dashboard": "Home",
@@ -68,7 +69,8 @@ const DashboardHeader = ({
     navigation('/dashboard/services')
   }
 
-  const isPro = subscription.plan !== "free";
+  const isPro = isProUser(subscription);
+  const isPending = subscription.plan === "pending";
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-3 border-b border-border bg-surface/90 px-4 backdrop-blur sm:h-18 sm:px-6 lg:h-20 lg:px-8 xl:px-10">
@@ -110,6 +112,17 @@ const DashboardHeader = ({
           >
             <Crown size={15} />
             <span className="hidden sm:inline">PRO</span>
+          </button>
+        ) : isPending ? (
+          <button
+            type="button"
+            onClick={goPremium}
+            title="Activation pending — check status"
+            aria-label="Activation pending — check status"
+            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-secondary/50 bg-secondary/10 px-3 text-[12px] font-bold text-secondarydark transition hover:bg-secondary/20 sm:h-10"
+          >
+            <Clock size={15} />
+            <span className="hidden sm:inline">Pending</span>
           </button>
         ) : (
           <button
