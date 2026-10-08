@@ -31,6 +31,7 @@ import {
   getSavedUniversityIds,
   toggleSaveUniversity,
 } from "../../../utils/savedUniversities";
+import { formatDualCurrency, withNPR } from "../../../utils/currency";
 
 const InfoCard = ({ icon: Icon, label, value, bg = "bg-primarylight", tint = "text-primary" }) => (
   <div className={`rounded-2xl ${bg} p-4`}>
@@ -99,7 +100,7 @@ const UniversityDetails = () => {
   const saved = savedIds.includes(university.id);
 
   return (
-    <article className="mx-auto flex w-full max-w-5xl flex-col gap-5">
+    <article className="mx-auto flex w-full flex-col gap-5 lg:w-[80%] lg:max-w-6xl">
       <button
         type="button"
         onClick={() => navigate(-1)}
@@ -145,11 +146,14 @@ const UniversityDetails = () => {
         </div>
 
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div className="max-w-2xl">
+          <div className="w-full lg:w-[80%]">
             <Tags tagText="University Details" />
-            <div className="-mt-2">
+            <div className="-mt-2 w-full lg:w-[80%]">
               <Description text={university.tagline} />
             </div>
+            <p className="mt-1 text-[12px] text-mutedtext">
+              {university.city} · {university.country} · {(university.teachingLanguages || ["English"]).join(" / ")} taught
+            </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <button
@@ -178,12 +182,28 @@ const UniversityDetails = () => {
       </div>
 
       <Section title="Overview" subtitle="Complete description about the university">
-        <p className="text-sm leading-7 text-text/80">{university.description}</p>
+        <p className="w-full text-sm leading-7 text-text/80 lg:w-[80%]">{university.description}</p>
         <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
-          <InfoCard icon={CircleDollarSign} label="Tuition" value={university.tuitionFees} />
-          <InfoCard icon={Wallet} label="Living Expenses" value={university.livingExpenses} bg="bg-tertiary" tint="text-secondarydark" />
+          <InfoCard
+            icon={CircleDollarSign}
+            label="Tuition / year (USD · NPR)"
+            value={university.tuitionUSD ? formatDualCurrency(university.tuitionUSD) : withNPR(university.tuitionFees)}
+          />
+          <InfoCard
+            icon={Wallet}
+            label="Living / year (USD · NPR)"
+            value={university.livingUSD ? formatDualCurrency(university.livingUSD) : withNPR(university.livingExpenses)}
+            bg="bg-tertiary"
+            tint="text-secondarydark"
+          />
           <InfoCard icon={GraduationCap} label="UG Duration" value={university.duration.undergraduate} />
-          <InfoCard icon={Banknote} label="Application Fee" value={university.applicationFee} bg="bg-tertiary" tint="text-secondarydark" />
+          <InfoCard
+            icon={Banknote}
+            label="Application Fee (USD · NPR)"
+            value={university.appFeeUSD ? formatDualCurrency(university.appFeeUSD) : withNPR(university.applicationFee)}
+            bg="bg-tertiary"
+            tint="text-secondarydark"
+          />
         </div>
       </Section>
 
@@ -196,7 +216,7 @@ const UniversityDetails = () => {
         <div className="mt-4 overflow-hidden rounded-xl border border-border">
           <div className="grid grid-cols-2 bg-background px-4 py-2.5 text-[11px] font-semibold text-mutedtext">
             <span>Program</span>
-            <span>Total Cost of Attendance</span>
+            <span>Total Cost (USD · NPR)</span>
           </div>
           {university.totalCost.map((row) => (
             <div
@@ -204,7 +224,7 @@ const UniversityDetails = () => {
               className="grid grid-cols-2 border-t border-border px-4 py-2.5 text-[13px]"
             >
               <span className="font-semibold text-text">{row.program}</span>
-              <span className="text-mutedtext">{row.cost}</span>
+              <span className="text-mutedtext">{withNPR(row.cost)}</span>
             </div>
           ))}
         </div>
@@ -269,12 +289,12 @@ const UniversityDetails = () => {
         </Section>
       </div>
 
-      <Section title="Scholarships & Funding" subtitle="Financial aid for international students">
+      <Section title="Scholarships & Funding" subtitle="Financial aid for international students (USD · NPR)">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {university.scholarships.map((s) => (
             <div key={s.name} className="rounded-2xl bg-primarylight p-4">
               <p className="text-[13px] font-semibold text-primary">{s.name}</p>
-              <p className="mt-1 text-[13px] leading-6 text-text/80">{s.detail}</p>
+              <p className="mt-1 text-[13px] leading-6 text-text/80">{withNPR(s.detail)}</p>
             </div>
           ))}
         </div>
@@ -284,7 +304,7 @@ const UniversityDetails = () => {
         <Section title="Housing & Campus Life" subtitle="Where you will live">
           <BulletList items={university.housing} />
           <p className="mt-3 rounded-xl bg-background p-3 text-[13px] text-mutedtext">
-            {university.healthInsurance}
+            {withNPR(university.healthInsurance)}
           </p>
           <div className="mt-3">
             <p className="mb-2 text-xs font-semibold text-text">Practical opportunities</p>
@@ -297,7 +317,7 @@ const UniversityDetails = () => {
             <p className="text-xs font-semibold text-text">I-20 / Proof of financial support</p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-6 text-mutedtext">
               {university.i20Info.map((info) => (
-                <li key={info}>{info}</li>
+                <li key={info}>{withNPR(info)}</li>
               ))}
             </ul>
           </div>
