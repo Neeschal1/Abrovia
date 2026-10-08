@@ -82,7 +82,7 @@ const Review = () => {
             value={review}
             onChange={(e) => setReview(e.target.value)}
             placeholder="Write your review here..."
-            className="w-full resize-none rounded-xl border border-border bg-white p-3 text-s text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-mutedtext"
+            className="w-full resize-none rounded-xl border border-border bg-surface p-3 text-s text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-mutedtext"
           />
         </div>
         <div className="flex justify-end">

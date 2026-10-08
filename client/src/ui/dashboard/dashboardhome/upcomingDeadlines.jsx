@@ -57,7 +57,7 @@ const UpcomingDeadlines = () => {
             className="group flex flex-col overflow-hidden rounded-2xl border border-secondary/30 bg-linear-to-br from-secondary/10 via-secondary/5 to-transparent transition-all duration-300hover:border-secondary/50 hover:shadow-sm"
           >
             <div className="flex items-center gap-3 border-b border-secondary/20 bg-surface/60 p-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-white p-2">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface p-2">
                 <img
                   src={item.image}
                   alt={`${item.university} logo`}
@@ -82,7 +82,7 @@ const UpcomingDeadlines = () => {
                   <SmallDescription size={16} color="text" text={item.program} />
                   </div>
               </div>
-              <div className="mt-2 rounded-xl border border-secondary/20 bg-secondary/5 p-3">
+              <div className="mt-2 rounded-xl">
                 <div className="flex -mt-4">
                   <SmallDescription size={14} text="Application Deadline" />
                 </div>

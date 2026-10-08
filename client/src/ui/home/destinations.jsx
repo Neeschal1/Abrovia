@@ -29,7 +29,7 @@ const ArrowRight = ({ size = 18 }) => (
 );
 
 const DestinationCard = ({ name, description, image, link }) => (
-  <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-white rounded-tr-[90px] shadow-sm">
+  <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-surface rounded-tr-[90px] shadow-sm">
     {/* Image */}
     <div className="h-48 w-full overflow-hidden rounded-tr-[90px] sm:h-52 lg:h-55">
       <img

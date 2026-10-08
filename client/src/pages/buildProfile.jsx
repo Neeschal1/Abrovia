@@ -137,7 +137,7 @@ const ProfileSetup = () => {
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-background px-4 py-8 sm:px-6 lg:px-8">
       <div className="w-full max-w-3xl">
-        <div className="overflow-hidden rounded-3xl border border-border bg-white shadow-[0_20px_60px_rgba(17,24,39,0.08)]">
+        <div className="overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_20px_60px_rgba(17,24,39,0.08)]">
           <div className="border-b border-border px-5 py-6 sm:px-8 sm:py-7 lg:px-10">
             <Brand />
             <div className="mt-7">

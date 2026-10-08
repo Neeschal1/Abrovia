@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import PNGlogo from "../assets/images/logo/pngLogo.png";
-import { BorderedButton, PrimaryButton } from "../components/componentsLayout";
+import { BorderedButton, PrimaryButton, ThemeToggle } from "../components/componentsLayout";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -32,7 +32,7 @@ const Navbar = () => {
 
           {/* Brand */}
           <div className="leading-none">
-            <div className="font-sans text-[22px] font-medium text-black tracking-[-0.5px]">
+            <div className="font-sans text-[22px] font-medium text-text tracking-[-0.5px]">
               Abrovia
             </div>
 
@@ -59,17 +59,20 @@ const Navbar = () => {
           ))}
         </div>
         <div className="hidden items-center gap-3 lg:flex">
+          <ThemeToggle />
           <BorderedButton navPath="/login" btnText="Log In" />
         </div>
 
         {/* ================= MOBILE MENU BUTTON ================= */}
-        <button
-          type="button"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-white lg:hidden"
-          aria-label="Toggle navigation"
-          aria-expanded={isMenuOpen}
-        >
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface"
+            aria-label="Toggle navigation"
+            aria-expanded={isMenuOpen}
+          >
           {isMenuOpen ? (
             <svg
               className="h-5 w-5 text-text"
@@ -94,10 +97,11 @@ const Navbar = () => {
               <path d="M4 17h16" />
             </svg>
           )}
-        </button>
+          </button>
+        </div>
       </nav>
       <div
-        className={`overflow-hidden border-b border-border bg-white transition-all duration-300 lg:hidden ${
+        className={`overflow-hidden border-b border-border bg-surface transition-all duration-300 lg:hidden ${
           isMenuOpen ? "max-h-105 opacity-100" : "max-h-0 opacity-0"
         }`}
       >

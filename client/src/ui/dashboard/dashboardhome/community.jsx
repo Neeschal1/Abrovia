@@ -28,7 +28,7 @@ const WhatsAppCommunity = () => {
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-center sm:pr-2">
-          <div className="rounded-xl border h-30 w-30 border-border bg-white p-1">
+          <div className="rounded-xl border h-30 w-30 border-border bg-surface p-1">
             <img src={WhatsappQR} />
           </div>
           <div className="flex -mt-4">
