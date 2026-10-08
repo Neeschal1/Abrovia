@@ -3,6 +3,7 @@ import Stats from "./stats/stats";
 import Blogs from "./blogs";
 import Destinations from "./destinations/destinations";
 import StudyFields from "./studyFields/studyFields";
+import Testimonials from "./testimonials/testimonials";
 import WhyAbrovia from "./whyAbrovia/whyAbrovia";
 import TopUniversities from "./topUniversities/topUniversities";
 import HowItWorks from "./howItWorks/howItWorks";
@@ -13,6 +14,7 @@ export {
   Blogs,
   Destinations,
   StudyFields,
+  Testimonials,
   WhyAbrovia,
   TopUniversities,
   HowItWorks,
