@@ -309,6 +309,20 @@ const UniversityDetails = () => {
                 {university.requiredTests}
               </span>
             </p>
+            <a
+              href={university.applyLink || university.website}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-between gap-2 rounded-xl bg-primarylight px-4 py-3 transition hover:bg-primary/15"
+            >
+              <span className="flex items-center gap-2 text-[13px] font-semibold text-primary">
+                <ArrowUpRight size={15} />
+                Application portal
+              </span>
+              <span className="truncate text-[12px] text-mutedtext">
+                {(university.applyLink || university.website || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+              </span>
+            </a>
           </div>
           <div className="mt-3">
             <p className="mb-2 text-xs font-semibold text-text">Documents required</p>
@@ -407,7 +421,7 @@ const UniversityDetails = () => {
             Go to Saved
           </button>
           <a
-            href={university.website}
+            href={university.applyLink || university.website}
             target="_blank"
             rel="noreferrer"
             className="flex h-11 items-center rounded-[20px] border border-white/40 px-5 text-[13px] font-semibold text-white transition hover:bg-white/10"
