@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { signOut } from "firebase/auth";
 import {
   BadgeDollarSign,
   Bell,
+  Camera,
   Compass,
   LogOut,
   ShieldAlert,
@@ -12,7 +13,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { auth } from "../../../utils/firebase";
-import { computeCompletion } from "../../../utils/profile";
+import { computeCompletion, readProfilePhoto, saveUserData } from "../../../utils/profile";
 import { usePreferences } from "../../../utils/preferences";
 import { usePrices } from "../../../utils/currency";
 import {
@@ -106,15 +107,34 @@ const SettingsHome = () => {
   const profileStrength = computeCompletion();
   const [displayName, setDisplayName] = useState(storedUser.fullName || "");
   const [nameSaved, setNameSaved] = useState(false);
+  const [photo, setPhoto] = useState(storedUser.photoURL || "");
+  const [photoError, setPhotoError] = useState("");
+  const fileRef = useRef(null);
+
+  const handlePhotoFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await readProfilePhoto(file);
+      saveUserData({ photoURL: dataUrl });
+      setPhoto(dataUrl);
+      setPhotoError("");
+    } catch (err) {
+      setPhotoError(err.message || "Could not use that image.");
+    }
+  };
+
+  const removePhoto = () => {
+    saveUserData({ photoURL: "" });
+    setPhoto("");
+    setPhotoError("");
+  };
 
   const saveDisplayName = () => {
     const name = displayName.trim();
     if (!name) return;
-    try {
-      localStorage.setItem(USER_KEY, JSON.stringify({ ...storedUser, fullName: name }));
-    } catch {
-      /* storage unavailable */
-    }
+    saveUserData({ fullName: name });
     setNameSaved(true);
     setTimeout(() => setNameSaved(false), 2500);
   };
@@ -176,18 +196,37 @@ const SettingsHome = () => {
         aside={<NormalTags tagText={storedUser.photoURL ? "Google account" : "Guest"} />}
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          {storedUser.photoURL ? (
-            <img
-              src={storedUser.photoURL}
-              alt={storedUser.fullName || "Profile"}
-              referrerPolicy="no-referrer"
-              className="h-16 w-16 rounded-full object-cover ring-2 ring-primary/25"
+          <div className="relative shrink-0">
+            {photo ? (
+              <img
+                src={photo}
+                alt={storedUser.fullName || "Profile"}
+                referrerPolicy="no-referrer"
+                className="h-16 w-16 rounded-full object-cover ring-2 ring-primary/25"
+              />
+            ) : (
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primarylight text-2xl font-bold text-primary">
+                {(storedUser.fullName || "U").charAt(0).toUpperCase()}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              aria-label="Change profile photo"
+              title="Change profile photo"
+              className="absolute -bottom-1 -right-1 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-primary text-white shadow-md transition hover:bg-primarydark"
+            >
+              <Camera size={13} />
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              onChange={handlePhotoFile}
+              className="hidden"
+              aria-label="Upload profile photo"
             />
-          ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primarylight text-2xl font-bold text-primary">
-              {(storedUser.fullName || "U").charAt(0).toUpperCase()}
-            </div>
-          )}
+          </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-semibold text-text">
               {storedUser.fullName || "Abrovia Student"}
@@ -195,6 +234,27 @@ const SettingsHome = () => {
             <p className="truncate text-[13px] text-mutedtext">
               {storedUser.email || "No email linked on this device"}
             </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="cursor-pointer text-[12px] font-semibold text-primary transition hover:text-primarydark"
+              >
+                {photo ? "Change photo" : "Upload photo"}
+              </button>
+              {photo && (
+                <button
+                  type="button"
+                  onClick={removePhoto}
+                  className="cursor-pointer text-[12px] font-semibold text-mutedtext transition hover:text-error"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+            {photoError && (
+              <p className="mt-1 text-[12px] font-medium text-error">{photoError}</p>
+            )}
           </div>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-3">

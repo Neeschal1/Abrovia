@@ -1,16 +1,26 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   BadgeDollarSign,
+  Camera,
   FlaskConical,
   GraduationCap,
   MapPin,
   Plus,
   Trash2,
+  Upload,
   UserRound,
   Wallet,
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
-import { EMPTY_PROFILE, computeCompletion, getProfile, saveProfile } from "../../../utils/profile";
+import {
+  EMPTY_PROFILE,
+  computeCompletion,
+  getProfile,
+  getUserData,
+  readProfilePhoto,
+  saveProfile,
+  saveUserData,
+} from "../../../utils/profile";
 import { usePrices } from "../../../utils/currency";
 import {
   Description,
@@ -149,7 +159,30 @@ const CompletionRing = ({ percent }) => {
 const ProfileHome = () => {
   const [profile, setProfile] = useState(getProfile);
   const [savedTick, setSavedTick] = useState(false);
+  const [photo, setPhoto] = useState(() => getUserData().photoURL || "");
+  const [photoError, setPhotoError] = useState("");
+  const fileRef = useRef(null);
   const { rate } = usePrices();
+
+  const handlePhotoFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await readProfilePhoto(file);
+      saveUserData({ photoURL: dataUrl });
+      setPhoto(dataUrl);
+      setPhotoError("");
+    } catch (err) {
+      setPhotoError(err.message || "Could not use that image.");
+    }
+  };
+
+  const removePhoto = () => {
+    saveUserData({ photoURL: "" });
+    setPhoto("");
+    setPhotoError("");
+  };
 
   const completion = useMemo(() => computeCompletion(profile), [profile]);
   const set = (key) => (value) =>
@@ -209,6 +242,69 @@ const ProfileHome = () => {
           <Description text="Complete every section for sharper matches and a stronger application story. Everything saves to this device." />
         </div>
       </div>
+
+      {/* Profile photo */}
+      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
+        <div className="relative shrink-0">
+          {photo ? (
+            <img
+              src={photo}
+              alt="Profile photo"
+              className="h-20 w-20 rounded-full object-cover ring-2 ring-primary/25"
+            />
+          ) : (
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primarylight text-3xl font-bold text-primary">
+              {(profile.fullName || "U").charAt(0).toUpperCase()}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            aria-label="Change profile photo"
+            title="Change profile photo"
+            className="absolute -bottom-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-primary text-white shadow-md transition hover:bg-primarydark"
+          >
+            <Camera size={14} />
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            onChange={handlePhotoFile}
+            className="hidden"
+            aria-label="Upload profile photo"
+          />
+        </div>
+        <div className="min-w-0 flex-1">
+          <SubTitle text="Profile photo" />
+          <div className="-mt-4">
+            <SmallDescription text="JPG or PNG up to 5 MB — resized automatically. Shown in the top bar, settings and here." />
+          </div>
+          {photoError && (
+            <p className="mt-1 text-[12px] font-medium text-error">{photoError}</p>
+          )}
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="flex h-11 cursor-pointer items-center gap-1.5 rounded-[20px] bg-primary px-5 text-[13px] font-semibold text-white transition hover:bg-primarydark"
+          >
+            <Upload size={14} />
+            {photo ? "Change photo" : "Upload photo"}
+          </button>
+          {photo && (
+            <button
+              type="button"
+              onClick={removePhoto}
+              className="flex h-11 cursor-pointer items-center gap-1.5 rounded-[20px] border border-border px-5 text-[13px] font-medium text-mutedtext transition hover:border-error hover:text-error"
+            >
+              <Trash2 size={14} />
+              Remove
+            </button>
+          )}
+        </div>
+      </section>
 
       {/* Completion hero */}
       <section className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
@@ -8,6 +9,7 @@ import {
 
 import { ProfileButton, ThemeToggle } from "../../components/componentsLayout";
 import { usePreferences } from "../../utils/preferences";
+import { USER_CHANGED_EVENT, getUserData } from "../../utils/profile";
 
 const pageTitles = {
   "/dashboard": "Home",
@@ -34,9 +36,19 @@ const DashboardHeader = ({
 }) => {
   const { pathname } = useLocation();
   const title = pageTitles[pathname.replace(/\/$/, "")] ?? "Dashboard";
-  const userData = JSON.parse(localStorage.getItem("userData") || "{}");
+  const [userData, setUserData] = useState(getUserData);
   const navigation = useNavigate()
   const { prefs } = usePreferences();
+
+  useEffect(() => {
+    const sync = () => setUserData(getUserData());
+    window.addEventListener(USER_CHANGED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(USER_CHANGED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
   // The top-bar alert dot follows the notification preferences in Settings.
   const showAlertDot = hasUnread && (prefs.deadlineReminders || prefs.scholarshipAlerts);
 
@@ -74,7 +86,7 @@ const DashboardHeader = ({
         </h1>
       </div>
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-        <ThemeToggle />
+        {/* <ThemeToggle /> */}
         <button
           type="button"
           aria-label="Notifications"

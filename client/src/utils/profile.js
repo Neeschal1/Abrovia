@@ -1,6 +1,63 @@
 const PROFILE_KEY = "abrovia-profile";
 export const PROFILE_CHANGED_EVENT = "abrovia-profile-changed";
 
+const USER_KEY = "userData";
+export const USER_CHANGED_EVENT = "abrovia-user-changed";
+
+export const getUserData = () => {
+  try {
+    return JSON.parse(localStorage.getItem(USER_KEY) || "{}") || {};
+  } catch {
+    return {};
+  }
+};
+
+export const saveUserData = (patch) => {
+  let next = {};
+  try {
+    next = { ...getUserData(), ...patch };
+    localStorage.setItem(USER_KEY, JSON.stringify(next));
+  } catch {
+    /* storage unavailable */
+  }
+  window.dispatchEvent(new Event(USER_CHANGED_EVENT));
+  return next;
+};
+
+// Reads an image file, downscales it to a max dimension (to keep
+// localStorage small) and resolves a JPEG data URL for preview/storage.
+export const readProfilePhoto = (file, maxDim = 512, quality = 0.85) =>
+  new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith("image/")) {
+      reject(new Error("Please choose an image file (JPG or PNG)."));
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      reject(new Error("Image must be smaller than 5 MB."));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read that file."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("That file is not a valid image."));
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        } catch {
+          reject(new Error("Could not process that image."));
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
 export const EMPTY_PROFILE = {
   // 1. Basic info
   fullName: "",
