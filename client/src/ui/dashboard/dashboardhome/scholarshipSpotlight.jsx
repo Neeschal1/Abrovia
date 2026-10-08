@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Award, BadgeDollarSign, MapPin } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
-import { extractUSD, formatDualCurrency, useExchangeRate } from "../../../utils/currency";
+import { extractUSD, usePrices } from "../../../utils/currency";
 import {
   BorderedButton,
   SmallDescription,
@@ -12,7 +12,7 @@ import {
 /* Top-value scholarships across the catalogue with dual USD · NPR figures. */
 const ScholarshipSpotlight = () => {
   const navigate = useNavigate();
-  const { rate } = useExchangeRate();
+  const { price } = usePrices();
 
   const top = useMemo(() => {
     const all = [];
@@ -42,8 +42,8 @@ const ScholarshipSpotlight = () => {
             <SmallDescription
               text={
                 biggest
-                  ? `Merit awards up to ${formatDualCurrency(biggest, rate)} a year — all shown in dollars and rupees.`
-                  : "Merit awards across the globe — all shown in dollars and rupees."
+                  ? `Merit awards up to ${price(biggest)} a year — shown in your chosen currency.`
+                  : "Merit awards across the globe — shown in your chosen currency."
               }
             />
           </div>
@@ -68,7 +68,7 @@ const ScholarshipSpotlight = () => {
               {s.name}
             </p>
             <p className="mt-1 text-xl font-bold text-secondarydark">
-              {formatDualCurrency(s.usd, rate)}
+              {price(s.usd)}
             </p>
             <p className="text-[11px] text-mutedtext">per year · renewable</p>
             <p className="mt-2 flex items-center gap-1 truncate border-t border-border pt-2 text-[11px] text-mutedtext">

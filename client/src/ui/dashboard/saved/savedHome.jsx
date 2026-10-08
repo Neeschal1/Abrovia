@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
-import { formatDualCurrency, useExchangeRate, withNPR } from "../../../utils/currency";
+import { usePrices } from "../../../utils/currency";
 import {
   BorderedButton,
   Description,
@@ -278,7 +278,7 @@ const NotesSection = ({ notes, setNotes }) => {
 };
 
 /* ---------------- Saved universities section ---------------- */
-const SavedUniversitiesSection = ({ savedIds, onToggleSave, rate }) => {
+const SavedUniversitiesSection = ({ savedIds, onToggleSave, price, priceText }) => {
   const navigate = useNavigate();
   const saved = UniversityDataStatic.filter((u) => savedIds.includes(u.id));
 
@@ -344,8 +344,8 @@ const SavedUniversitiesSection = ({ savedIds, onToggleSave, rate }) => {
               <p className="text-[10px] font-medium text-mutedtext">Tuition / year</p>
               <p className="mt-0.5 text-[12px] font-semibold text-text">
                 {university.tuitionUSD
-                  ? formatDualCurrency(university.tuitionUSD, rate)
-                  : withNPR(university.tuitionFees, rate)}
+                  ? price(university.tuitionUSD)
+                  : priceText(university.tuitionFees)}
               </p>
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
@@ -374,7 +374,7 @@ const SavedHome = () => {
   const [activeTab, setActiveTab] = useState("notes");
   const [notes, setNotes] = useState(loadNotes);
   const [savedIds, setSavedIds] = useState(getSavedUniversityIds());
-  const { rate } = useExchangeRate();
+  const { price, priceText } = usePrices();
 
   useEffect(() => {
     const sync = () => setSavedIds(getSavedUniversityIds());
@@ -444,7 +444,7 @@ const SavedHome = () => {
         {activeTab === "notes" ? (
           <NotesSection notes={notes} setNotes={setNotes} />
         ) : (
-          <SavedUniversitiesSection savedIds={savedIds} onToggleSave={handleToggleSave} rate={rate} />
+          <SavedUniversitiesSection savedIds={savedIds} onToggleSave={handleToggleSave} price={price} priceText={priceText} />
         )}
       </div>
 

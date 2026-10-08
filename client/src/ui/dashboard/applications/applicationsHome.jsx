@@ -22,7 +22,7 @@ import {
   Tags,
   Title,
 } from "../../../components/componentsLayout";
-import { formatDualCurrency, useExchangeRate, withNPR } from "../../../utils/currency";
+import { usePrices } from "../../../utils/currency";
 import {
   getSavedUniversityIds,
   toggleSaveUniversity,
@@ -44,7 +44,7 @@ const hostnameOf = (url) => {
   }
 };
 
-const ApplicationRow = ({ university, saved, applied, rate, onToggleSave, onToggleApplied, onOpen }) => {
+const ApplicationRow = ({ university, saved, applied, price, priceText, onToggleSave, onToggleApplied, onOpen }) => {
   const portal = getPortalLink(university);
   const nextDeadline = university.deadlines?.[0];
 
@@ -101,8 +101,8 @@ const ApplicationRow = ({ university, saved, applied, rate, onToggleSave, onTogg
           )}
           <span className="font-medium text-text">
             {university.tuitionUSD
-              ? formatDualCurrency(university.tuitionUSD, rate)
-              : withNPR(university.tuitionFees, rate)}
+              ? price(university.tuitionUSD)
+              : priceText(university.tuitionFees)}
             /yr
           </span>
         </div>
@@ -156,7 +156,7 @@ const ApplicationRow = ({ university, saved, applied, rate, onToggleSave, onTogg
 
 const ApplicationsHome = () => {
   const navigate = useNavigate();
-  const { rate } = useExchangeRate();
+  const { price, priceText } = usePrices();
   const [tab, setTab] = useState("all");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -284,7 +284,8 @@ const ApplicationsHome = () => {
               university={university}
               saved={savedIds.includes(university.id)}
               applied={appliedIds.includes(university.id)}
-              rate={rate}
+              price={price}
+              priceText={priceText}
               onToggleSave={(id) => setSavedIds(toggleSaveUniversity(id))}
               onToggleApplied={(id) => setAppliedIds(toggleAppliedUniversity(id))}
               onOpen={() => navigate(`/dashboard/universities/${university.id}`)}

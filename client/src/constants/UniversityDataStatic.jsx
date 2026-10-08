@@ -150,7 +150,8 @@ const BaseUniversities = [
       { test: "Duolingo", score: "105" },
       { test: "TOEFL", score: "71 iBT" },
     ],
-    requiredTests: "GRE waived for most programs with 3.0+ GPA. GMAT waived for MBA with work experience.",
+    requiredTests:
+      "GRE waived for most programs with 3.0+ GPA. GMAT waived for MBA with work experience.",
     applicationDocs: [
       "Online application",
       "Transcripts + degree certificate",
@@ -173,10 +174,18 @@ const BaseUniversities = [
         detail: "Partial tuition + stipend for qualified graduate students.",
       },
     ],
-    internships: ["Co-op placements", "CPT internships", "Career fairs each semester"],
+    internships: [
+      "Co-op placements",
+      "CPT internships",
+      "Career fairs each semester",
+    ],
     housing: ["Crawford Hall", "McElroy Hall", "Stadium Heights Apartments"],
     healthInsurance: "University health insurance mandatory (~$1,900/year).",
-    internationalInfo: ["F-1 advising", "SEVIS support", "Airport pickup program"],
+    internationalInfo: [
+      "F-1 advising",
+      "SEVIS support",
+      "Airport pickup program",
+    ],
     i20Info: [
       "Minimum $30,500 available for first year",
       "6-month recent bank statement",
@@ -222,14 +231,16 @@ const BaseUniversities = [
       "English proficiency",
       "Financial guarantee",
     ],
-    gpaRequirements: "3.0+ GPA in last 60 credits preferred for graduate admission.",
+    gpaRequirements:
+      "3.0+ GPA in last 60 credits preferred for graduate admission.",
     englishRequirements: [
       { test: "IELTS", score: "6.5" },
       { test: "PTE", score: "59" },
       { test: "Duolingo", score: "115" },
       { test: "TOEFL", score: "80 iBT" },
     ],
-    requiredTests: "GRE optional for most engineering programs. GMAT waived for MBA with 2+ years experience.",
+    requiredTests:
+      "GRE optional for most engineering programs. GMAT waived for MBA with 2+ years experience.",
     applicationDocs: [
       "Online application",
       "Transcripts + English test score",
@@ -247,10 +258,18 @@ const BaseUniversities = [
         detail: "Merit-based $3,000-$10,000 for qualified internationals.",
       },
     ],
-    internships: ["CPT from 2nd semester", "Industry capstone", "Research assistantships"],
+    internships: [
+      "CPT from 2nd semester",
+      "Industry capstone",
+      "Research assistantships",
+    ],
     housing: ["Tooker House", "Manzanita Hall", "University housing villages"],
     healthInsurance: "ASU health coverage required unless waiver approved.",
-    internationalInfo: ["ISS office", "F-1 workshops", "OPT application support"],
+    internationalInfo: [
+      "ISS office",
+      "F-1 workshops",
+      "OPT application support",
+    ],
     i20Info: [
       "Minimum $55,000 available for first year",
       "Liquid funds only (savings/fixed deposit)",
@@ -295,7 +314,8 @@ const BaseUniversities = [
       "English proficiency",
       "Resume + SOP",
     ],
-    gpaRequirements: "3.0+ GPA preferred. Holistic review for 2.75+ with experience.",
+    gpaRequirements:
+      "3.0+ GPA preferred. Holistic review for 2.75+ with experience.",
     englishRequirements: [
       { test: "IELTS", score: "6.5" },
       { test: "PTE", score: "67" },
@@ -320,10 +340,18 @@ const BaseUniversities = [
         detail: "$1,000-$3,000 Dean's Excellence awards for top admits.",
       },
     ],
-    internships: ["CPT internships in Dallas", "Capstone with employers", "On-campus jobs"],
+    internships: [
+      "CPT internships in Dallas",
+      "Capstone with employers",
+      "On-campus jobs",
+    ],
     housing: ["University Village", "Canyon Creek Heights", "Residence halls"],
     healthInsurance: "UT System health insurance required (~$2,400/year).",
-    internationalInfo: ["Intercultural programs", "F-1 advising", "OPT STEM extension help"],
+    internationalInfo: [
+      "Intercultural programs",
+      "F-1 advising",
+      "OPT STEM extension help",
+    ],
     i20Info: [
       "Minimum $52,000 available for first year",
       "Bank statement within 6 months",
@@ -367,7 +395,8 @@ const BaseUniversities = [
       "English proficiency",
       "SOP + LORs",
     ],
-    gpaRequirements: "3.0+ preferred. Co-op readiness interview for some programs.",
+    gpaRequirements:
+      "3.0+ preferred. Co-op readiness interview for some programs.",
     englishRequirements: [
       { test: "IELTS", score: "7.0" },
       { test: "PTE", score: "68" },
@@ -388,17 +417,31 @@ const BaseUniversities = [
     scholarships: [
       {
         name: "Double Husky Scholarship",
-        detail: "25% tuition for Northeastern alumni progressing to graduate study.",
+        detail:
+          "25% tuition for Northeastern alumni progressing to graduate study.",
       },
       {
         name: "Merit Scholarships",
         detail: "Selective $5,000-$15,000 awards for top international admits.",
       },
     ],
-    internships: ["6-12 month co-ops", "CPT-integrated placements", "Employer showcase weeks"],
-    housing: ["International Village", "East Village", "Off-campus Boston rentals"],
-    healthInsurance: "Northeastern health plan required unless waiver approved.",
-    internationalInfo: ["OGS advising", "F-1 employment workshops", "Co-op + immigration coordination"],
+    internships: [
+      "6-12 month co-ops",
+      "CPT-integrated placements",
+      "Employer showcase weeks",
+    ],
+    housing: [
+      "International Village",
+      "East Village",
+      "Off-campus Boston rentals",
+    ],
+    healthInsurance:
+      "Northeastern health plan required unless waiver approved.",
+    internationalInfo: [
+      "OGS advising",
+      "F-1 employment workshops",
+      "Co-op + immigration coordination",
+    ],
     i20Info: [
       "Minimum $72,000 available for first year",
       "Liquid funds + sponsor letter",
@@ -466,7 +509,11 @@ const BaseUniversities = [
         detail: "$1,000-$2,500 one-time awards for strong admits.",
       },
     ],
-    internships: ["CPT internships in LA metro", "Beach-building career fairs", "Applied thesis options"],
+    internships: [
+      "CPT internships in LA metro",
+      "Beach-building career fairs",
+      "Applied thesis options",
+    ],
     housing: ["Hillside Commons", "Parkside Halls", "Beachside apartments"],
     healthInsurance: "CSU health insurance required for F-1/J-1.",
     internationalInfo: ["CIE advising", "F-1 orientation", "OPT filing help"],
@@ -485,12 +532,60 @@ const BaseUniversities = [
 // whole catalogue (base + 100 global extras) supports city / country /
 // domain / language filters and dual USD+NPR pricing.
 const BASE_ENRICHMENT = {
-  1: { city: "St. Cloud", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 5727, livingUSD: 10970, appFeeUSD: 50, applyLink: "https://www.stcloudstate.edu/" },
-  2: { city: "Mankato", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 6140, livingUSD: 11400, appFeeUSD: 40, applyLink: "https://mankato.mnsu.edu/" },
-  3: { city: "Tempe", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 36400, livingUSD: 16800, appFeeUSD: 115, applyLink: "https://www.asu.edu/" },
-  4: { city: "Richardson", domains: ["Computer Science", "Business"], teachingLanguages: ["English"], tuitionUSD: 35000, livingUSD: 14200, appFeeUSD: 50, applyLink: "https://www.utdallas.edu/" },
-  5: { city: "Boston", domains: ["Computer Science", "Business"], teachingLanguages: ["English"], tuitionUSD: 56800, livingUSD: 21500, appFeeUSD: 100, applyLink: "https://www.northeastern.edu/" },
-  6: { city: "Long Beach", domains: ["Computer Science", "Business", "Engineering"], teachingLanguages: ["English"], tuitionUSD: 17800, livingUSD: 18600, appFeeUSD: 70, applyLink: "https://www.csulb.edu/" },
+  1: {
+    city: "St. Cloud",
+    domains: ["Computer Science", "Business", "Engineering"],
+    teachingLanguages: ["English"],
+    tuitionUSD: 5727,
+    livingUSD: 10970,
+    appFeeUSD: 50,
+    applyLink: "https://www.stcloudstate.edu/",
+  },
+  2: {
+    city: "Mankato",
+    domains: ["Computer Science", "Business", "Engineering"],
+    teachingLanguages: ["English"],
+    tuitionUSD: 6140,
+    livingUSD: 11400,
+    appFeeUSD: 40,
+    applyLink: "https://mankato.mnsu.edu/",
+  },
+  3: {
+    city: "Tempe",
+    domains: ["Computer Science", "Business", "Engineering"],
+    teachingLanguages: ["English"],
+    tuitionUSD: 36400,
+    livingUSD: 16800,
+    appFeeUSD: 115,
+    applyLink: "https://www.asu.edu/",
+  },
+  4: {
+    city: "Richardson",
+    domains: ["Computer Science", "Business"],
+    teachingLanguages: ["English"],
+    tuitionUSD: 35000,
+    livingUSD: 14200,
+    appFeeUSD: 50,
+    applyLink: "https://www.utdallas.edu/",
+  },
+  5: {
+    city: "Boston",
+    domains: ["Computer Science", "Business"],
+    teachingLanguages: ["English"],
+    tuitionUSD: 56800,
+    livingUSD: 21500,
+    appFeeUSD: 100,
+    applyLink: "https://www.northeastern.edu/",
+  },
+  6: {
+    city: "Long Beach",
+    domains: ["Computer Science", "Business", "Engineering"],
+    teachingLanguages: ["English"],
+    tuitionUSD: 17800,
+    livingUSD: 18600,
+    appFeeUSD: 70,
+    applyLink: "https://www.csulb.edu/",
+  },
 };
 
 const EnrichedBase = BaseUniversities.map((u) => ({

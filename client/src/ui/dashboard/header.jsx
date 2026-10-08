@@ -1,16 +1,23 @@
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
+  Clock,
+  Crown,
   PanelLeftClose,
   PanelLeftOpen,
   Menu,
 } from "lucide-react";
 
 import { ProfileButton, ThemeToggle } from "../../components/componentsLayout";
+import { usePreferences } from "../../utils/preferences";
+import { USER_CHANGED_EVENT, getUserData } from "../../utils/profile";
+import { SUBSCRIPTION_CHANGED_EVENT, getSubscription, isProUser } from "../../utils/subscription";
 
 const pageTitles = {
   "/dashboard": "Home",
   "/dashboard/universities": "Universities",
+  "/dashboard/subjects": "Subjects",
   "/dashboard/research": "Research",
   "/dashboard/applications": "Applications",
   "/dashboard/documents": "Documents",
@@ -18,6 +25,10 @@ const pageTitles = {
   "/dashboard/profile": "Profile",
   "/dashboard/notifications": "Notifications",
   "/dashboard/settings": "Settings",
+  "/dashboard/saved": "Saved",
+  "/dashboard/blogs": "Blogs",
+  "/dashboard/matches": "Matches",
+  "/dashboard/communities": "Communities",
 };
 
 const DashboardHeader = ({
@@ -28,12 +39,38 @@ const DashboardHeader = ({
 }) => {
   const { pathname } = useLocation();
   const title = pageTitles[pathname.replace(/\/$/, "")] ?? "Dashboard";
-  const userData = JSON.parse(localStorage.getItem("userData") || "{}");
+  const [userData, setUserData] = useState(getUserData);
+  const [subscription, setSubscription] = useState(getSubscription);
   const navigation = useNavigate()
+  const { prefs } = usePreferences();
+
+  useEffect(() => {
+    const syncUser = () => setUserData(getUserData());
+    const syncSub = () => setSubscription(getSubscription());
+    window.addEventListener(USER_CHANGED_EVENT, syncUser);
+    window.addEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
+    window.addEventListener("storage", syncUser);
+    window.addEventListener("storage", syncSub);
+    return () => {
+      window.removeEventListener(USER_CHANGED_EVENT, syncUser);
+      window.removeEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
+      window.removeEventListener("storage", syncUser);
+      window.removeEventListener("storage", syncSub);
+    };
+  }, []);
+  // The top-bar alert dot follows the notification preferences in Settings.
+  const showAlertDot = hasUnread && (prefs.deadlineReminders || prefs.scholarshipAlerts);
 
   const handleNotification = () => {
-    navigation('/notifications')
+    navigation('/dashboard/notifications')
   }
+
+  const goPremium = () => {
+    navigation('/dashboard/services')
+  }
+
+  const isPro = isProUser(subscription);
+  const isPending = subscription.plan === "pending";
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-3 border-b border-border bg-surface/90 px-4 backdrop-blur sm:h-18 sm:px-6 lg:h-20 lg:px-8 xl:px-10">
@@ -65,7 +102,41 @@ const DashboardHeader = ({
         </h1>
       </div>
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-        <ThemeToggle />
+        {isPro ? (
+          <button
+            type="button"
+            onClick={goPremium}
+            title="Pro member — manage subscription"
+            aria-label="Pro member — manage subscription"
+            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-purple-600/50 bg-purple-600/10 px-3 text-[12px] font-bold text-purple-700 transition hover:bg-purple-600/20 sm:h-10"
+          >
+            <Crown size={15} />
+            <span className="hidden sm:inline">PRO</span>
+          </button>
+        ) : isPending ? (
+          <button
+            type="button"
+            onClick={goPremium}
+            title="Activation pending — check status"
+            aria-label="Activation pending — check status"
+            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-secondary/50 bg-secondary/10 px-3 text-[12px] font-bold text-secondarydark transition hover:bg-secondary/20 sm:h-10"
+          >
+            <Clock size={15} />
+            <span className="hidden sm:inline">Pending</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={goPremium}
+            title="Go Premium — unlock Pro features"
+            aria-label="Go Premium — unlock Pro features"
+            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-linear-to-r from-purple-600 to-purple-700 px-3 text-[12px] font-bold text-white shadow-sm transition hover:opacity-90 sm:h-10 sm:px-4"
+          >
+            <Crown size={15} />
+            <span className="hidden sm:inline">Go Premium</span>
+          </button>
+        )}
+        {/* <ThemeToggle /> */}
         <button
           type="button"
           aria-label="Notifications"
@@ -74,7 +145,7 @@ const DashboardHeader = ({
         >
           <Bell size={18} />
 
-          {hasUnread && (
+          {showAlertDot && (
             <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full border-2 border-white bg-error sm:right-3 sm:top-3" />
           )}
         </button>

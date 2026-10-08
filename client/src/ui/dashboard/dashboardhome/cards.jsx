@@ -1,19 +1,45 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { getSavedUniversityIds } from "../../../utils/savedUniversities";
+import { getAppliedUniversityIds } from "../../../utils/appliedUniversities";
+import { computeCompletion, PROFILE_CHANGED_EVENT } from "../../../utils/profile";
+
+const readStats = () => ({
+  saved: getSavedUniversityIds().length,
+  applied: getAppliedUniversityIds().length,
+  profile: computeCompletion().percent,
+});
 
 const Cards = () => {
   const navigation = useNavigate();
+  const [stats, setStats] = useState(readStats);
+
+  useEffect(() => {
+    const sync = () => setStats(readStats());
+    window.addEventListener("saved-universities-changed", sync);
+    window.addEventListener("applied-universities-changed", sync);
+    window.addEventListener(PROFILE_CHANGED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("saved-universities-changed", sync);
+      window.removeEventListener("applied-universities-changed", sync);
+      window.removeEventListener(PROFILE_CHANGED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
   const CardDetails = [
     {
       id: 1,
       key: "Universities Saved",
-      value: "5",
-      color: "#EAF0FF",
+      value: String(stats.saved),
+      color: "var(--ab-primarylight)",
       navigateTo: "/dashboard/saved",
     },
     {
       id: 2,
       key: "Applications",
-      value: "4",
+      value: String(stats.applied),
       color: "#FAD08D",
       navigateTo: "/dashboard/applications",
     },
@@ -27,8 +53,8 @@ const Cards = () => {
     {
       id: 4,
       key: "Profile Completion",
-      value: "82%",
-      color: "#EAF0FF",
+      value: `${stats.profile}%`,
+      color: "var(--ab-primarylight)",
       navigateTo: "/user-profile",
     },
   ];

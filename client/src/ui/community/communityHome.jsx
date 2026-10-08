@@ -572,7 +572,7 @@ const PostAction = ({
       }`}
     >
       {icon}
-      <span>{label}</span>
+      <span className="hidden min-[380px]:inline">{label}</span>
     </button>
   );
 };

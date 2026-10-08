@@ -54,7 +54,7 @@ const RecommendedUniversities = ({ isPaidUser = false }) => {
       tuition: 42000,
     },
   ];
-  if (!isPaidUser) {
+  if (isPaidUser) {
     return (
       <section className="overflow-hidden rounded-2xl w-full border border-purple-200 bg-purple-50 shadow-sm">
         <div className="relative flex flex-col gap-4 overflow-hidden bg-linear-to-r from-purple-600 via-purple-500 to-primary p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
