@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
-import { formatDualCurrency, withNPR } from "../../../utils/currency";
+import { formatDualCurrency, useExchangeRate, withNPR } from "../../../utils/currency";
 import {
   BorderedButton,
   Description,
@@ -161,7 +161,7 @@ const NotesSection = ({ notes, setNotes }) => {
               value={heading}
               onChange={(e) => setHeading(e.target.value)}
               placeholder="e.g. St. Cloud documents checklist"
-              className="h-12 w-full rounded-xl border border-border bg-white px-4 text-sm text-text outline-none transition placeholder:text-mutedtext/60 focus:border-primary focus:ring-4 focus:ring-primary/10"
+              className="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-text outline-none transition placeholder:text-mutedtext/60 focus:border-primary focus:ring-4 focus:ring-primary/10"
             />
           </div>
           <div className="w-full">
@@ -173,7 +173,7 @@ const NotesSection = ({ notes, setNotes }) => {
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
               placeholder="Write details, deadlines, links or reminders…"
-              className="w-full resize-none rounded-xl border border-border bg-white p-3 text-sm text-text outline-none transition placeholder:text-mutedtext/60 focus:border-primary focus:ring-4 focus:ring-primary/10"
+              className="w-full resize-none rounded-xl border border-border bg-surface p-3 text-sm text-text outline-none transition placeholder:text-mutedtext/60 focus:border-primary focus:ring-4 focus:ring-primary/10"
             />
           </div>
         </div>
@@ -278,7 +278,7 @@ const NotesSection = ({ notes, setNotes }) => {
 };
 
 /* ---------------- Saved universities section ---------------- */
-const SavedUniversitiesSection = ({ savedIds, onToggleSave }) => {
+const SavedUniversitiesSection = ({ savedIds, onToggleSave, rate }) => {
   const navigate = useNavigate();
   const saved = UniversityDataStatic.filter((u) => savedIds.includes(u.id));
 
@@ -305,7 +305,7 @@ const SavedUniversitiesSection = ({ savedIds, onToggleSave }) => {
         <article
           key={university.id}
           onClick={() => navigate(`/dashboard/universities/${university.id}`)}
-          className="group cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+          className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
         >
           <div className="relative h-44 w-full overflow-hidden">
             <img
@@ -329,7 +329,7 @@ const SavedUniversitiesSection = ({ savedIds, onToggleSave }) => {
               <Heart size={13} fill="currentColor" />
             </button>
           </div>
-          <div className="p-4">
+          <div className="flex flex-1 flex-col p-4">
             <div className="flex items-center gap-1.5 text-[10px] text-mutedtext">
               <MapPin size={12} className="shrink-0" />
               <span className="truncate">
@@ -344,8 +344,8 @@ const SavedUniversitiesSection = ({ savedIds, onToggleSave }) => {
               <p className="text-[10px] font-medium text-mutedtext">Tuition / year</p>
               <p className="mt-0.5 text-[12px] font-semibold text-text">
                 {university.tuitionUSD
-                  ? formatDualCurrency(university.tuitionUSD)
-                  : withNPR(university.tuitionFees)}
+                  ? formatDualCurrency(university.tuitionUSD, rate)
+                  : withNPR(university.tuitionFees, rate)}
               </p>
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
@@ -358,7 +358,8 @@ const SavedUniversitiesSection = ({ savedIds, onToggleSave }) => {
                 </span>
               ))}
             </div>
-            <div className="mt-4">
+            {/* Pinned to the card bottom so uneven content stays aligned */}
+            <div className="mt-auto pt-4">
               <PrimaryButton btnText="View Details" />
             </div>
           </div>
@@ -373,6 +374,7 @@ const SavedHome = () => {
   const [activeTab, setActiveTab] = useState("notes");
   const [notes, setNotes] = useState(loadNotes);
   const [savedIds, setSavedIds] = useState(getSavedUniversityIds());
+  const { rate } = useExchangeRate();
 
   useEffect(() => {
     const sync = () => setSavedIds(getSavedUniversityIds());
@@ -442,7 +444,7 @@ const SavedHome = () => {
         {activeTab === "notes" ? (
           <NotesSection notes={notes} setNotes={setNotes} />
         ) : (
-          <SavedUniversitiesSection savedIds={savedIds} onToggleSave={handleToggleSave} />
+          <SavedUniversitiesSection savedIds={savedIds} onToggleSave={handleToggleSave} rate={rate} />
         )}
       </div>
 

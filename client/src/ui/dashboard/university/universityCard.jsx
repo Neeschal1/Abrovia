@@ -16,28 +16,23 @@ import {
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
 import {
   BorderedButton,
-  Description,
   NormalTags,
   PrimaryButton,
   SmallDescription,
   SubTitle,
-  Tags,
   Title,
 } from "../../../components/componentsLayout";
 import {
   getSavedUniversityIds,
   toggleSaveUniversity,
 } from "../../../utils/savedUniversities";
-import { formatDualCurrency, withNPR } from "../../../utils/currency";
+import { formatDualCurrency, formatNPR, useExchangeRate, withNPR } from "../../../utils/currency";
 
-const PAGE_SIZE = 15;
-
-/* Card container mirrors dashboard/home -> Learning Corner exactly:
-   rounded-2xl border bg-surface with h-44 image + p-4 body. */
-const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen }) => (
+const PAGE_SIZE = 20;
+const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen, rate }) => (
   <article
     onClick={onOpen}
-    className="group cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+    className="flex flex-col group w-full grid-cols-4 cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
   >
     <div className="relative h-44 w-full overflow-hidden">
       <img
@@ -71,7 +66,7 @@ const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen 
         </button>
       </div>
     </div>
-    <div className="p-4">
+    <div className="flex flex-1 flex-col p-4">
       <div className="flex items-center gap-1.5 text-[10px] text-mutedtext">
         <MapPin size={12} className="shrink-0" />
         <span className="truncate">
@@ -103,8 +98,8 @@ const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen 
           </div>
           <p className="mt-1 truncate text-[11px] font-semibold text-text">
             {university.livingUSD
-              ? formatDualCurrency(university.livingUSD)
-              : withNPR(university.livingExpenses)}
+              ? formatDualCurrency(university.livingUSD, rate)
+              : withNPR(university.livingExpenses, rate)}
           </p>
         </div>
       </div>
@@ -124,8 +119,8 @@ const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen 
         <p className="text-[10px] font-medium text-mutedtext">Tuition / year</p>
         <p className="mt-0.5 text-[12px] font-semibold leading-5 text-text">
           {university.tuitionUSD
-            ? formatDualCurrency(university.tuitionUSD)
-            : withNPR(university.tuitionFees)}
+            ? formatDualCurrency(university.tuitionUSD, rate)
+            : withNPR(university.tuitionFees, rate)}
         </p>
       </div>
 
@@ -136,7 +131,8 @@ const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen 
         </span>
       </div>
 
-      <div className="mt-4">
+      {/* Pinned to the card bottom so uneven content stays aligned */}
+      <div className="mt-auto pt-4">
         <PrimaryButton btnText="Explore" />
       </div>
     </div>
@@ -144,7 +140,7 @@ const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen 
 );
 
 const selectClass =
-  "h-11 w-full cursor-pointer appearance-none rounded-xl border border-border bg-white px-3 pr-8 text-[13px] text-text outline-none transition hover:border-primary/40 focus:border-primary focus:ring-4 focus:ring-primary/10";
+  "h-11 w-full cursor-pointer appearance-none rounded-xl border border-border bg-surface px-3 pr-8 text-[13px] text-text outline-none transition hover:border-primary/40 focus:border-primary focus:ring-4 focus:ring-primary/10";
 
 const FilterSelect = ({ label, value, onChange, options, placeholder }) => (
   <div className="w-full">
@@ -165,16 +161,21 @@ const FilterSelect = ({ label, value, onChange, options, placeholder }) => (
   </div>
 );
 
-const BUDGETS = [
+const BUDGET_STEPS = [10000, 20000, 30000, 45000];
+
+// Budget options rendered in dollars with the NPR equivalent beside them,
+// using the live exchange rate when it has resolved.
+const getBudgetOptions = (rate) => [
   { label: "Any budget", value: "" },
-  { label: "Under $10k/yr", value: "10000" },
-  { label: "Under $20k/yr", value: "20000" },
-  { label: "Under $30k/yr", value: "30000" },
-  { label: "Under $45k/yr", value: "45000" },
+  ...BUDGET_STEPS.map((usd) => ({
+    label: `Under $${usd / 1000}k/yr (≈ ${formatNPR(usd, rate)})`,
+    value: String(usd),
+  })),
 ];
 
 const UniversityCard = () => {
   const navigate = useNavigate();
+  const { rate, live } = useExchangeRate();
   const [query, setQuery] = useState("");
   const [country, setCountry] = useState("");
   const [city, setCity] = useState("");
@@ -281,15 +282,14 @@ const UniversityCard = () => {
   const handleToggleSave = (id) => setSavedIds(toggleSaveUniversity(id));
 
   return (
-    <section className="mx-auto w-full lg:w-[80%]">
+    <section className="mx-auto w-full lg:w-full">
       <div className="flex flex-col items-start gap-2">
-        <Tags tagText="Explore Universities" />
         <div className="flex flex-wrap items-center gap-2">
           <Title text="Choose Your" />
           <span className="text-2xl font-bold text-primary">Future Arena :)</span>
         </div>
-        <div className="w-full lg:w-[80%]">
-          <Description
+        <div className="w-full lg:w-full -mt-6">
+          <SmallDescription
             text={`Browse ${UniversityDataStatic.length} handpicked universities across the globe. Every fee is shown in USD with Nepali Rupees. Tap a card for full admission, cost and visa details.`}
           />
         </div>
@@ -311,7 +311,7 @@ const UniversityCard = () => {
             Reset
           </button>
         </div>
-        <label className="mt-3 flex h-12 w-full items-center gap-2 rounded-xl border border-border bg-white px-4 text-sm text-text outline-none transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10">
+        <label className="mt-3 flex h-12 w-full items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm text-text outline-none transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10">
           <Search size={17} className="shrink-0 text-mutedtext" />
           <input
             value={query}
@@ -326,10 +326,12 @@ const UniversityCard = () => {
           <FilterSelect label="Study Domain" value={domain} onChange={setDomainPage} options={domains} placeholder="All domains" />
           <FilterSelect label="Language" value={language} onChange={setLanguagePage} options={languages} placeholder="All languages" />
           <div className="w-full">
-            <label className="mb-1.5 block text-[11px] font-semibold text-text">Budget</label>
+            <label className="mb-1.5 block text-[11px] font-semibold text-text">
+              Budget · <span className="font-medium text-mutedtext">1 USD ≈ Rs {rate.toLocaleString("en-IN")}{live ? " · live" : ""}</span>
+            </label>
             <div className="relative">
               <select value={budget} onChange={(e) => setBudgetPage(e.target.value)} className={selectClass}>
-                {BUDGETS.map((b) => (
+                {getBudgetOptions(rate).map((b) => (
                   <option key={b.label} value={b.value}>{b.label}</option>
                 ))}
               </select>
@@ -356,7 +358,7 @@ const UniversityCard = () => {
           <NormalTags tagText={`${filtered.length} universities`} />
           <NormalTags tagText={`${savedIds.length} saved`} />
           <span className="text-[11px] text-mutedtext">
-            Showing {from}–{to} · 15 per page
+            Showing {from}–{to} · {PAGE_SIZE} per page
           </span>
         </div>
       </div>
@@ -369,7 +371,7 @@ const UniversityCard = () => {
           </div>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {pageItems.map((university) => (
             <LearningCornerUniversityCard
               key={university.id}
@@ -377,12 +379,11 @@ const UniversityCard = () => {
               saved={savedIds.includes(university.id)}
               onToggleSave={handleToggleSave}
               onOpen={() => navigate(`/dashboard/universities/${university.id}`)}
+              rate={rate}
             />
           ))}
         </div>
       )}
-
-      {/* Pagination: 1, 2, 3, … total pages */}
       {totalPages > 1 && (
         <nav aria-label="Universities pages" className="mt-8 flex flex-wrap items-center justify-center gap-1.5">
           <button
@@ -425,10 +426,6 @@ const UniversityCard = () => {
           </button>
         </nav>
       )}
-
-      <div className="mt-6 flex justify-center">
-        <SmallDescription text="Wanna see more options? Save favourites to compare them later in the Saved section." />
-      </div>
     </section>
   );
 };
