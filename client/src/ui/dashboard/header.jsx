@@ -62,7 +62,7 @@ const DashboardHeader = ({
   const showAlertDot = hasUnread && (prefs.deadlineReminders || prefs.scholarshipAlerts);
 
   const handleNotification = () => {
-    navigation('/notifications')
+    navigation('/dashboard/notifications')
   }
 
   const goPremium = () => {
