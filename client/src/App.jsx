@@ -18,6 +18,7 @@ import {
   BlogDetails,
   Matches,
   Community,
+  UniversityDetailPage,
 } from "./pages/pagesLayout";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import smoothScroll from "./utils/smoothScroll";
@@ -44,6 +45,7 @@ const App = () => {
           <Route index element={<DashboardHome />} />
           <Route path="research" element={<Research />} />
           <Route path="universities" element={<Universities />} />
+          <Route path="universities/:id" element={<UniversityDetailPage />} />
           <Route path="matches" element={<Matches />} />
           <Route path="applications" element={<Applications />} />
           <Route path="documents" element={<Documents />} />

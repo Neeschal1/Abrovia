@@ -1,223 +1,223 @@
-import { useEffect, useState } from "react";
-import { ArrowUpRight, MapPin, GraduationCap, DollarSign } from "lucide-react";
-import { NormalTags, SmallDescription, SubTitle } from "../../../components/componentsLayout";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  ArrowUpRight,
+  BadgeCheck,
+  DollarSign,
+  GraduationCap,
+  Heart,
+  MapPin,
+  Search,
+  Wallet,
+} from "lucide-react";
+import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
+import {
+  Description,
+  NormalTags,
+  PrimaryButton,
+  SmallDescription,
+  Tags,
+  Title,
+} from "../../../components/componentsLayout";
+import {
+  getSavedUniversityIds,
+  toggleSaveUniversity,
+} from "../../../utils/savedUniversities";
+
+const ArenaUniversityCard = ({ university, saved, onToggleSave, onOpen }) => (
+  <div
+    onClick={onOpen}
+    className="flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl rounded-tr-[90px] bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+  >
+    {/* Image */}
+    <div className="relative h-48 w-full overflow-hidden rounded-tr-[90px] sm:h-52">
+      <img
+        src={university.image}
+        alt={university.name}
+        loading="lazy"
+        className="h-full w-full object-cover transition duration-500 hover:scale-105"
+      />
+      <span className="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-primary backdrop-blur-sm">
+        {university.countryFlag} {university.country}
+      </span>
+      <div className="absolute right-4 top-4 flex items-center gap-2">
+        <span className="flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-success backdrop-blur-sm">
+          <BadgeCheck size={12} />
+          {university.matchScore}% Match
+        </span>
+        <button
+          type="button"
+          aria-label={saved ? "Remove from saved" : "Save university"}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSave(university.id);
+          }}
+          className={`flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-sm transition-all duration-200 ${
+            saved
+              ? "bg-error text-white shadow-sm"
+              : "bg-white/90 text-primary hover:bg-white hover:text-error"
+          }`}
+        >
+          <Heart size={15} fill={saved ? "currentColor" : "none"} />
+        </button>
+      </div>
+      <div className="absolute bottom-3 right-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-primary opacity-0 backdrop-blur-sm transition-all duration-200 group-hover:opacity-100">
+        <ArrowUpRight size={15} />
+      </div>
+    </div>
+
+    {/* Content — limited details only */}
+    <div className="flex flex-1 flex-col p-5 sm:p-6">
+      <Title text={university.name} />
+      <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-mutedtext">
+        <MapPin size={12} className="shrink-0" />
+        <span className="truncate">{university.location}</span>
+      </div>
+
+      <div className="mt-2">
+        <Description text={university.tagline} />
+      </div>
+
+      {/* Quick info */}
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="rounded-xl bg-primarylight p-2.5">
+          <div className="flex items-center gap-1.5 text-primary">
+            <GraduationCap size={14} />
+            <span className="text-[10px] font-medium">Programs</span>
+          </div>
+          <p className="mt-1 text-xs font-semibold text-text">
+            {university.programs.length}+ options
+          </p>
+        </div>
+        <div className="rounded-xl bg-tertiary p-2.5">
+          <div className="flex items-center gap-1.5 text-secondarydark">
+            <Wallet size={14} />
+            <span className="text-[10px] font-medium">Living</span>
+          </div>
+          <p className="mt-1 truncate text-xs font-semibold text-text">
+            {university.livingExpenses}
+          </p>
+        </div>
+      </div>
+
+      {/* Tags */}
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        {university.programs.slice(0, 3).map((course) => (
+          <span
+            key={course}
+            className="rounded-full bg-primarylight px-2.5 py-1 text-[10px] font-medium text-primary"
+          >
+            {course}
+          </span>
+        ))}
+        {university.programs.length > 3 && (
+          <span className="rounded-full bg-background px-2.5 py-1 text-[10px] font-medium text-mutedtext">
+            +{university.programs.length - 3} more
+          </span>
+        )}
+      </div>
+
+      <div className="mt-3 flex items-center gap-1.5 border-t border-border pt-3">
+        <DollarSign size={13} className="text-success" />
+        <p className="truncate text-[11px] font-medium text-text">
+          {university.tuitionFees}
+        </p>
+      </div>
+
+      <div className="mt-5 flex w-full items-center justify-center gap-1">
+        <PrimaryButton btnText="Explore" />
+      </div>
+    </div>
+  </div>
+);
 
 const UniversityCard = () => {
   const navigate = useNavigate();
-
-  const [universities, setUniversities] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const serverapi = import.meta.env.VITE_SERVER_API_URL
+  const [query, setQuery] = useState("");
+  const [savedIds, setSavedIds] = useState(getSavedUniversityIds());
 
   useEffect(() => {
-    const fetchUniversities = async () => {
-      try {
-        const response = await fetch(`${serverapi}`);
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch university data");
-        }
-
-        const result = await response.json();
-
-        setUniversities(result?.data || []);
-      } catch (error) {
-        console.error("University fetch error:", error);
-        setError("Unable to load university information.");
-      } finally {
-        setLoading(false);
-      }
+    const sync = () => setSavedIds(getSavedUniversityIds());
+    window.addEventListener("saved-universities-changed", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("saved-universities-changed", sync);
+      window.removeEventListener("storage", sync);
     };
-
-    fetchUniversities();
   }, []);
 
-  if (loading) {
-    return (
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {[1, 2, 3].map((item) => (
-          <div
-            key={item}
-            className="h-96 animate-pulse rounded-2xl border border-border bg-surface"
-          />
-        ))}
-      </div>
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return UniversityDataStatic;
+    return UniversityDataStatic.filter((u) =>
+      [u.name, u.location, u.tagline, ...u.programs]
+        .join(" ")
+        .toLowerCase()
+        .includes(q)
     );
-  }
+  }, [query]);
 
-  if (error) {
-    return (
-      <div className="rounded-2xl border border-error/20 bg-error/5 p-6 text-center">
-        <p className="text-sm text-error">{error}</p>
-      </div>
-    );
-  }
+  const handleToggleSave = (id) => {
+    setSavedIds(toggleSaveUniversity(id));
+  };
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {universities.map((university, index) => {
-        const usaData = university?.USA?.[0] || [];
+    <section className="w-full">
+      {/* Header in dashboard language */}
+      <div className="flex flex-col items-start gap-2">
+        <Tags tagText="Explore Universities" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Title text="Choose Your" />
+          <span className="text-2xl font-bold text-primary">
+            Future Arena :)
+          </span>
+        </div>
+        <div className="max-w-2xl">
+          <Description
+            text={`Browse ${UniversityDataStatic.length} handpicked U.S. universities. Tap a card for full admission, cost and visa details.`}
+          />
+        </div>
+      </div>
 
-        const universityDetails = usaData.find(
-          (item) => item.university_courses_details
-        )?.university_courses_details;
+      {/* Search + count */}
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <label className="flex h-12 w-full items-center gap-2 rounded-xl border border-border bg-white px-4 text-sm text-text outline-none transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 sm:max-w-md">
+          <Search size={17} className="shrink-0 text-mutedtext" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search university, city or program…"
+            className="w-full bg-transparent outline-none placeholder:text-mutedtext/60"
+          />
+        </label>
+        <div className="flex items-center gap-2">
+          <NormalTags tagText={`${filtered.length} universities`} />
+          <NormalTags tagText={`${savedIds.length} saved`} />
+        </div>
+      </div>
 
-        const expensesDetails = usaData.find(
-          (item) => item.expenses_details
-        )?.expenses_details;
+      {filtered.length === 0 ? (
+        <div className="mt-6 rounded-2xl border border-border bg-surface p-8 text-center">
+          <SmallDescription text="No universities match your search. Try another keyword." />
+        </div>
+      ) : (
+        <div className="group mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:gap-7">
+          {filtered.map((university) => (
+            <ArenaUniversityCard
+              key={university.id}
+              university={university}
+              saved={savedIds.includes(university.id)}
+              onToggleSave={handleToggleSave}
+              onOpen={() => navigate(`/dashboard/universities/${university.id}`)}
+            />
+          ))}
+        </div>
+      )}
 
-        const enrollmentDetails = usaData.find(
-          (item) => item.enrollment_requirements
-        )?.enrollment_requirements;
-
-        const additionalDetails = usaData.find(
-          (item) => item.additional_info
-        )?.additional_info;
-
-        if (!universityDetails) {
-          return null;
-        }
-
-        const images = universityDetails.university_images || [];
-
-        const image =
-          images?.[0] ||
-          "https://images.unsplash.com/photo-1562774053-701939374585";
-
-        const courses = universityDetails.available_courses || [];
-
-        const graduateCourses = courses.filter((course) =>
-          course.startsWith("MS")
-        );
-
-        const tuition =
-          universityDetails.tuition_fees?.International_graduate ||
-          universityDetails.tuition_fees?.International_undergraduate ||
-          "Not available";
-
-        return (
-          <article
-            key={universityDetails.university_name || index}
-            onClick={() =>
-              navigate(
-                `/dashboard/universities/${encodeURIComponent(
-                  universityDetails.university_name
-                )}`
-              )
-            }
-            className="group cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
-          >
-            {/* University Image */}
-            <div className="relative h-48 w-full overflow-hidden">
-              <img
-                src="https://imgs.search.brave.com/huU_xu7BKqzYIETvzD9cbfiPBmnY2xhu0y5-d2SGuwQ/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/YXBwaWx5LmNvbS9z/aXRlcy9kZWZhdWx0/L2ZpbGVzL3N0eWxl/cy8xNng5X3RlYXNl/cl9tYXhfNjc1cHhf/L3B1YmxpYy9pbWFn/ZXMvaGVyby9jb2xs/ZWdlLzIyOTExNV9o/ZXJvLmpwZz9pdG9r/PVdXb05FUzhY"
-                alt={universityDetails.university_name}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-
-              {/* Country Badge */}
-              <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-medium text-primary backdrop-blur-sm">
-                🇺🇸 USA
-              </span>
-
-              {/* Arrow */}
-              <div className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-primary opacity-0 backdrop-blur-sm transition-all duration-200 group-hover:opacity-100">
-                <ArrowUpRight size={15} />
-              </div>
-            </div>
-
-            {/* Card Content */}
-            <div className="p-4">
-              {/* University Name */}
-              <SubTitle text={universityDetails.university_name} />
-
-              {/* Location */}
-              <div className="mt-1 flex items-center gap-1.5 text-[11px] text-mutedtext">
-                <MapPin size={12} />
-                <span>{universityDetails.location}</span>
-              </div>
-
-              {/* Description */}
-              <div className="mt-3">
-                <SmallDescription
-                  text={`Explore ${universityDetails.university_name}'s programs, tuition, admission requirements, scholarships and student opportunities.`}
-                />
-              </div>
-
-              {/* Quick Information */}
-              <div className="mt-4 grid grid-cols-2 gap-2">
-                <div className="rounded-xl bg-primarylight p-2.5">
-                  <div className="flex items-center gap-1.5 text-primary">
-                    <GraduationCap size={14} />
-                    <span className="text-[10px] font-medium">
-                      Graduate Programs
-                    </span>
-                  </div>
-
-                  <p className="mt-1 text-xs font-semibold text-text">
-                    {graduateCourses.length || courses.length}+
-                  </p>
-                </div>
-
-                <div className="rounded-xl bg-tertiary p-2.5">
-                  <div className="flex items-center gap-1.5 text-secondarydark">
-                    <DollarSign size={14} />
-                    <span className="text-[10px] font-medium">
-                      Tuition
-                    </span>
-                  </div>
-
-                  <p className="mt-1 truncate text-xs font-semibold text-text">
-                    {tuition}
-                  </p>
-                </div>
-              </div>
-
-              {/* Tags */}
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {courses.slice(0, 3).map((course) => (
-                  <NormalTags key={course} text={course} />
-                ))}
-
-                {courses.length > 3 && (
-                  <span className="rounded-full bg-background px-2.5 py-1 text-[10px] font-medium text-mutedtext">
-                    +{courses.length - 3} more
-                  </span>
-                )}
-              </div>
-
-              {/* Bottom Information */}
-              <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
-                <div>
-                  <p className="text-[10px] text-mutedtext">
-                    Living Expenses
-                  </p>
-
-                  <p className="text-xs font-medium text-text">
-                    {expensesDetails?.estimated_living_expenses ||
-                      "Not available"}
-                  </p>
-                </div>
-
-                <div className="text-right">
-                  <p className="text-[10px] text-mutedtext">
-                    English Requirement
-                  </p>
-
-                  <p className="text-xs font-medium text-text">
-                    {enrollmentDetails?.language_requirements?.Graduate?.[0]
-                      ?.IELTS || "Varies"}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </article>
-        );
-      })}
-    </div>
+      <div className="mt-6 flex justify-center">
+        <SmallDescription text="Wanna see more options? Save favourites to compare them later in the Saved section." />
+      </div>
+    </section>
   );
 };
 
