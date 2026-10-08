@@ -26,10 +26,11 @@ import {
   getSavedUniversityIds,
   toggleSaveUniversity,
 } from "../../../utils/savedUniversities";
-import { formatDualCurrency, formatNPR, useExchangeRate, withNPR } from "../../../utils/currency";
+import { usePrices } from "../../../utils/currency";
+import { usePreferences } from "../../../utils/preferences";
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
-const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen, rate }) => (
+export const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen, price, priceText }) => (
   <article
     onClick={onOpen}
     className="flex flex-col group w-full grid-cols-4 cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
@@ -98,8 +99,8 @@ const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen,
           </div>
           <p className="mt-1 truncate text-[11px] font-semibold text-text">
             {university.livingUSD
-              ? formatDualCurrency(university.livingUSD, rate)
-              : withNPR(university.livingExpenses, rate)}
+              ? price(university.livingUSD)
+              : priceText(university.livingExpenses)}
           </p>
         </div>
       </div>
@@ -119,8 +120,8 @@ const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen,
         <p className="text-[10px] font-medium text-mutedtext">Tuition / year</p>
         <p className="mt-0.5 text-[12px] font-semibold leading-5 text-text">
           {university.tuitionUSD
-            ? formatDualCurrency(university.tuitionUSD, rate)
-            : withNPR(university.tuitionFees, rate)}
+            ? price(university.tuitionUSD)
+            : priceText(university.tuitionFees)}
         </p>
       </div>
 
@@ -163,28 +164,29 @@ const FilterSelect = ({ label, value, onChange, options, placeholder }) => (
 
 const BUDGET_STEPS = [10000, 20000, 30000, 45000];
 
-// Budget options rendered in dollars with the NPR equivalent beside them,
+// Budget options rendered in the Settings currency mode,
 // using the live exchange rate when it has resolved.
-const getBudgetOptions = (rate) => [
+const getBudgetOptions = (price) => [
   { label: "Any budget", value: "" },
   ...BUDGET_STEPS.map((usd) => ({
-    label: `Under $${usd / 1000}k/yr (≈ ${formatNPR(usd, rate)})`,
+    label: `Under ${price(usd)}/yr`,
     value: String(usd),
   })),
 ];
 
 const UniversityCard = () => {
   const navigate = useNavigate();
-  const { rate, live } = useExchangeRate();
+  const { rate, live, price, priceText } = usePrices();
+  const { prefs } = usePreferences();
   const [query, setQuery] = useState("");
   const [country, setCountry] = useState("");
   const [city, setCity] = useState("");
   const [domain, setDomain] = useState("");
   const [language, setLanguage] = useState("");
   const [budget, setBudget] = useState("");
-  const [sort, setSort] = useState("match");
+  const [sort, setSort] = useState(prefs.exploreSort);
   const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(50);
+  const [perPage, setPerPage] = useState(prefs.explorePerPage);
   const [savedIds, setSavedIds] = useState(getSavedUniversityIds());
 
   // Reset to first page from the event that changed a filter (no effect needed).
@@ -280,8 +282,8 @@ const UniversityCard = () => {
     setDomain("");
     setLanguage("");
     setBudget("");
-    setSort("match");
-    setPerPage(50);
+    setSort(prefs.exploreSort);
+    setPerPage(prefs.explorePerPage);
     setPage(1);
   };
 
@@ -337,7 +339,7 @@ const UniversityCard = () => {
             </label>
             <div className="relative">
               <select value={budget} onChange={(e) => setBudgetPage(e.target.value)} className={selectClass}>
-                {getBudgetOptions(rate).map((b) => (
+                {getBudgetOptions(price).map((b) => (
                   <option key={b.label} value={b.value}>{b.label}</option>
                 ))}
               </select>
@@ -404,7 +406,8 @@ const UniversityCard = () => {
               saved={savedIds.includes(university.id)}
               onToggleSave={handleToggleSave}
               onOpen={() => navigate(`/dashboard/universities/${university.id}`)}
-              rate={rate}
+              price={price}
+              priceText={priceText}
             />
           ))}
         </div>
@@ -455,5 +458,4 @@ const UniversityCard = () => {
   );
 };
 
-export { LearningCornerUniversityCard };
 export default UniversityCard;

@@ -7,10 +7,12 @@ import {
 } from "lucide-react";
 
 import { ProfileButton, ThemeToggle } from "../../components/componentsLayout";
+import { usePreferences } from "../../utils/preferences";
 
 const pageTitles = {
   "/dashboard": "Home",
   "/dashboard/universities": "Universities",
+  "/dashboard/subjects": "Subjects",
   "/dashboard/research": "Research",
   "/dashboard/applications": "Applications",
   "/dashboard/documents": "Documents",
@@ -18,6 +20,10 @@ const pageTitles = {
   "/dashboard/profile": "Profile",
   "/dashboard/notifications": "Notifications",
   "/dashboard/settings": "Settings",
+  "/dashboard/saved": "Saved",
+  "/dashboard/blogs": "Blogs",
+  "/dashboard/matches": "Matches",
+  "/dashboard/communities": "Communities",
 };
 
 const DashboardHeader = ({
@@ -30,6 +36,9 @@ const DashboardHeader = ({
   const title = pageTitles[pathname.replace(/\/$/, "")] ?? "Dashboard";
   const userData = JSON.parse(localStorage.getItem("userData") || "{}");
   const navigation = useNavigate()
+  const { prefs } = usePreferences();
+  // The top-bar alert dot follows the notification preferences in Settings.
+  const showAlertDot = hasUnread && (prefs.deadlineReminders || prefs.scholarshipAlerts);
 
   const handleNotification = () => {
     navigation('/notifications')
@@ -74,7 +83,7 @@ const DashboardHeader = ({
         >
           <Bell size={18} />
 
-          {hasUnread && (
+          {showAlertDot && (
             <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full border-2 border-white bg-error sm:right-3 sm:top-3" />
           )}
         </button>

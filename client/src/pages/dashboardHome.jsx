@@ -15,17 +15,20 @@ import {
 import Review from "../constants/review";
 import Leaderboard from "../ui/dashboard/dashboardhome/leaderboard";
 import CompleteProfile from "../ui/dashboard/dashboardhome/completeProfile";
+import { usePreferences } from "../utils/preferences";
 
 const Home = () => {
+  const { prefs } = usePreferences();
+
   return (
     <div className="flex flex-col gap-10">
       <Intro />
       <Cards />
       <Spotlight />
       {/* <CountryMarquee /> */}
-      <ScholarshipSpotlight />
+      {prefs.scholarshipAlerts && <ScholarshipSpotlight />}
       <CompleteProfile />
-      <UpcomingDeadlines />
+      {prefs.deadlineReminders && <UpcomingDeadlines />}
       {/* <Deadline /> */}
       <RecommendedUniversities />
       <WhatsAppCommunity />
