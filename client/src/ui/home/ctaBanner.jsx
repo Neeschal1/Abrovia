@@ -8,7 +8,7 @@ const CtaBanner = () => {
   return (
     <section className="relative w-full overflow-hidden bg-background px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16">
       <div className="relative z-10 mx-auto w-full max-w-[1600px]">
-        <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-primary via-[#4a3df0] to-purple-600 px-6 py-12 shadow-sm sm:px-10 sm:py-14 lg:px-14">
+        <div className="relative overflow-hidden rounded-[28px] bg-linear-to-r from-primary via-[#4a3df0] to-purple-600 px-6 py-12 shadow-sm sm:px-10 sm:py-14 lg:px-14">
           <div className="absolute -right-10 -top-14 h-44 w-44 rounded-full bg-white/15 blur-3xl" />
           <div className="absolute -bottom-16 left-1/4 h-40 w-40 rounded-full bg-secondary/30 blur-3xl" />
           <div className="relative grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">

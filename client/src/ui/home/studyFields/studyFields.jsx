@@ -26,7 +26,7 @@ const FieldGroupCard = ({ group, index, onExplore }) => (
         onError={handleImgError}
         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent" />
       <span className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-2xl bg-white/95 text-primary shadow-md">
         <group.icon size={19} />
       </span>
@@ -34,7 +34,9 @@ const FieldGroupCard = ({ group, index, onExplore }) => (
         <ArrowUpRight size={15} />
       </span>
       <div className="absolute bottom-3 left-4 right-16">
-        <h3 className="text-[16px] font-bold leading-tight text-white">{group.name}</h3>
+        <h3 className="text-[16px] font-bold leading-tight text-white">
+          {group.name}
+        </h3>
         <p className="mt-0.5 text-[11px] font-medium text-white/80">
           {group.fields.length} fields to explore
         </p>
@@ -67,29 +69,38 @@ const StudyFields = () => {
   return (
     <section
       ref={ref}
-      className="relative w-full overflow-hidden bg-background px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16"
+      className="relative w-full flex flex-col overflow-hidden bg-primarylight px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16"
     >
-      <div className="pointer-events-none absolute -right-24 top-16 h-72 w-72 rounded-full bg-tertiary/60 blur-3xl" />
+      <div className="pointer-events-none absolute flex flex-col -right-24 top-16 h-72 w-72 rounded-full bg-tertiary/60 blur-3xl" />
       <div className="relative z-10 mx-auto w-full max-w-[1600px]">
-        <div data-reveal className="flex flex-col items-center text-center">
-          <Tags tagText="Fields Of Study" />
-          <div className="flex flex-col items-center gap-mid sm:flex-row sm:flex-wrap sm:justify-center">
-            <BlackHeading text="120+ Fields," />
-            <BlueHeading text="One Passion" />
+        <div className="flex flex-col items-start w-full justify-start grid-cols-1 gap-10 lg:grid-cols-[0.8fr_2fr] lg:items-start lg:gap-12 xl:grid-cols-[0.75fr_2fr] xl:gap-16">
+          <div
+            data-reveal
+            className="flex flex-col items-center text-center lg:items-start lg:text-left"
+          >
+            <Tags bgcolor="background" tagText="Fields Of Study" />
+
+            <div className="mt-2 flex flex-col items-center gap-mid sm:flex-row sm:flex-wrap sm:justify-center lg:items-start lg:justify-start">
+              <BlackHeading text="120+ Fields," />
+              <BlueHeading text="One Passion" />
+            </div>
+
+            <div className="w-full max-w-xl">
+              <Description text="From AI to aviation, pick the field that feels like you — then find who teaches it best." />
+            </div>
           </div>
-          <div className="max-w-2xl">
-            <Description text="From AI to aviation, pick the field that feels like you — then find who teaches it best." />
+
+          {/* Right: Field Cards */}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-2 xl:grid-cols-4">
+            {groups.map((group, index) => (
+              <FieldGroupCard
+                key={group.name}
+                group={group}
+                index={index}
+                onExplore={() => navigate("/register")}
+              />
+            ))}
           </div>
-        </div>
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:mt-14 lg:grid-cols-4 lg:gap-7">
-          {groups.map((group, index) => (
-            <FieldGroupCard
-              key={group.name}
-              group={group}
-              index={index}
-              onExplore={() => navigate("/register")}
-            />
-          ))}
         </div>
       </div>
     </section>

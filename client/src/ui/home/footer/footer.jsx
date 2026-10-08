@@ -54,7 +54,7 @@ const Footer = () => {
   const navigate = useNavigate();
 
   return (
-    <footer className="w-full border-t border-border bg-surface">
+    <footer className="w-full border-t border-border bg-black">
       <div className="mx-auto w-full max-w-[1600px] px-5 py-12 sm:px-8 lg:px-12 lg:py-16 xl:px-16">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div>

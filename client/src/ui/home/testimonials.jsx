@@ -53,8 +53,8 @@ const Testimonials = () => {
   return (
     <section className="relative w-full overflow-hidden bg-background px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16">
       <div className="relative z-10 mx-auto w-full max-w-[1600px]">
-        <div className="flex flex-col items-center text-center">
-          <Tags tagText="Student Stories" />
+        <div className="flex flex-col items-start text-center">
+          <Tags bgcolor="primarylight" tagText="Student Stories" />
           <div className="flex flex-col items-center gap-mid sm:flex-row sm:flex-wrap sm:justify-center">
             <BlackHeading text="Loved By" />
             <BlueHeading text="Students" />

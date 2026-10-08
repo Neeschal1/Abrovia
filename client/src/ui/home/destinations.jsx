@@ -41,7 +41,7 @@ const Destinations = () => {
     <section className="relative w-full overflow-hidden bg-background px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16">
       <div className="relative z-10 mx-auto w-full max-w-[1600px]">
         <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-          <Tags tagText="Popular Destinations" />
+          <Tags bgcolor="primarylight" tagText="Popular Destinations" />
 
           <div className="flex flex-col gap-mid sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
             <BlackHeading text="Choose Your" />

@@ -11,9 +11,9 @@ import {
   Faq,
   Blogs,
   CtaBanner,
-  Footer,
   DashboardVision,
 } from "../ui/home/homeLayout";
+import Footer from "../constants/footer";
 
 const Home = () => {
   return (
@@ -25,8 +25,8 @@ const Home = () => {
       <DashboardVision />
       {/* <WhyAbrovia /> */}
       {/* <HowItWorks /> */}
-      <StudyFields />
       <Testimonials />
+      <StudyFields />
       <Faq />
       <Blogs />
       <CtaBanner />
