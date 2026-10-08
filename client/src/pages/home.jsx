@@ -12,6 +12,7 @@ import {
   Blogs,
   CtaBanner,
   Footer,
+  DashboardVision,
 } from "../ui/home/homeLayout";
 
 const Home = () => {
@@ -21,8 +22,9 @@ const Home = () => {
       <Stats />
       <Destinations />
       <TopUniversities />
-      <WhyAbrovia />
-      <HowItWorks />
+      <DashboardVision />
+      {/* <WhyAbrovia /> */}
+      {/* <HowItWorks /> */}
       <StudyFields />
       <Testimonials />
       <Faq />

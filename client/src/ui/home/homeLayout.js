@@ -1,15 +1,16 @@
 import Hero from "./hero/hero";
 import Stats from "./stats/stats";
-import Blogs from "./blogs/blogs";
-import Destinations from "./destinations/destinations";
+import Blogs from "./blogs";
+import Destinations from "./destinations";
 import StudyFields from "./studyFields/studyFields";
-import Testimonials from "./testimonials/testimonials";
+import Testimonials from "./testimonials";
 import Faq from "./faq/faq";
-import CtaBanner from "./cta/ctaBanner";
+import CtaBanner from "./ctaBanner";
 import Footer from "./footer/footer";
 import WhyAbrovia from "./whyAbrovia/whyAbrovia";
 import TopUniversities from "./topUniversities/topUniversities";
 import HowItWorks from "./howItWorks/howItWorks";
+import DashboardVision from './dashboardVision'
 
 export {
   Hero,
@@ -23,5 +24,6 @@ export {
   Footer,
   WhyAbrovia,
   TopUniversities,
+  DashboardVision,
   HowItWorks,
 };

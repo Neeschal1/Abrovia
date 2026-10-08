@@ -69,9 +69,14 @@ const NotesSection = ({ notes, setNotes }) => {
       persist(
         notes.map((n) =>
           n.id === editingId
-            ? { ...n, heading: heading.trim(), description: description.trim(), updatedAt: now }
-            : n
-        )
+            ? {
+                ...n,
+                heading: heading.trim(),
+                description: description.trim(),
+                updatedAt: now,
+              }
+            : n,
+        ),
       );
     } else {
       persist([
@@ -93,7 +98,9 @@ const NotesSection = ({ notes, setNotes }) => {
     setEditingId(note.id);
     setHeading(note.heading);
     setDescription(note.description);
-    document.getElementById("note-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    document
+      .getElementById("note-form")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
   const handleDelete = (id) => {
@@ -105,7 +112,7 @@ const NotesSection = ({ notes, setNotes }) => {
     const q = query.trim().toLowerCase();
     if (!q) return notes;
     return notes.filter((n) =>
-      `${n.heading} ${n.description}`.toLowerCase().includes(q)
+      `${n.heading} ${n.description}`.toLowerCase().includes(q),
     );
   }, [notes, query]);
 
@@ -178,16 +185,7 @@ const NotesSection = ({ notes, setNotes }) => {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <label className="flex h-11 w-full items-center gap-2 rounded-xl border border-border bg-background px-4 text-sm sm:max-w-xs">
-            <Search size={15} className="shrink-0 text-mutedtext" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search notes…"
-              className="w-full bg-transparent outline-none placeholder:text-mutedtext/60"
-            />
-          </label>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
           <div className="flex items-center gap-2">
             <NormalTags tagText={`${notes.length} notes`} />
             <button
@@ -208,77 +206,94 @@ const NotesSection = ({ notes, setNotes }) => {
             </button>
           </div>
         </div>
-        {/* Native submit keeps form semantics while matching PrimaryButton styling */}
       </form>
 
       {/* Notes grid */}
-      {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-surface p-10 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primarylight text-primary">
-            <StickyNote size={22} />
-          </div>
-          <div className="mt-3">
-            <SubTitle text={notes.length === 0 ? "No notes yet" : "No matching notes"} />
-          </div>
-          <SmallDescription
-            text={
-              notes.length === 0
-                ? "Create your first note to track deadlines, essays and comparisons."
-                : "Try a different keyword."
-            }
+      <div className="rounded-2xl border border-border bg-surface p-5 flex flex-col shadow-sm sm:p-6 gap-4">
+        <label className="flex h-11 w-full items-center gap-2 rounded-xl border border-border bg-background px-4 text-sm sm:max-w-xs">
+          <Search size={15} className="shrink-0 text-mutedtext" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search notes…"
+            className="w-full bg-transparent outline-none placeholder:text-mutedtext/60"
           />
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((note) => (
-            <article
-              key={note.id}
-              style={{ backgroundColor: note.color || "#EAF0FF" }}
-              className="flex h-full flex-col rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <span className="rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-semibold text-primary">
-                  {formatDate(note.updatedAt)}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleEdit(note)}
-                    aria-label="Edit note"
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/80 text-primary transition hover:bg-white hover:shadow-sm"
-                  >
-                    <Pencil size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(note.id)}
-                    aria-label="Delete note"
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/80 text-error transition hover:bg-white hover:shadow-sm"
-                  >
-                    <Trash2 size={14} />
-                  </button>
+        </label>
+        {filtered.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border bg-surface p-10 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primarylight text-primary">
+              <StickyNote size={22} />
+            </div>
+            <div className="mt-3">
+              <SubTitle
+                text={notes.length === 0 ? "No notes yet" : "No matching notes"}
+              />
+            </div>
+            <SmallDescription
+              text={
+                notes.length === 0
+                  ? "Create your first note to track deadlines, essays and comparisons."
+                  : "Try a different keyword."
+              }
+            />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {filtered.map((note) => (
+              <article
+                key={note.id}
+                style={{ backgroundColor: note.color || "#EAF0FF" }}
+                className="flex h-full flex-col rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-semibold text-primary">
+                    {formatDate(note.updatedAt)}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(note)}
+                      aria-label="Edit note"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/80 text-primary transition hover:bg-white hover:shadow-sm"
+                    >
+                      <Pencil size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(note.id)}
+                      aria-label="Delete note"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/80 text-error transition hover:bg-white hover:shadow-sm"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
                 </div>
-              </div>
-              <h3 className="mt-3 text-[15px] font-semibold leading-6 text-text">
-                {note.heading}
-              </h3>
-              <p className="mt-1.5 flex-1 text-[13px] leading-6 text-text/75">
-                {note.description}
-              </p>
-              <div className="mt-4 flex items-center gap-1.5 border-t border-black/5 pt-3 text-[11px] text-mutedtext">
-                <NotebookPen size={12} />
-                {editingId === note.id ? "Editing…" : "Personal note"}
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+                <h3 className="mt-3 text-[15px] font-semibold leading-6 text-text">
+                  {note.heading}
+                </h3>
+                <p className="mt-1.5 flex-1 text-[13px] leading-6 text-text/75">
+                  {note.description}
+                </p>
+                <div className="mt-4 flex items-center gap-1.5 border-t border-black/5 pt-3 text-[11px] text-mutedtext">
+                  <NotebookPen size={12} />
+                  {editingId === note.id ? "Editing…" : "Personal note"}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };
 
 /* ---------------- Saved universities section ---------------- */
-const SavedUniversitiesSection = ({ savedIds, onToggleSave, price, priceText }) => {
+const SavedUniversitiesSection = ({
+  savedIds,
+  onToggleSave,
+  price,
+  priceText,
+}) => {
   const navigate = useNavigate();
   const saved = UniversityDataStatic.filter((u) => savedIds.includes(u.id));
 
@@ -293,7 +308,10 @@ const SavedUniversitiesSection = ({ savedIds, onToggleSave, price, priceText }) 
         </div>
         <SmallDescription text="Tap the heart on any university card to save it here for comparison." />
         <div className="mt-4 flex justify-center">
-          <BorderedButton btnText="Browse Universities" navPath="/dashboard/universities" />
+          <BorderedButton
+            btnText="Browse Universities"
+            navPath="/dashboard/universities"
+          />
         </div>
       </div>
     );
@@ -341,7 +359,9 @@ const SavedUniversitiesSection = ({ savedIds, onToggleSave, price, priceText }) 
               <SmallDescription text={university.tagline} />
             </div>
             <div className="mt-3 border-t border-border pt-3">
-              <p className="text-[10px] font-medium text-mutedtext">Tuition / year</p>
+              <p className="text-[10px] font-medium text-mutedtext">
+                Tuition / year
+              </p>
               <p className="mt-0.5 text-[12px] font-semibold text-text">
                 {university.tuitionUSD
                   ? price(university.tuitionUSD)
@@ -349,14 +369,16 @@ const SavedUniversitiesSection = ({ savedIds, onToggleSave, price, priceText }) 
               </p>
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {(university.domains || university.programs.slice(0, 2)).slice(0, 2).map((p) => (
-                <span
-                  key={p}
-                  className="rounded-full bg-primarylight px-2.5 py-1 text-[10px] font-medium text-primary"
-                >
-                  {p}
-                </span>
-              ))}
+              {(university.domains || university.programs.slice(0, 2))
+                .slice(0, 2)
+                .map((p) => (
+                  <span
+                    key={p}
+                    className="rounded-full bg-primarylight px-2.5 py-1 text-[10px] font-medium text-primary"
+                  >
+                    {p}
+                  </span>
+                ))}
             </div>
             {/* Pinned to the card bottom so uneven content stays aligned */}
             <div className="mt-auto pt-4">
@@ -393,13 +415,12 @@ const SavedHome = () => {
   return (
     <section className="w-full">
       <div className="flex flex-col items-start gap-2">
-        <Tags tagText="Saved Space" />
         <div className="flex flex-wrap items-center gap-2">
           <Title text="Everything You" />
           <span className="text-2xl font-bold text-primary">Saved :)</span>
         </div>
-        <div className="max-w-2xl">
-          <Description text="Switch between personal research notes and universities you favourited from the Explore section." />
+        <div className="max-w-2xl w-full -mt-6">
+          <SmallDescription text="Switch between personal research notes and universities you favourited from the Explore section." />
         </div>
       </div>
 
@@ -444,13 +465,19 @@ const SavedHome = () => {
         {activeTab === "notes" ? (
           <NotesSection notes={notes} setNotes={setNotes} />
         ) : (
-          <SavedUniversitiesSection savedIds={savedIds} onToggleSave={handleToggleSave} price={price} priceText={priceText} />
+          <SavedUniversitiesSection
+            savedIds={savedIds}
+            onToggleSave={handleToggleSave}
+            price={price}
+            priceText={priceText}
+          />
         )}
       </div>
 
       <div className="mt-6 flex items-center justify-center gap-1.5 text-[12px] text-mutedtext">
         <Plus size={13} />
-        Tip: notes are stored on this device — great for drafting SOP points and checklists.
+        Tip: notes are stored on this device — great for drafting SOP points and
+        checklists.
       </div>
     </section>
   );

@@ -5,8 +5,8 @@ import {
   BlueHeading,
   Description,
   Tags,
-} from "../../../components/componentsLayout";
-import { StudentReviews } from "../../../constants/StudentReviews";
+} from "../../components/componentsLayout";
+import { StudentReviews } from "../../constants/StudentReviews";
 
 const Stars = ({ rating }) => (
   <div className="flex items-center gap-0.5 text-secondary">

@@ -7,8 +7,8 @@ import {
   Title,
   PrimaryButton,
   TextualButton,
-} from "../../../components/componentsLayout";
-import { DestinationsData } from "../../../constants/DestinationData";
+} from "../../components/componentsLayout";
+import { DestinationsData } from "../../constants/DestinationData";
 
 const DestinationCard = ({ name, description, image }) => (
   <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-surface rounded-tr-[90px] shadow-sm">

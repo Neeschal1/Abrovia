@@ -11,8 +11,8 @@ import {
   Tags,
   TextualButton,
   Title,
-} from "../../../components/componentsLayout";
-import { BlogsData } from "../../../constants/BlogData";
+} from "../../components/componentsLayout";
+import { BlogsData } from "../../constants/BlogData";
 
 const BlogPreviewCard = ({ blog, onRead }) => (
   <div

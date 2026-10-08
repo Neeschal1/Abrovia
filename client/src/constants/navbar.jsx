@@ -9,14 +9,14 @@ const Navbar = () => {
     { label: "Home", href: "#" },
     { label: "Universities", href: "#universities" },
     { label: "Research", href: "#research" },
-    { label: "Services", href: "#services" },
+    { label: "Subjects", href: "#services" },
     { label: "Guides", href: "#guides" },
     { label: "Latest Updates", href: "#latest-updates" },
   ];
 
   return (
     <header className="w-full bg-background">
-      <nav className="mx-auto flex h-20 max-w-360 items-center justify-between px-6 lg:px-12 xl:px-16">
+      <nav className="mx-auto flex h-20 w-full items-center justify-between px-6 lg:px-12 xl:px-16">
         <a
           href="/"
           className="flex items-center gap-3 shrink-0"
