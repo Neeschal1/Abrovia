@@ -106,7 +106,7 @@ const DashboardHeader = ({
             onClick={goPremium}
             title="Pro member — manage subscription"
             aria-label="Pro member — manage subscription"
-            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-secondary/50 bg-secondary/10 px-3 text-[12px] font-bold text-secondarydark transition hover:bg-secondary/20 sm:h-10"
+            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-purple-600/50 bg-purple-600/10 px-3 text-[12px] font-bold text-purple-700 transition hover:bg-purple-600/20 sm:h-10"
           >
             <Crown size={15} />
             <span className="hidden sm:inline">PRO</span>
@@ -117,7 +117,7 @@ const DashboardHeader = ({
             onClick={goPremium}
             title="Go Premium — unlock Pro features"
             aria-label="Go Premium — unlock Pro features"
-            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-secondary to-secondarydark px-3 text-[12px] font-bold text-white shadow-sm transition hover:opacity-90 sm:h-10 sm:px-4"
+            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-linear-to-r from-purple-600 to-purple-700 px-3 text-[12px] font-bold text-white shadow-sm transition hover:opacity-90 sm:h-10 sm:px-4"
           >
             <Crown size={15} />
             <span className="hidden sm:inline">Go Premium</span>

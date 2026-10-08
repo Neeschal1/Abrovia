@@ -330,7 +330,7 @@ const Sidebar = ({
           )}
 
           {!collapsed && premium && isPro && (
-            <span className="ml-auto rounded-md bg-gradient-to-r from-secondary to-secondarydark px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
+            <span className="ml-auto rounded-md bg-gradient-to-r from-purple-600 to-purple-700 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
               PRO
             </span>
           )}

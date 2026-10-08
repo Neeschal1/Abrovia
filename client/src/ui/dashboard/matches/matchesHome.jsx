@@ -60,17 +60,17 @@ const scoreUniversity = (u, profile) => {
 const UpgradeWall = () => {
   const navigate = useNavigate();
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-secondary/30 bg-gradient-to-br from-secondary/15 via-surface to-surface p-8 text-center shadow-sm sm:p-12">
-      <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-secondary/25 blur-3xl" />
+    <section className="relative overflow-hidden rounded-2xl border border-purple-600/30 bg-gradient-to-br from-purple-600/15 via-surface to-surface p-8 text-center shadow-sm sm:p-12">
+      <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-purple-600/25 blur-3xl" />
       <div className="absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-primary/15 blur-3xl" />
-      <span className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-r from-secondary to-secondarydark text-white shadow-md">
+      <span className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-r from-purple-600 to-purple-700 text-white shadow-md">
         <Crown size={28} />
       </span>
       <div className="relative mt-4 flex justify-center">
         <Tags tagText="Pro Feature" />
       </div>
       <h2 className="relative text-2xl font-bold text-text sm:text-3xl">
-        Matches are <span className="text-secondarydark">Pro-only</span>
+        Matches are <span className="text-purple-700">Pro-only</span>
       </h2>
       <p className="relative mx-auto mt-2 max-w-xl text-[13px] leading-6 text-mutedtext">
         Pro members get a ranked top-12 shortlist scored from their GPA, budget,
@@ -80,7 +80,7 @@ const UpgradeWall = () => {
         <button
           type="button"
           onClick={() => navigate("/dashboard/services")}
-          className="flex h-12 cursor-pointer items-center gap-2 rounded-[20px] bg-gradient-to-r from-secondary to-secondarydark px-7 text-[13px] font-bold text-white shadow-sm transition hover:opacity-90"
+          className="flex h-12 cursor-pointer items-center gap-2 rounded-[20px] bg-gradient-to-r from-purple-600 to-purple-700 px-7 text-[13px] font-bold text-white shadow-sm transition hover:opacity-90"
         >
           <LockKeyhole size={15} />
           Unlock with Pro
@@ -171,7 +171,7 @@ const MatchesHome = () => {
       {!profileReady && (
         <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-dashed border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-2 text-[13px] text-mutedtext">
-            <Sparkles size={15} className="shrink-0 text-secondarydark" />
+            <Sparkles size={15} className="shrink-0 text-purple-700" />
             Your profile is empty — complete it for dramatically sharper matches.
           </p>
           <BorderedButton btnText="Complete Profile" navPath="/user-profile" />

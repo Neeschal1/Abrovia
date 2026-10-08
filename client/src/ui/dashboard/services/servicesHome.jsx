@@ -13,11 +13,9 @@ import {
 import { PLANS, cancelSubscription, getSubscription, subscribe } from "../../../utils/subscription";
 import { usePrices } from "../../../utils/currency";
 import {
-  Description,
   NormalTags,
   SmallDescription,
   SubTitle,
-  Tags,
   Title,
 } from "../../../components/componentsLayout";
 
@@ -86,7 +84,7 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]">
       <div className="w-full max-w-md overflow-hidden rounded-3xl border border-border bg-surface shadow-xl">
-        <div className="flex items-center justify-between bg-gradient-to-r from-secondary to-secondarydark px-5 py-4">
+        <div className="flex items-center justify-between bg-gradient-to-r from-purple-600 to-purple-700 px-5 py-4">
           <p className="flex items-center gap-2 text-[15px] font-bold text-white">
             <Crown size={17} />
             {phase === "success" ? "Welcome to Pro!" : `Checkout — ${plan.label}`}
@@ -115,7 +113,7 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
           </div>
         ) : phase === "processing" ? (
           <div className="flex flex-col items-center p-10 text-center">
-            <Loader2 size={32} className="animate-spin text-secondarydark" />
+            <Loader2 size={32} className="animate-spin text-purple-700" />
             <p className="mt-3 text-[14px] font-semibold text-text">Processing payment…</p>
             <p className="mt-1 text-[12px] text-mutedtext">Do not close this window.</p>
           </div>
@@ -124,7 +122,7 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
             <div className="rounded-2xl bg-background p-4">
               <div className="flex items-center justify-between text-[13px]">
                 <span className="font-semibold text-text">{plan.label}</span>
-                <span className="font-bold text-secondarydark">
+                <span className="font-bold text-purple-700">
                   {price(plan.priceUSD)}
                   <span className="font-medium text-mutedtext">/{plan.interval}</span>
                 </span>
@@ -190,7 +188,7 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
             <button
               type="button"
               onClick={pay}
-              className="mt-4 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] bg-gradient-to-r from-secondary to-secondarydark text-[13px] font-bold text-white shadow-sm transition hover:opacity-90"
+              className="mt-4 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] bg-linear-to-r from-purple-600 to-purple-700 text-[13px] font-bold text-white shadow-sm transition hover:opacity-90"
             >
               <LockKeyhole size={14} />
               Pay {price(plan.priceUSD)}
@@ -230,15 +228,14 @@ const ServicesHome = () => {
   };
 
   return (
-    <section className="mx-auto flex w-full flex-col gap-5 lg:w-[80%]">
+    <section className="mx-auto flex w-full flex-col gap-5">
       <div className="flex flex-col items-start gap-2">
-        <Tags tagText="Services & Premium" />
         <div className="flex flex-wrap items-center gap-2">
           <Title text="Go" />
-          <span className="text-2xl font-bold text-secondarydark">Premium :)</span>
+          <span className="text-2xl font-bold text-purple-700">Premium :)</span>
         </div>
-        <div className="w-full lg:w-[80%]">
-          <Description text="One subscription unlocks Matches, smart profile-based picks and everything Pro across Abrovia." />
+        <div className="w-full -mt-6">
+          <SmallDescription text="One subscription unlocks Matches, smart profile-based picks and everything Pro across Abrovia." />
         </div>
       </div>
 
@@ -246,14 +243,14 @@ const ServicesHome = () => {
       <div
         className={`flex flex-col gap-3 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 ${
           isPro
-            ? "border-secondary/40 bg-gradient-to-r from-secondary/15 via-surface to-surface"
+            ? "border-purple-600/40 bg-gradient-to-r from-purple-600/15 via-surface to-surface"
             : "border-border bg-surface"
         }`}
       >
         <div className="flex items-center gap-3">
           <span
             className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
-              isPro ? "bg-gradient-to-r from-secondary to-secondarydark text-white" : "bg-primarylight text-primary"
+              isPro ? "bg-gradient-to-r from-purple-600 to-purple-700 text-white" : "bg-primarylight text-primary"
             }`}
           >
             <Crown size={22} />
@@ -262,7 +259,7 @@ const ServicesHome = () => {
             <p className="flex items-center gap-2 text-[15px] font-bold text-text">
               {isPro ? currentPlan.label : "Free plan"}
               {isPro && (
-                <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
+                <span className="rounded-md bg-purple-600 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
                   PRO
                 </span>
               )}
@@ -284,14 +281,14 @@ const ServicesHome = () => {
           </button>
         ) : (
           <div className="flex items-center gap-1.5 text-[12px] text-mutedtext">
-            <Sparkles size={13} className="text-secondarydark" />
+            <Sparkles size={13} className="text-purple-700" />
             Join Pro to unlock Matches
           </div>
         )}
       </div>
 
       {/* Plans */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid-cols-1 flex justify-center w-full gap-4 lg:grid-cols-3">
         <div className="flex flex-col rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
           <SubTitle text="Free" />
           <div className="-mt-4">
@@ -311,7 +308,7 @@ const ServicesHome = () => {
           </div>
         </div>
 
-        {["pro-monthly", "pro-yearly"].map((planId) => {
+        {["pro-monthly"].map((planId) => {
           const plan = PLANS[planId];
           const popular = planId === "pro-yearly";
           const current = subscription.plan === planId;
@@ -319,14 +316,9 @@ const ServicesHome = () => {
             <div
               key={planId}
               className={`relative flex flex-col rounded-2xl border p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-6 ${
-                popular ? "border-secondary/50 bg-surface" : "border-border bg-surface"
+                popular ? "border-purple-600/50 bg-surface" : "border-border bg-surface"
               }`}
             >
-              {popular && (
-                <span className="absolute -top-3 left-5 rounded-full bg-gradient-to-r from-secondary to-secondarydark px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
-                  Best value
-                </span>
-              )}
               <SubTitle text={plan.label} />
               <div className="-mt-4">
                 <SmallDescription
@@ -340,7 +332,7 @@ const ServicesHome = () => {
               <ul className="mt-4 flex flex-1 flex-col gap-2">
                 {PRO_FEATURES.map((f) => (
                   <li key={f} className="flex items-start gap-2 text-[13px] text-text/85">
-                    <Check size={15} className="mt-0.5 shrink-0 text-secondarydark" />
+                    <Check size={15} className="mt-0.5 shrink-0 text-purple-700" />
                     {f}
                   </li>
                 ))}
@@ -352,7 +344,7 @@ const ServicesHome = () => {
                 className={`mt-5 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] text-[13px] font-bold transition ${
                   current
                     ? "cursor-default bg-success/10 text-success"
-                    : "bg-gradient-to-r from-secondary to-secondarydark text-white shadow-sm hover:opacity-90"
+                    : "bg-linear-to-r from-purple-600 to-purple-700 text-white shadow-sm hover:opacity-90"
                 }`}
               >
                 {current ? (
