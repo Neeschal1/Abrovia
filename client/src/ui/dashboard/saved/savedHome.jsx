@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  BadgeCheck,
   BookOpenText,
   GraduationCap,
   Heart,
@@ -15,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
+import { formatDualCurrency, withNPR } from "../../../utils/currency";
 import {
   BorderedButton,
   Description,
@@ -300,21 +300,21 @@ const SavedUniversitiesSection = ({ savedIds, onToggleSave }) => {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {saved.map((university) => (
-        <div
+        <article
           key={university.id}
           onClick={() => navigate(`/dashboard/universities/${university.id}`)}
-          className="flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl rounded-tr-[90px] bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+          className="group cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
         >
-          <div className="relative h-44 w-full overflow-hidden rounded-tr-[90px]">
+          <div className="relative h-44 w-full overflow-hidden">
             <img
               src={university.image}
               alt={university.name}
               loading="lazy"
-              className="h-full w-full object-cover transition duration-500 hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
-            <span className="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-primary backdrop-blur-sm">
+            <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-medium text-primary backdrop-blur-sm">
               {university.countryFlag} {university.country}
             </span>
             <button
@@ -324,26 +324,32 @@ const SavedUniversitiesSection = ({ savedIds, onToggleSave }) => {
                 e.stopPropagation();
                 onToggleSave(university.id);
               }}
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-error text-white shadow-sm transition hover:opacity-90"
+              className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-error text-white shadow-sm transition hover:opacity-90"
             >
-              <Heart size={15} fill="currentColor" />
+              <Heart size={13} fill="currentColor" />
             </button>
           </div>
-          <div className="flex flex-1 flex-col p-5">
-            <div className="flex items-center gap-1 text-[10px] font-semibold text-success">
-              <BadgeCheck size={12} />
-              {university.matchScore}% Match
-            </div>
-            <h3 className="mt-1 text-lg font-bold text-text">{university.name}</h3>
-            <p className="mt-1 flex items-center gap-1.5 text-[11px] text-mutedtext">
+          <div className="p-4">
+            <div className="flex items-center gap-1.5 text-[10px] text-mutedtext">
               <MapPin size={12} className="shrink-0" />
-              <span className="truncate">{university.location}</span>
-            </p>
-            <p className="mt-2 line-clamp-2 text-[13px] leading-6 text-mutedtext">
-              {university.tagline}
-            </p>
+              <span className="truncate">
+                {university.city || university.location} · {university.country}
+              </span>
+            </div>
+            <SubTitle text={university.name} />
+            <div className="-mt-4 flex items-start">
+              <SmallDescription text={university.tagline} />
+            </div>
+            <div className="mt-3 border-t border-border pt-3">
+              <p className="text-[10px] font-medium text-mutedtext">Tuition / year</p>
+              <p className="mt-0.5 text-[12px] font-semibold text-text">
+                {university.tuitionUSD
+                  ? formatDualCurrency(university.tuitionUSD)
+                  : withNPR(university.tuitionFees)}
+              </p>
+            </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {university.programs.slice(0, 2).map((p) => (
+              {(university.domains || university.programs.slice(0, 2)).slice(0, 2).map((p) => (
                 <span
                   key={p}
                   className="rounded-full bg-primarylight px-2.5 py-1 text-[10px] font-medium text-primary"
@@ -356,7 +362,7 @@ const SavedUniversitiesSection = ({ savedIds, onToggleSave }) => {
               <PrimaryButton btnText="View Details" />
             </div>
           </div>
-        </div>
+        </article>
       ))}
     </div>
   );
