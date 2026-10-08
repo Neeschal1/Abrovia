@@ -1,6 +1,6 @@
-export const Tags = ({ tagText }) => {
+export const Tags = ({ bgcolor, tagText }) => {
   return (
-    <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-primarylight px-4 py-2 text-[11px] font-semibold text-primary sm:text-[12px]">
+    <div className={ `mb-6 inline-flex items-center gap-2 rounded-full bg-${bgcolor ? bgcolor : "bg-primarylight"} px-4 py-2 text-[11px] font-semibold text-primary sm:text-[12px] `}>
       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white">
         <svg
           className="h-3 w-3"
@@ -18,9 +18,9 @@ export const Tags = ({ tagText }) => {
   );
 };
 
-export const NormalTags = ({ tagText }) => {
+export const NormalTags = ({ bgcolor, tagText }) => {
   return (
-    <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-primarylight px-4 py-2 text-[11px] font-semibold text-primary sm:text-[12px]">
+    <div className={`mb-6 inline-flex items-center gap-2 rounded-full bg-${bgcolor ? bgcolor : "bg-primarylight"} px-4 py-2 text-[11px] font-semibold text-primary sm:text-[12px]`}>
       <span>{tagText}</span>
     </div>
   );

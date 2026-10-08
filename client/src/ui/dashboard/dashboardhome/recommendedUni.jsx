@@ -54,7 +54,7 @@ const RecommendedUniversities = ({ isPaidUser = false }) => {
       tuition: 42000,
     },
   ];
-  if (isPaidUser) {
+  if (!isPaidUser) {
     return (
       <section className="overflow-hidden rounded-2xl w-full border border-purple-200 bg-purple-50 shadow-sm">
         <div className="relative flex flex-col gap-4 overflow-hidden bg-linear-to-r from-purple-600 via-purple-500 to-primary p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
@@ -78,7 +78,7 @@ const RecommendedUniversities = ({ isPaidUser = false }) => {
           </div>
           <button
             type="button"
-            onClick={() => navigate("/dashboard/services")}
+            onClick={() => navigate("/dashboard/matches")}
             className="relative flex shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-button bg-white px-4 py-2.5 text-xs font-semibold text-purple-600 shadow-sm transition-all duration-200 hover:bg-purple-50 sm:self-center"
           >
             <span>Subscribe to Get Access</span>

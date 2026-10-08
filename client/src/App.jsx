@@ -12,7 +12,6 @@ import {
   Notifications,
   Profile,
   Saved,
-  Services,
   Settings,
   Blogs,
   BlogDetails,
@@ -20,6 +19,7 @@ import {
   Community,
   UniversityDetailPage,
   Subjects,
+  MatchedUniversities,
 } from "./pages/pagesLayout";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import smoothScroll from "./utils/smoothScroll";
@@ -54,7 +54,7 @@ const App = () => {
           <Route path="notifications" element={<Notifications />} />
           <Route path="saved" element={<Saved />} />
           <Route path="communities" element={<Community />} />
-          <Route path="services" element={<Services />} />
+          <Route path="matches" element={<MatchedUniversities />} />
           <Route path="blogs" element={<Blogs />} />
           <Route path="settings" element={<Settings />} />
           <Route path="/dashboard/blogs/:id" element={<BlogDetails />} />

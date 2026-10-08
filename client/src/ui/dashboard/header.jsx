@@ -21,7 +21,7 @@ const pageTitles = {
   "/dashboard/research": "Research",
   "/dashboard/applications": "Applications",
   "/dashboard/documents": "Documents",
-  "/dashboard/services": "Services",
+  "/dashboard/matches": "Matches",
   "/dashboard/profile": "Profile",
   "/dashboard/notifications": "Notifications",
   "/dashboard/settings": "Settings",
@@ -66,7 +66,7 @@ const DashboardHeader = ({
   }
 
   const goPremium = () => {
-    navigation('/dashboard/services')
+    navigation('/dashboard/matches')
   }
 
   const isPro = isProUser(subscription);

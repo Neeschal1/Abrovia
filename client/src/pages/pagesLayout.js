@@ -10,7 +10,7 @@ import Documents from "./documents";
 import Notifications from "./notifications";
 import Profile from "./profile";
 import Saved from "./saved";
-import Services from "./services";
+import MatchedUniversities from "./matchedUni";
 import Settings from "./settings";
 import Blogs from "./blogs";
 import BlogDetails from "./blogDetails";
@@ -32,7 +32,7 @@ export {
   Notifications,
   Profile,
   Saved,
-  Services,
+  MatchedUniversities,
   Settings,
   Blogs,
   BlogDetails,

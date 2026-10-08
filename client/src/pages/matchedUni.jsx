@@ -2,7 +2,7 @@ import React from 'react'
 import Review from '../constants/review'
 import ServicesHome from '../ui/dashboard/services/servicesHome'
 
-const Services = () => {
+const MatchedUniversities = () => {
   return (
     <div className="flex flex-col gap-10">
       <ServicesHome />
@@ -10,4 +10,4 @@ const Services = () => {
   )
 }
 
-export default Services
+export default MatchedUniversities

@@ -1,5 +1,18 @@
 import React from "react";
-import { Hero, Stats, Blogs, Destinations, StudyArea, WhyAbrovia } from "../ui/home/homeLayout";
+import {
+  Hero,
+  Stats,
+  Destinations,
+  TopUniversities,
+  WhyAbrovia,
+  HowItWorks,
+  StudyFields,
+  Testimonials,
+  Faq,
+  Blogs,
+  CtaBanner,
+  DashboardVision,
+} from "../ui/home/homeLayout";
 import Footer from "../constants/footer";
 
 const Home = () => {
@@ -8,9 +21,15 @@ const Home = () => {
       <Hero />
       <Stats />
       <Destinations />
-      <WhyAbrovia />
-      <StudyArea />
+      <TopUniversities />
+      <DashboardVision />
+      {/* <WhyAbrovia /> */}
+      {/* <HowItWorks /> */}
+      <Testimonials />
+      <StudyFields />
+      <Faq />
       <Blogs />
+      <CtaBanner />
       <Footer />
     </div>
   );

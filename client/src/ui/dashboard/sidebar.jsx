@@ -118,7 +118,7 @@ const Sidebar = ({
 
   const goPremium = () => {
     onClose();
-    navigate("/dashboard/services");
+    navigate("/dashboard/matches");
   };
 
   return (

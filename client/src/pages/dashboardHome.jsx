@@ -27,12 +27,13 @@ const Home = () => {
       <Spotlight />
       {/* <CountryMarquee /> */}
       {prefs.scholarshipAlerts && <ScholarshipSpotlight />}
+      <RecommendedUniversities />
       <CompleteProfile />
       {prefs.deadlineReminders && <UpcomingDeadlines />}
       {/* <Deadline /> */}
-      <RecommendedUniversities />
       <WhatsAppCommunity />
       <LearningCorner />
+      <RecommendedUniversities />
       <PopularPrograms />
       {/* <Leaderboard /> */}
       <Review />
