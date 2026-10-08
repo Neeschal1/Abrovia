@@ -276,8 +276,8 @@ const ProfileSetup = () => {
 
                   <SelectOption
                     label="Field of Study"
-                    value={formData.degree}
-                    onChange={(e) => updateField("degree", e.target.value)}
+                    value={formData.field}
+                    onChange={(e) => updateField("field", e.target.value)}
                     options={FieldofStudy}
                   />
                 </div>
