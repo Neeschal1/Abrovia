@@ -22,7 +22,7 @@ const Home = () => {
       <Intro />
       <Cards />
       <Spotlight />
-      <CountryMarquee />
+      {/* <CountryMarquee /> */}
       <ScholarshipSpotlight />
       <CompleteProfile />
       <UpcomingDeadlines />

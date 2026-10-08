@@ -7,7 +7,7 @@ const Spotlight = () => {
   const countryCount = new Set(UniversityDataStatic.map((u) => u.country)).size;
 
   return (
-    <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary via-[#4a3df0] to-purple-600 shadow-sm">
+    <section className="relative overflow-hidden rounded-2xl bg-linear-to-r from-primary via-[#4a3df0] to-purple-600 shadow-sm">
       {/* glow blobs */}
       <div className="absolute -right-10 -top-14 h-44 w-44 rounded-full bg-white/15 blur-3xl" />
       <div className="absolute -bottom-16 left-1/4 h-40 w-40 rounded-full bg-secondary/30 blur-3xl" />
@@ -67,7 +67,7 @@ const Spotlight = () => {
         <div className="relative">
           <div className="grid grid-cols-5 gap-2.5">
             <img
-              src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80"
+              src="https://i.pinimg.com/736x/ec/74/29/ec7429b01e7dd7fd20ceb8d4b16f0456.jpg"
               alt="University campus"
               loading="lazy"
               className="col-span-3 h-52 w-full rounded-2xl object-cover shadow-lg sm:h-60"
