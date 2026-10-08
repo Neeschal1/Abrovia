@@ -4,6 +4,7 @@ import Blogs from "./blogs";
 import Destinations from "./destinations/destinations";
 import StudyFields from "./studyFields/studyFields";
 import Testimonials from "./testimonials/testimonials";
+import Faq from "./faq/faq";
 import WhyAbrovia from "./whyAbrovia/whyAbrovia";
 import TopUniversities from "./topUniversities/topUniversities";
 import HowItWorks from "./howItWorks/howItWorks";
@@ -15,6 +16,7 @@ export {
   Destinations,
   StudyFields,
   Testimonials,
+  Faq,
   WhyAbrovia,
   TopUniversities,
   HowItWorks,
