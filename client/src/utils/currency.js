@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { usePreferences } from "./preferences";
 
 // Static fallback rate. Replaced by the live rate whenever the
 // exchange-rate API resolves (cached for 24h in localStorage).
@@ -92,12 +93,46 @@ export const formatUSD = (usd) =>
 export const formatNPR = (usd, rate = getExchangeRate()) =>
   `Rs ${usdToNpr(usd, rate).toLocaleString("en-IN")}`;
 
-// "$25,000 (≈ Rs 35,00,000)" — used on every tuition / living / fee label.
-export const formatDualCurrency = (usd, rate = getExchangeRate()) => {
+// Legacy alias (always dual). Prefer usePrices()/formatPrice.
+export const formatDualCurrency = (usd, rate = getExchangeRate()) =>
+  formatPrice(usd, "both", rate);
+// "usd" → "$25,000", "npr" → "Rs 35,00,000".
+export const formatPrice = (usd, mode = "both", rate = getExchangeRate()) => {
   if (usd === null || usd === undefined || usd === "") return "Not available";
   const value = Number(usd);
   if (!Number.isFinite(value)) return String(usd);
+  if (mode === "usd") return formatUSD(value);
+  if (mode === "npr") return formatNPR(value, rate);
   return `${formatUSD(value)} (≈ ${formatNPR(value, rate)})`;
+};
+
+// Mode-aware version of withNPR for legacy "$X …" display strings.
+// In "npr" mode the dollar figure itself is replaced by rupees.
+export const formatPriceText = (text, mode = "both", rate = getExchangeRate()) => {
+  const usd = extractUSD(text);
+  if (usd === null) return text;
+  if (mode === "usd") return String(text);
+  if (mode === "npr") {
+    return String(text).replace(/\$[\d,.]+/, formatNPR(usd, rate));
+  }
+  return `${text} (≈ ${formatNPR(usd, rate)})`;
+};
+
+// React hook: live rate + the currency mode from Settings, with bound
+// formatters — the single pricing entry point for the whole dashboard.
+export const usePrices = () => {
+  const { rate, live } = useExchangeRate();
+  const { prefs } = usePreferences();
+  const mode = prefs.currencyMode;
+  const unit = mode === "usd" ? "(USD)" : mode === "npr" ? "(NPR)" : "(USD · NPR)";
+  return {
+    rate,
+    live,
+    mode,
+    unit,
+    price: (usd) => formatPrice(usd, mode, rate),
+    priceText: (text) => formatPriceText(text, mode, rate),
+  };
 };
 
 // Extracts the first $ amount from a legacy display string, e.g.

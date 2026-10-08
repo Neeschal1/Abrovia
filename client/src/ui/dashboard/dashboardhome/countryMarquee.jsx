@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Flame, GraduationCap } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
-import { formatDualCurrency, useExchangeRate } from "../../../utils/currency";
+import { usePrices } from "../../../utils/currency";
 import {
   SmallDescription,
   SmallTextualButton,
@@ -13,7 +13,7 @@ import {
    from the catalogue. Pauses on hover. */
 const CountryMarquee = () => {
   const navigate = useNavigate();
-  const { rate } = useExchangeRate();
+  const { price } = usePrices();
 
   const countries = useMemo(() => {
     const map = new Map();
@@ -75,7 +75,7 @@ const CountryMarquee = () => {
                 <span className="mt-0.5 block truncate text-[11px] font-medium text-success">
                   from{" "}
                   {Number.isFinite(c.minTuition)
-                    ? formatDualCurrency(c.minTuition, rate)
+                    ? price(c.minTuition)
                     : "—"}
                   /yr
                 </span>

@@ -30,7 +30,7 @@ import {
   Tags,
   Title,
 } from "../../../components/componentsLayout";
-import { formatDualCurrency, useExchangeRate } from "../../../utils/currency";
+import { usePrices } from "../../../utils/currency";
 import {
   getSavedUniversityIds,
   toggleSaveUniversity,
@@ -51,7 +51,7 @@ const SUBJECT_ICONS = {
   "natural-sciences": FlaskConical,
 };
 
-const SubjectCard = ({ entry, rate, onSelect }) => {
+const SubjectCard = ({ entry, price, onSelect }) => {
   const { subject, universities } = entry;
   const Icon = SUBJECT_ICONS[subject.id] || BookOpen;
   const countries = new Set(universities.map((u) => u.country)).size;
@@ -79,7 +79,7 @@ const SubjectCard = ({ entry, rate, onSelect }) => {
 
       <p className="mt-2 text-[12px] font-semibold text-success">
         from{" "}
-        {Number.isFinite(minTuition) ? formatDualCurrency(minTuition, rate) : "—"}/yr
+        {Number.isFinite(minTuition) ? price(minTuition) : "—"}/yr
       </p>
 
       <div className="mt-3 space-y-1.5 border-t border-border pt-3">
@@ -103,7 +103,7 @@ const SubjectCard = ({ entry, rate, onSelect }) => {
 
 const SubjectsHome = () => {
   const navigate = useNavigate();
-  const { rate } = useExchangeRate();
+  const { price, priceText } = usePrices();
   const [subjectQuery, setSubjectQuery] = useState("");
   const [selectedId, setSelectedId] = useState(null);
   const [uniQuery, setUniQuery] = useState("");
@@ -246,7 +246,8 @@ const SubjectsHome = () => {
                 saved={savedIds.includes(university.id)}
                 onToggleSave={(id) => setSavedIds(toggleSaveUniversity(id))}
                 onOpen={() => navigate(`/dashboard/universities/${university.id}`)}
-                rate={rate}
+                price={price}
+                priceText={priceText}
               />
             ))}
           </div>
@@ -291,7 +292,7 @@ const SubjectsHome = () => {
           <span className="text-2xl font-bold text-primary">Subject :)</span>
         </div>
         <div className="w-full lg:w-[80%]">
-          <Description text="Browse the world's most pursued subjects and see the best universities teaching each one — ranked by rating, with fees in USD and Nepali Rupees." />
+          <Description text="Browse the world's most pursued subjects and see the best universities teaching each one — ranked by rating, priced in your chosen currency." />
         </div>
       </div>
 
@@ -324,8 +325,8 @@ const SubjectsHome = () => {
             <SubjectCard
               key={entry.subject.id}
               entry={entry}
-              rate={rate}
               onSelect={pickSubject}
+              price={price}
             />
           ))}
         </div>
