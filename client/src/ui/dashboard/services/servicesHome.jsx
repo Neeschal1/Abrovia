@@ -359,7 +359,7 @@ const ServicesHome = () => {
       )}
 
       {/* Plans */}
-      <div className="grid-cols-1 flex justify-center w-full gap-4 lg:grid-cols-3">
+      <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="flex flex-col rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
           <SubTitle text="Free" />
           <div className="-mt-4">
