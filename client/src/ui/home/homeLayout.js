@@ -4,6 +4,7 @@ import Blogs from "./blogs";
 import Destinations from "./destinations/destinations";
 import StudyArea from "./studyArea";
 import WhyAbrovia from "./whyAbrovia";
+import TopUniversities from "./topUniversities/topUniversities";
 
 export {
   Hero,
@@ -12,4 +13,5 @@ export {
   Destinations,
   StudyArea,
   WhyAbrovia,
+  TopUniversities,
 };
