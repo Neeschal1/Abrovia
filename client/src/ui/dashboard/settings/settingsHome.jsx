@@ -6,24 +6,20 @@ import {
   Bell,
   Compass,
   LogOut,
-  Moon,
   ShieldAlert,
-  Sun,
   Trash2,
   UserRound,
   Wallet,
 } from "lucide-react";
 import { auth } from "../../../utils/firebase";
-import { useTheme } from "../../../utils/theme";
+import { computeCompletion } from "../../../utils/profile";
 import { usePreferences } from "../../../utils/preferences";
 import { usePrices } from "../../../utils/currency";
 import {
   BorderedButton,
-  Description,
   NormalTags,
   SmallDescription,
   SubTitle,
-  Tags,
   Title,
 } from "../../../components/componentsLayout";
 
@@ -97,7 +93,6 @@ const Toggle = ({ checked, onChange, label, hint }) => (
 
 const SettingsHome = () => {
   const navigate = useNavigate();
-  const { theme, setTheme } = useTheme();
   const { prefs, updatePrefs, resetPrefs } = usePreferences();
   const { rate, live } = usePrices();
 
@@ -108,6 +103,7 @@ const SettingsHome = () => {
       return {};
     }
   })();
+  const profileStrength = computeCompletion();
   const [displayName, setDisplayName] = useState(storedUser.fullName || "");
   const [nameSaved, setNameSaved] = useState(false);
 
@@ -162,19 +158,17 @@ const SettingsHome = () => {
   };
 
   return (
-    <section className="mx-auto flex w-full flex-col gap-5 lg:w-[80%]">
+    <section className="mx-auto flex w-full flex-col gap-5">
       <div className="flex flex-col items-start gap-2">
-        <Tags tagText="Settings" />
+        
         <div className="flex flex-wrap items-center gap-2">
           <Title text="Tune Your" />
           <span className="text-2xl font-bold text-primary">Experience :)</span>
         </div>
-        <div className="w-full lg:w-[80%]">
-          <Description text="Profile, appearance, pricing, explore defaults, notifications and your data — everything saves automatically." />
+        <div className="w-full lg:w-[80%] -mt-6">
+          <SmallDescription text="Profile, appearance, pricing, explore defaults, notifications and your data — everything saves automatically." />
         </div>
       </div>
-
-      {/* ---------- Profile & account ---------- */}
       <Section
         icon={UserRound}
         title="Profile & Account"
@@ -241,10 +235,36 @@ const SettingsHome = () => {
             Sign Out
           </button>
         </div>
+        <div className="mt-3 rounded-xl bg-background p-4">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[13px] font-semibold text-text">
+              Profile strength — {profileStrength.percent}%
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate("/user-profile")}
+              className="shrink-0 cursor-pointer text-[12px] font-semibold text-primary transition hover:text-primarydark"
+            >
+              {profileStrength.percent === 100 ? "View profile" : "Complete profile"}
+            </button>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-border/60">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${
+                profileStrength.percent === 100 ? "bg-success" : "bg-primary"
+              }`}
+              style={{ width: `${profileStrength.percent}%` }}
+            />
+          </div>
+          <p className="mt-1.5 text-[12px] text-mutedtext">
+            {profileStrength.filledCount} of {profileStrength.totalCount} fields
+            complete — the same score shown on your home stat card.
+          </p>
+        </div>
       </Section>
 
       {/* ---------- Appearance ---------- */}
-      <Section
+      {/* <Section
         icon={theme === "dark" ? Moon : Sun}
         title="Appearance"
         subtitle="Light or dark — applied instantly across the whole website"
@@ -264,9 +284,7 @@ const SettingsHome = () => {
           <span className="h-10 flex-1 rounded-xl bg-primary" />
           <span className="h-10 flex-1 rounded-xl bg-secondary" />
         </div>
-      </Section>
-
-      {/* ---------- Currency & pricing ---------- */}
+      </Section> */}
       <Section
         icon={Wallet}
         title="Currency & Pricing"
@@ -292,8 +310,6 @@ const SettingsHome = () => {
           rate and refresh automatically.
         </p>
       </Section>
-
-      {/* ---------- Explore defaults ---------- */}
       <Section
         icon={Compass}
         title="Explore Defaults"
@@ -340,8 +356,6 @@ const SettingsHome = () => {
           </div>
         </div>
       </Section>
-
-      {/* ---------- Notifications ---------- */}
       <Section
         icon={Bell}
         title="Notifications"
@@ -369,8 +383,6 @@ const SettingsHome = () => {
           />
         </div>
       </Section>
-
-      {/* ---------- Data & privacy ---------- */}
       <Section
         icon={ShieldAlert}
         title="Data & Privacy"

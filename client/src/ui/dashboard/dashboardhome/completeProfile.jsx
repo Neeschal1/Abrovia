@@ -1,43 +1,64 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   UserRound,
   GraduationCap,
   MapPin,
   BookOpen,
-  ArrowRight,
-  CheckCircle2,
 } from "lucide-react";
 import { SmallDescription, SubTitle } from "../../../components/texts";
 import { PrimaryButton } from "../../../components/buttons";
+import { computeCompletion, PROFILE_CHANGED_EVENT } from "../../../utils/profile";
+
+const SECTION_META = [
+  {
+    id: "basic",
+    label: "Personal Details",
+    description: "Name, phone and basic information",
+    icon: UserRound,
+  },
+  {
+    id: "academics",
+    label: "Academic Profile",
+    description: "Education, GPA and graduation year",
+    icon: GraduationCap,
+  },
+  {
+    id: "goal",
+    label: "Study Preferences",
+    description: "Destination and preferred field",
+    icon: MapPin,
+  },
+  {
+    id: "others",
+    label: "Program Preferences",
+    description: "Degree, budget and preferred programs",
+    icon: BookOpen,
+  },
+];
+
 const CompleteProfile = () => {
-  const profileItems = [
-    {
-      label: "Personal Details",
-      description: "Name, phone and basic information",
-      completed: true,
-      icon: UserRound,
-    },
-    {
-      label: "Academic Profile",
-      description: "Education, GPA and graduation year",
-      completed: true,
-      icon: GraduationCap,
-    },
-    {
-      label: "Study Preferences",
-      description: "Destination and preferred field",
-      completed: false,
-      icon: MapPin,
-    },
-    {
-      label: "Program Preferences",
-      description: "Degree, budget and preferred programs",
-      completed: false,
-      icon: BookOpen,
-    },
-  ];
-  const completedCount = profileItems.filter((item) => item.completed).length;
-  const progress = Math.round((completedCount / profileItems.length) * 100);
+  const [completion, setCompletion] = useState(() => computeCompletion());
+
+  useEffect(() => {
+    const sync = () => setCompletion(computeCompletion());
+    window.addEventListener(PROFILE_CHANGED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(PROFILE_CHANGED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const sectionById = Object.fromEntries(
+    completion.sections.map((section) => [section.id, section])
+  );
+  const profileItems = SECTION_META.map((meta) => ({
+    ...meta,
+    completed: (sectionById[meta.id]?.percent ?? 0) === 100,
+  }));
+  const progress = completion.percent;
+  const complete = progress === 100;
+
   return (
     <section className="w-full rounded-2xl border border-border bg-surface p-5 shadow-sm">
       <div className="flex items-start justify-between gap-4">
@@ -55,6 +76,33 @@ const CompleteProfile = () => {
             />
           </div>
         </div>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {profileItems.map((item) => (
+          <div
+            key={item.label}
+            className={`flex items-center gap-2 rounded-xl px-3 py-2.5 ${
+              item.completed ? "bg-success/10" : "bg-background"
+            }`}
+          >
+            <item.icon
+              size={16}
+              className={item.completed ? "text-success" : "text-mutedtext"}
+            />
+            <div className="min-w-0">
+              <p className="truncate text-[11px] font-semibold text-text">
+                {item.label}
+              </p>
+              <p
+                className={`text-[10px] font-medium ${
+                  item.completed ? "text-success" : "text-mutedtext"
+                }`}
+              >
+                {item.completed ? "Done" : "Pending"}
+              </p>
+            </div>
+          </div>
+        ))}
       </div>
       <div className="flex flex-row justify-between">
         <div className="mt-5 h-2 w-[90%] overflow-hidden rounded-full bg-primarylight">
@@ -79,7 +127,10 @@ const CompleteProfile = () => {
           </div>
         </div>
         <div>
-          <PrimaryButton navPath="/user-profile" btnText="Complete Profile" />
+          <PrimaryButton
+            navPath="/user-profile"
+            btnText={complete ? "View Profile" : "Complete Profile"}
+          />
         </div>
       </div>
     </section>
