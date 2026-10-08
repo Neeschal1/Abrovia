@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
+  Crown,
   PanelLeftClose,
   PanelLeftOpen,
   Menu,
@@ -10,6 +11,7 @@ import {
 import { ProfileButton, ThemeToggle } from "../../components/componentsLayout";
 import { usePreferences } from "../../utils/preferences";
 import { USER_CHANGED_EVENT, getUserData } from "../../utils/profile";
+import { SUBSCRIPTION_CHANGED_EVENT, getSubscription } from "../../utils/subscription";
 
 const pageTitles = {
   "/dashboard": "Home",
@@ -37,16 +39,22 @@ const DashboardHeader = ({
   const { pathname } = useLocation();
   const title = pageTitles[pathname.replace(/\/$/, "")] ?? "Dashboard";
   const [userData, setUserData] = useState(getUserData);
+  const [subscription, setSubscription] = useState(getSubscription);
   const navigation = useNavigate()
   const { prefs } = usePreferences();
 
   useEffect(() => {
-    const sync = () => setUserData(getUserData());
-    window.addEventListener(USER_CHANGED_EVENT, sync);
-    window.addEventListener("storage", sync);
+    const syncUser = () => setUserData(getUserData());
+    const syncSub = () => setSubscription(getSubscription());
+    window.addEventListener(USER_CHANGED_EVENT, syncUser);
+    window.addEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
+    window.addEventListener("storage", syncUser);
+    window.addEventListener("storage", syncSub);
     return () => {
-      window.removeEventListener(USER_CHANGED_EVENT, sync);
-      window.removeEventListener("storage", sync);
+      window.removeEventListener(USER_CHANGED_EVENT, syncUser);
+      window.removeEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
+      window.removeEventListener("storage", syncUser);
+      window.removeEventListener("storage", syncSub);
     };
   }, []);
   // The top-bar alert dot follows the notification preferences in Settings.
@@ -55,6 +63,12 @@ const DashboardHeader = ({
   const handleNotification = () => {
     navigation('/notifications')
   }
+
+  const goPremium = () => {
+    navigation('/dashboard/services')
+  }
+
+  const isPro = subscription.plan !== "free";
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-3 border-b border-border bg-surface/90 px-4 backdrop-blur sm:h-18 sm:px-6 lg:h-20 lg:px-8 xl:px-10">
@@ -86,6 +100,29 @@ const DashboardHeader = ({
         </h1>
       </div>
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        {isPro ? (
+          <button
+            type="button"
+            onClick={goPremium}
+            title="Pro member — manage subscription"
+            aria-label="Pro member — manage subscription"
+            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-secondary/50 bg-secondary/10 px-3 text-[12px] font-bold text-secondarydark transition hover:bg-secondary/20 sm:h-10"
+          >
+            <Crown size={15} />
+            <span className="hidden sm:inline">PRO</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={goPremium}
+            title="Go Premium — unlock Pro features"
+            aria-label="Go Premium — unlock Pro features"
+            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-secondary to-secondarydark px-3 text-[12px] font-bold text-white shadow-sm transition hover:opacity-90 sm:h-10 sm:px-4"
+          >
+            <Crown size={15} />
+            <span className="hidden sm:inline">Go Premium</span>
+          </button>
+        )}
         {/* <ThemeToggle /> */}
         <button
           type="button"
