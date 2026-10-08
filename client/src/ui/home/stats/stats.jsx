@@ -1,7 +1,7 @@
 import React from "react";
 import { buildLandingStats } from "./statsData";
 
-const StatCell = ({ stat, index, total }) => {
+const StatCell = ({ stat, index }) => {
   const borders = [
     "border-b border-white/20 py-4 sm:border-r sm:pr-6 lg:border-b-0 lg:py-2",
     "border-b border-white/20 py-4 sm:pl-6 lg:border-b-0 lg:border-r lg:pr-6 lg:py-2",
@@ -31,7 +31,7 @@ const Stats = () => {
     <div className="relative w-full z-30 mt-0 lg:-mt-1 p-screen">
       <div className="grid overflow-hidden rounded-t-[28px] bg-primary px-6 py-7 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:px-10">
         {stats.map((stat, index) => (
-          <StatCell key={stat.label} stat={stat} index={index} total={stats.length} />
+          <StatCell key={stat.label} stat={stat} index={index} />
         ))}
       </div>
     </div>

@@ -4,6 +4,8 @@ import { ArrowRight, Check } from "lucide-react";
 import PNGlogo from "../../../assets/images/logo/pngLogo.png";
 import { FOOTER_COLUMNS, FOOTER_SOCIALS } from "./footerData";
 
+const FOOTER_YEAR = new Date().getFullYear();
+
 const NewsletterForm = () => {
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
@@ -50,7 +52,6 @@ const NewsletterForm = () => {
 
 const Footer = () => {
   const navigate = useNavigate();
-  const year = new Date().getFullYear();
 
   return (
     <footer className="w-full border-t border-border bg-surface">
@@ -115,7 +116,7 @@ const Footer = () => {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 sm:flex-row">
           <p className="text-[12px] text-mutedtext">
-            © {year} Abrovia. All rights reserved.
+            © {FOOTER_YEAR} Abrovia. All rights reserved.
           </p>
           <p className="text-[12px] text-mutedtext">
             Made with care in Kathmandu for the world.

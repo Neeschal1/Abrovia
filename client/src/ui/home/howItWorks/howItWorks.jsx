@@ -1,5 +1,4 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
 import {
   BlackHeading,
   BlueHeading,
@@ -31,7 +30,6 @@ const StepCard = ({ item, index, total }) => (
 );
 
 const HowItWorks = () => {
-  const navigate = useNavigate();
 
   return (
     <section className="relative w-full overflow-hidden bg-background px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16">

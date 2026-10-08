@@ -5,30 +5,12 @@ import {
   BlueHeading,
   Description,
   Title,
-  BorderedButton,
   PrimaryButton,
   TextualButton,
 } from "../../../components/componentsLayout";
 import { DestinationsData } from "../../../constants/DestinationData";
 
-const ArrowRight = ({ size = 18 }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M5 12h14" />
-    <path d="m12 5 7 7-7 7" />
-  </svg>
-);
-
-const DestinationCard = ({ name, description, image, link }) => (
+const DestinationCard = ({ name, description, image }) => (
   <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-surface rounded-tr-[90px] shadow-sm">
     {/* Image */}
     <div className="h-48 w-full overflow-hidden rounded-tr-[90px] sm:h-52 lg:h-55">
