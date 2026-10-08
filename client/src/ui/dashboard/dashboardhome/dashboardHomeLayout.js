@@ -8,6 +8,9 @@ import UpcomingDeadlines from "./upcomingDeadlines";
 import Leaderboard from "./leaderboard"
 import WhatsAppCommunity from "./community"
 import CompleteProfile from "./completeProfile"
+import Spotlight from "./spotlight"
+import CountryMarquee from "./countryMarquee"
+import ScholarshipSpotlight from "./scholarshipSpotlight"
 
 export {
   Cards,
@@ -17,5 +20,9 @@ export {
   PopularPrograms,
   RecommendedUniversities,
   UpcomingDeadlines,
-  WhatsAppCommunity
+  WhatsAppCommunity,
+  CompleteProfile,
+  Spotlight,
+  CountryMarquee,
+  ScholarshipSpotlight
 };

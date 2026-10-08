@@ -2,7 +2,7 @@ import React from "react";
 
 const StatCard = ({ title, value, description }) => {
   return (
-    <div className="rounded-2xl border border-border bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+    <div className="rounded-2xl border border-border bg-surface p-5 transition hover:-translate-y-0.5 hover:shadow-md">
       <p className="text-sm font-medium text-mutedtext">
         {title}
       </p>

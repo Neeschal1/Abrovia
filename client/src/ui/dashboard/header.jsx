@@ -6,7 +6,7 @@ import {
   Menu,
 } from "lucide-react";
 
-import { ProfileButton } from "../../components/componentsLayout";
+import { ProfileButton, ThemeToggle } from "../../components/componentsLayout";
 
 const pageTitles = {
   "/dashboard": "Home",
@@ -36,7 +36,7 @@ const DashboardHeader = ({
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-3 border-b border-border bg-white/90 px-4 backdrop-blur sm:h-18 sm:px-6 lg:h-20 lg:px-8 xl:px-10">
+    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-3 border-b border-border bg-surface/90 px-4 backdrop-blur sm:h-18 sm:px-6 lg:h-20 lg:px-8 xl:px-10">
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
           type="button"
@@ -65,6 +65,7 @@ const DashboardHeader = ({
         </h1>
       </div>
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <ThemeToggle />
         <button
           type="button"
           aria-label="Notifications"

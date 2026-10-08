@@ -86,7 +86,7 @@ export const BorderedButton = ({ btnText, navPath, action }) => {
   return (
     <button
       onClick={handleClick}
-      className="flex h-11 items-center justify-center cursor-pointer rounded-[20px] border border-border bg-white px-6 text-[14px] font-medium text-text transition-all duration-200 hover:border-primary hover:text-primary"
+      className="flex h-11 items-center justify-center cursor-pointer rounded-[20px] border border-border bg-surface px-6 text-[14px] font-medium text-text transition-all duration-200 hover:border-primary hover:text-primary"
     >
       {btnText}
     </button>
@@ -139,7 +139,7 @@ export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
     <button
       type="button"
       onClick={handleClick}
-      className="flex h-12 items-center w-full justify-center cursor-pointer rounded-[20px] border border-border bg-white lg:w-full px-6 text-[14px] font-medium text-text transition-all duration-200 hover:shadow "
+      className="flex h-12 items-center w-full justify-center cursor-pointer rounded-[20px] border border-border bg-surface lg:w-full px-6 text-[14px] font-medium text-text transition-all duration-200 hover:shadow "
     >
       <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
         <path
@@ -190,26 +190,31 @@ export const SmallTextualButton = ({ btnText, reference }) => {
   );
 };
 
-export const ProfileButton = ({ data, action }) => {
+export const ProfileButton = ({ data }) => {
   const navigation = useNavigate();
   const handleClick = () => {
     navigation("/user-profile");
   };
+  // Google OAuth stores the photo under `photoURL` (see OauthButton).
+  const photo = data?.photoURL || data?.imageURL;
+  const name = data?.fullName || data?.name || "User";
   return (
     <button
       type="button"
       onClick={handleClick}
-      className="flex h-11 items-center cursor-pointer gap-2 rounded-xl px-4 shadow-[0_6px_16px_rgba(49,87,232,0.28)] transition-colors"
+      aria-label={`${name}'s profile`}
+      className="flex h-11 cursor-pointer items-center gap-2 rounded-xl px-1.5 transition-colors hover:bg-primarylight"
     >
-      {data.imageURL ? (
+      {photo ? (
         <img
-          src={data.imageURL}
-          alt={userData.fullName || "Profile"}
-          className="h-10 w-10 rounded-full object-cover"
+          src={photo}
+          alt={name}
+          referrerPolicy="no-referrer"
+          className="h-9 w-9 rounded-full object-cover ring-2 ring-primary/25"
         />
       ) : (
-        <div className="flex items-center justify-center rounded-full">
-          {data.fullName?.charAt(0)?.toUpperCase() || "U"}
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primarylight text-sm font-semibold text-primary">
+          {name?.charAt(0)?.toUpperCase() || "U"}
         </div>
       )}
     </button>

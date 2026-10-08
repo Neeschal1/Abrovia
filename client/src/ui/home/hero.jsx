@@ -59,7 +59,7 @@ const Hero = () => {
               <span className="ml-3 block h-5 w-2 rounded-full bg-secondary" />
               <span className="ml-5 block h-3 w-2 rounded-full bg-secondary" />
             </div>
-            <div className="absolute right-0 top-[18%] z-20 hidden w-47.5 rounded-2xl bg-white p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] sm:block lg:right-2.5 xl:right-0">
+            <div className="absolute right-0 top-[18%] z-20 hidden w-47.5 rounded-2xl bg-surface p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] sm:block lg:right-2.5 xl:right-0">
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primarylight text-primary">
                 <svg
                   className="h-5 w-5"
@@ -79,7 +79,7 @@ const Hero = () => {
                 Students building their global future
               </p>
             </div>
-            <div className="absolute bottom-[25%] right-0 z-20 hidden w-52.5 rounded-2xl bg-white p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] md:block lg:right-5 xl:right-0">
+            <div className="absolute bottom-[25%] right-0 z-20 hidden w-52.5 rounded-2xl bg-surface p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] md:block lg:right-5 xl:right-0">
               <div className="flex gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF4DF] text-secondary">
                   <svg
@@ -104,7 +104,7 @@ const Hero = () => {
                 </div>
               </div>
             </div>
-            <div className="absolute bottom-[7%] left-[0%] z-20 hidden w-50 rounded-2xl border border-border bg-white p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] sm:block lg:left-2.5">
+            <div className="absolute bottom-[7%] left-[0%] z-20 hidden w-50 rounded-2xl border border-border bg-surface p-4 shadow-[0_15px_45px_rgba(17,24,39,0.08)] sm:block lg:left-2.5">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E9FAF3] text-success">
                   <svg

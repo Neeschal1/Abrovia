@@ -20,6 +20,7 @@ import {
 import { TextInputs, SelectOption } from "./textinputs";
 import { Brand } from "./brand";
 import { Tags, NormalTags } from "./tags";
+import { ThemeToggle } from "./themeToggle";
 
 export {
   PrimaryButton,
@@ -41,5 +42,6 @@ export {
   SmallDescription,
   TextInputs,
   SelectOption,
-  NormalTags
+  NormalTags,
+  ThemeToggle
 };

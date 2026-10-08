@@ -54,6 +54,34 @@
 }
 
 /* ========================================
+   Theme tokens (light default, .dark override)
+   Semantic surfaces switch via CSS vars so the
+   light/dark toggle applies to the entire site.
+======================================== */
+
+:root {
+  --ab-bg: #fafbff;
+  --ab-surface: #ffffff;
+  --ab-text: #111827;
+  --ab-muted: #667085;
+  --ab-border: #e6e8f0;
+  --ab-primarylight: #eaf0ff;
+  --ab-tertiary: #f2f1ff;
+  color-scheme: light;
+}
+
+.dark {
+  --ab-bg: #0a0f1e;
+  --ab-surface: #141c33;
+  --ab-text: #f1f5f9;
+  --ab-muted: #94a3b8;
+  --ab-border: #26314d;
+  --ab-primarylight: #1c2a55;
+  --ab-tertiary: #221d45;
+  color-scheme: dark;
+}
+
+/* ========================================
    Global
 ======================================== */
 
@@ -81,8 +109,8 @@ body,
 
 body {
   font-family: "Poppins", sans-serif;
-  background: #fafbff;
-  color: #111827;
+  background: var(--ab-bg);
+  color: var(--ab-text);
   overflow-x: hidden;
 }
 
@@ -90,4 +118,32 @@ body {
 section,
 [id] {
   scroll-margin-top: 80px;
+}
+
+/* Hide scrollbars inside carousels */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Trending countries marquee */
+@keyframes abrovia-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: abrovia-marquee 45s linear infinite;
+}
+
+.marquee-hover:hover .animate-marquee {
+  animation-play-state: paused;
 }

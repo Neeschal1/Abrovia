@@ -1,223 +1,432 @@
-import { useEffect, useState } from "react";
-import { ArrowUpRight, MapPin, GraduationCap, DollarSign } from "lucide-react";
-import { NormalTags, SmallDescription, SubTitle } from "../../../components/componentsLayout";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  BadgeCheck,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  GraduationCap,
+  Heart,
+  MapPin,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  Wallet,
+} from "lucide-react";
+import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
+import {
+  BorderedButton,
+  NormalTags,
+  PrimaryButton,
+  SmallDescription,
+  SubTitle,
+  Title,
+} from "../../../components/componentsLayout";
+import {
+  getSavedUniversityIds,
+  toggleSaveUniversity,
+} from "../../../utils/savedUniversities";
+import { formatDualCurrency, formatNPR, useExchangeRate, withNPR } from "../../../utils/currency";
+
+const PAGE_SIZE = 20;
+const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen, rate }) => (
+  <article
+    onClick={onOpen}
+    className="flex flex-col group w-full grid-cols-4 cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+  >
+    <div className="relative h-44 w-full overflow-hidden">
+      <img
+        src={university.image}
+        alt={university.name}
+        loading="lazy"
+        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+      <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-medium text-primary backdrop-blur-sm">
+        {university.countryFlag} {university.country}
+      </span>
+      <div className="absolute right-3 top-3 flex items-center gap-1.5">
+        <span className="flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-success backdrop-blur-sm">
+          <BadgeCheck size={11} />
+          {university.matchScore}%
+        </span>
+        <button
+          type="button"
+          aria-label={saved ? "Remove from saved" : "Save university"}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSave(university.id);
+          }}
+          className={`flex h-7 w-7 items-center justify-center rounded-full backdrop-blur-sm transition-all duration-200 ${
+            saved
+              ? "bg-error text-white shadow-sm"
+              : "bg-white/90 text-primary hover:bg-white hover:text-error"
+          }`}
+        >
+          <Heart size={13} fill={saved ? "currentColor" : "none"} />
+        </button>
+      </div>
+    </div>
+    <div className="flex flex-1 flex-col p-4">
+      <div className="flex items-center gap-1.5 text-[10px] text-mutedtext">
+        <MapPin size={12} className="shrink-0" />
+        <span className="truncate">
+          {university.city || university.location} · {university.country}
+        </span>
+      </div>
+
+      <SubTitle text={university.name} />
+
+      <div className="-mt-4 flex items-start">
+        <SmallDescription text={university.tagline} />
+      </div>
+
+      {/* Quick info */}
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <div className="rounded-xl bg-primarylight p-2.5">
+          <div className="flex items-center gap-1.5 text-primary">
+            <GraduationCap size={13} />
+            <span className="text-[10px] font-medium">Programs</span>
+          </div>
+          <p className="mt-1 text-xs font-semibold text-text">
+            {university.programs.length}+ options
+          </p>
+        </div>
+        <div className="rounded-xl bg-tertiary p-2.5">
+          <div className="flex items-center gap-1.5 text-secondarydark">
+            <Wallet size={13} />
+            <span className="text-[10px] font-medium">Living/yr</span>
+          </div>
+          <p className="mt-1 truncate text-[11px] font-semibold text-text">
+            {university.livingUSD
+              ? formatDualCurrency(university.livingUSD, rate)
+              : withNPR(university.livingExpenses, rate)}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {(university.domains || university.programs.slice(0, 3)).slice(0, 3).map((d) => (
+          <span
+            key={d}
+            className="rounded-full bg-primarylight px-2.5 py-1 text-[10px] font-medium text-primary"
+          >
+            {d}
+          </span>
+        ))}
+      </div>
+
+      <div className="mt-3 border-t border-border pt-3">
+        <p className="text-[10px] font-medium text-mutedtext">Tuition / year</p>
+        <p className="mt-0.5 text-[12px] font-semibold leading-5 text-text">
+          {university.tuitionUSD
+            ? formatDualCurrency(university.tuitionUSD, rate)
+            : withNPR(university.tuitionFees, rate)}
+        </p>
+      </div>
+
+      <div className="mt-3 flex items-center gap-1.5 text-[10px] text-mutedtext">
+        <CalendarDays size={12} />
+        <span>
+          {(university.teachingLanguages || ["English"]).join(" · ")} taught
+        </span>
+      </div>
+
+      {/* Pinned to the card bottom so uneven content stays aligned */}
+      <div className="mt-auto pt-4">
+        <PrimaryButton btnText="Explore" />
+      </div>
+    </div>
+  </article>
+);
+
+const selectClass =
+  "h-11 w-full cursor-pointer appearance-none rounded-xl border border-border bg-surface px-3 pr-8 text-[13px] text-text outline-none transition hover:border-primary/40 focus:border-primary focus:ring-4 focus:ring-primary/10";
+
+const FilterSelect = ({ label, value, onChange, options, placeholder }) => (
+  <div className="w-full">
+    <label className="mb-1.5 block text-[11px] font-semibold text-text">{label}</label>
+    <div className="relative">
+      <select value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+        <option value="">{placeholder}</option>
+        {options.map((opt) => (
+          <option key={opt} value={opt}>
+            {opt}
+          </option>
+        ))}
+      </select>
+      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-mutedtext">
+        <ChevronLeft size={15} className="-rotate-90" />
+      </span>
+    </div>
+  </div>
+);
+
+const BUDGET_STEPS = [10000, 20000, 30000, 45000];
+
+// Budget options rendered in dollars with the NPR equivalent beside them,
+// using the live exchange rate when it has resolved.
+const getBudgetOptions = (rate) => [
+  { label: "Any budget", value: "" },
+  ...BUDGET_STEPS.map((usd) => ({
+    label: `Under $${usd / 1000}k/yr (≈ ${formatNPR(usd, rate)})`,
+    value: String(usd),
+  })),
+];
 
 const UniversityCard = () => {
   const navigate = useNavigate();
+  const { rate, live } = useExchangeRate();
+  const [query, setQuery] = useState("");
+  const [country, setCountry] = useState("");
+  const [city, setCity] = useState("");
+  const [domain, setDomain] = useState("");
+  const [language, setLanguage] = useState("");
+  const [budget, setBudget] = useState("");
+  const [sort, setSort] = useState("match");
+  const [page, setPage] = useState(1);
+  const [savedIds, setSavedIds] = useState(getSavedUniversityIds());
 
-  const [universities, setUniversities] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const serverapi = import.meta.env.VITE_SERVER_API_URL
+  // Reset to first page from the event that changed a filter (no effect needed).
+  const bindFilter = (setter) => (v) => {
+    setter(v);
+    setPage(1);
+  };
+  const setQueryPage = bindFilter(setQuery);
+  const setCountryPage = (v) => {
+    setCountry(v);
+    setCity("");
+    setPage(1);
+  };
+  const setCityPage = bindFilter(setCity);
+  const setDomainPage = bindFilter(setDomain);
+  const setLanguagePage = bindFilter(setLanguage);
+  const setBudgetPage = bindFilter(setBudget);
+  const setSortPage = bindFilter(setSort);
 
   useEffect(() => {
-    const fetchUniversities = async () => {
-      try {
-        const response = await fetch(`${serverapi}`);
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch university data");
-        }
-
-        const result = await response.json();
-
-        setUniversities(result?.data || []);
-      } catch (error) {
-        console.error("University fetch error:", error);
-        setError("Unable to load university information.");
-      } finally {
-        setLoading(false);
-      }
+    const sync = () => setSavedIds(getSavedUniversityIds());
+    window.addEventListener("saved-universities-changed", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("saved-universities-changed", sync);
+      window.removeEventListener("storage", sync);
     };
-
-    fetchUniversities();
   }, []);
 
-  if (loading) {
-    return (
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {[1, 2, 3].map((item) => (
-          <div
-            key={item}
-            className="h-96 animate-pulse rounded-2xl border border-border bg-surface"
-          />
-        ))}
-      </div>
-    );
-  }
+  const countries = useMemo(
+    () => [...new Set(UniversityDataStatic.map((u) => u.country))].sort(),
+    []
+  );
+  const cities = useMemo(() => {
+    const pool = UniversityDataStatic.filter((u) => !country || u.country === country);
+    return [...new Set(pool.map((u) => u.city).filter(Boolean))].sort();
+  }, [country]);
+  const domains = useMemo(
+    () => [...new Set(UniversityDataStatic.flatMap((u) => u.domains || []))].sort(),
+    []
+  );
+  const languages = useMemo(
+    () => [...new Set(UniversityDataStatic.flatMap((u) => u.teachingLanguages || ["English"]))].sort(),
+    []
+  );
 
-  if (error) {
-    return (
-      <div className="rounded-2xl border border-error/20 bg-error/5 p-6 text-center">
-        <p className="text-sm text-error">{error}</p>
-      </div>
-    );
-  }
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    let list = UniversityDataStatic.filter((u) => {
+      if (country && u.country !== country) return false;
+      if (city && u.city !== city) return false;
+      if (domain && !(u.domains || []).includes(domain)) return false;
+      if (language && !(u.teachingLanguages || ["English"]).includes(language)) return false;
+      if (budget && Number(u.tuitionUSD) > Number(budget)) return false;
+      if (
+        q &&
+        ![u.name, u.location, u.city, u.country, u.tagline, ...(u.programs || []), ...((u.domains || []))]
+          .join(" ")
+          .toLowerCase()
+          .includes(q)
+      )
+        return false;
+      return true;
+    });
+    list = [...list].sort((a, b) => {
+      if (sort === "tuitionAsc") return (a.tuitionUSD ?? 999999) - (b.tuitionUSD ?? 999999);
+      if (sort === "rating") return (b.rating ?? 0) - (a.rating ?? 0);
+      return (b.matchScore ?? 0) - (a.matchScore ?? 0);
+    });
+    return list;
+  }, [query, country, city, domain, language, budget, sort]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const from = filtered.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
+  const to = Math.min(safePage * PAGE_SIZE, filtered.length);
+
+  const pageNumbers = useMemo(() => {
+    if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1);
+    const set = new Set([1, 2, safePage - 1, safePage, safePage + 1, totalPages - 1, totalPages]);
+    return [...set].filter((n) => n >= 1 && n <= totalPages).sort((a, b) => a - b);
+  }, [totalPages, safePage]);
+
+  const resetFilters = () => {
+    setQuery("");
+    setCountry("");
+    setCity("");
+    setDomain("");
+    setLanguage("");
+    setBudget("");
+    setSort("match");
+    setPage(1);
+  };
+
+  const handleToggleSave = (id) => setSavedIds(toggleSaveUniversity(id));
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {universities.map((university, index) => {
-        const usaData = university?.USA?.[0] || [];
+    <section className="mx-auto w-full lg:w-full">
+      <div className="flex flex-col items-start gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Title text="Choose Your" />
+          <span className="text-2xl font-bold text-primary">Future Arena :)</span>
+        </div>
+        <div className="w-full lg:w-full -mt-6">
+          <SmallDescription
+            text={`Browse ${UniversityDataStatic.length} handpicked universities across the globe. Every fee is shown in USD with Nepali Rupees. Tap a card for full admission, cost and visa details.`}
+          />
+        </div>
+      </div>
 
-        const universityDetails = usaData.find(
-          (item) => item.university_courses_details
-        )?.university_courses_details;
-
-        const expensesDetails = usaData.find(
-          (item) => item.expenses_details
-        )?.expenses_details;
-
-        const enrollmentDetails = usaData.find(
-          (item) => item.enrollment_requirements
-        )?.enrollment_requirements;
-
-        const additionalDetails = usaData.find(
-          (item) => item.additional_info
-        )?.additional_info;
-
-        if (!universityDetails) {
-          return null;
-        }
-
-        const images = universityDetails.university_images || [];
-
-        const image =
-          images?.[0] ||
-          "https://images.unsplash.com/photo-1562774053-701939374585";
-
-        const courses = universityDetails.available_courses || [];
-
-        const graduateCourses = courses.filter((course) =>
-          course.startsWith("MS")
-        );
-
-        const tuition =
-          universityDetails.tuition_fees?.International_graduate ||
-          universityDetails.tuition_fees?.International_undergraduate ||
-          "Not available";
-
-        return (
-          <article
-            key={universityDetails.university_name || index}
-            onClick={() =>
-              navigate(
-                `/dashboard/universities/${encodeURIComponent(
-                  universityDetails.university_name
-                )}`
-              )
-            }
-            className="group cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+      {/* Filters */}
+      <div className="mt-6 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-text">
+            <SlidersHorizontal size={15} className="text-primary" />
+            Find your university of choice
+          </p>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="flex cursor-pointer items-center gap-1.5 text-[12px] font-semibold text-primary transition hover:text-primarydark"
           >
-            {/* University Image */}
-            <div className="relative h-48 w-full overflow-hidden">
-              <img
-                src="https://imgs.search.brave.com/huU_xu7BKqzYIETvzD9cbfiPBmnY2xhu0y5-d2SGuwQ/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/YXBwaWx5LmNvbS9z/aXRlcy9kZWZhdWx0/L2ZpbGVzL3N0eWxl/cy8xNng5X3RlYXNl/cl9tYXhfNjc1cHhf/L3B1YmxpYy9pbWFn/ZXMvaGVyby9jb2xs/ZWdlLzIyOTExNV9o/ZXJvLmpwZz9pdG9r/PVdXb05FUzhY"
-                alt={universityDetails.university_name}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-
-              {/* Country Badge */}
-              <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-medium text-primary backdrop-blur-sm">
-                🇺🇸 USA
-              </span>
-
-              {/* Arrow */}
-              <div className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-primary opacity-0 backdrop-blur-sm transition-all duration-200 group-hover:opacity-100">
-                <ArrowUpRight size={15} />
-              </div>
-            </div>
-
-            {/* Card Content */}
-            <div className="p-4">
-              {/* University Name */}
-              <SubTitle text={universityDetails.university_name} />
-
-              {/* Location */}
-              <div className="mt-1 flex items-center gap-1.5 text-[11px] text-mutedtext">
-                <MapPin size={12} />
-                <span>{universityDetails.location}</span>
-              </div>
-
-              {/* Description */}
-              <div className="mt-3">
-                <SmallDescription
-                  text={`Explore ${universityDetails.university_name}'s programs, tuition, admission requirements, scholarships and student opportunities.`}
-                />
-              </div>
-
-              {/* Quick Information */}
-              <div className="mt-4 grid grid-cols-2 gap-2">
-                <div className="rounded-xl bg-primarylight p-2.5">
-                  <div className="flex items-center gap-1.5 text-primary">
-                    <GraduationCap size={14} />
-                    <span className="text-[10px] font-medium">
-                      Graduate Programs
-                    </span>
-                  </div>
-
-                  <p className="mt-1 text-xs font-semibold text-text">
-                    {graduateCourses.length || courses.length}+
-                  </p>
-                </div>
-
-                <div className="rounded-xl bg-tertiary p-2.5">
-                  <div className="flex items-center gap-1.5 text-secondarydark">
-                    <DollarSign size={14} />
-                    <span className="text-[10px] font-medium">
-                      Tuition
-                    </span>
-                  </div>
-
-                  <p className="mt-1 truncate text-xs font-semibold text-text">
-                    {tuition}
-                  </p>
-                </div>
-              </div>
-
-              {/* Tags */}
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {courses.slice(0, 3).map((course) => (
-                  <NormalTags key={course} text={course} />
+            <RotateCcw size={13} />
+            Reset
+          </button>
+        </div>
+        <label className="mt-3 flex h-12 w-full items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm text-text outline-none transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10">
+          <Search size={17} className="shrink-0 text-mutedtext" />
+          <input
+            value={query}
+            onChange={(e) => setQueryPage(e.target.value)}
+            placeholder="Search university, city, country or program…"
+            className="w-full bg-transparent outline-none placeholder:text-mutedtext/60"
+          />
+        </label>
+        <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+          <FilterSelect label="Country" value={country} onChange={setCountryPage} options={countries} placeholder="All countries" />
+          <FilterSelect label="City" value={city} onChange={setCityPage} options={cities} placeholder="All cities" />
+          <FilterSelect label="Study Domain" value={domain} onChange={setDomainPage} options={domains} placeholder="All domains" />
+          <FilterSelect label="Language" value={language} onChange={setLanguagePage} options={languages} placeholder="All languages" />
+          <div className="w-full">
+            <label className="mb-1.5 block text-[11px] font-semibold text-text">
+              Budget · <span className="font-medium text-mutedtext">1 USD ≈ Rs {rate.toLocaleString("en-IN")}{live ? " · live" : ""}</span>
+            </label>
+            <div className="relative">
+              <select value={budget} onChange={(e) => setBudgetPage(e.target.value)} className={selectClass}>
+                {getBudgetOptions(rate).map((b) => (
+                  <option key={b.label} value={b.value}>{b.label}</option>
                 ))}
-
-                {courses.length > 3 && (
-                  <span className="rounded-full bg-background px-2.5 py-1 text-[10px] font-medium text-mutedtext">
-                    +{courses.length - 3} more
-                  </span>
-                )}
-              </div>
-
-              {/* Bottom Information */}
-              <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
-                <div>
-                  <p className="text-[10px] text-mutedtext">
-                    Living Expenses
-                  </p>
-
-                  <p className="text-xs font-medium text-text">
-                    {expensesDetails?.estimated_living_expenses ||
-                      "Not available"}
-                  </p>
-                </div>
-
-                <div className="text-right">
-                  <p className="text-[10px] text-mutedtext">
-                    English Requirement
-                  </p>
-
-                  <p className="text-xs font-medium text-text">
-                    {enrollmentDetails?.language_requirements?.Graduate?.[0]
-                      ?.IELTS || "Varies"}
-                  </p>
-                </div>
-              </div>
+              </select>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-mutedtext">
+                <ChevronLeft size={15} className="-rotate-90" />
+              </span>
             </div>
-          </article>
-        );
-      })}
-    </div>
+          </div>
+          <div className="w-full">
+            <label className="mb-1.5 block text-[11px] font-semibold text-text">Sort by</label>
+            <div className="relative">
+              <select value={sort} onChange={(e) => setSortPage(e.target.value)} className={selectClass}>
+                <option value="match">Top match</option>
+                <option value="rating">Highest rated</option>
+                <option value="tuitionAsc">Tuition: low to high</option>
+              </select>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-mutedtext">
+                <ChevronLeft size={15} className="-rotate-90" />
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <NormalTags tagText={`${filtered.length} universities`} />
+          <NormalTags tagText={`${savedIds.length} saved`} />
+          <span className="text-[11px] text-mutedtext">
+            Showing {from}–{to} · {PAGE_SIZE} per page
+          </span>
+        </div>
+      </div>
+
+      {pageItems.length === 0 ? (
+        <div className="mt-6 rounded-2xl border border-border bg-surface p-8 text-center">
+          <SmallDescription text="No universities match these filters. Try widening the budget or resetting." />
+          <div className="mt-4 flex justify-center">
+            <BorderedButton btnText="Reset Filters" action={resetFilters} />
+          </div>
+        </div>
+      ) : (
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {pageItems.map((university) => (
+            <LearningCornerUniversityCard
+              key={university.id}
+              university={university}
+              saved={savedIds.includes(university.id)}
+              onToggleSave={handleToggleSave}
+              onOpen={() => navigate(`/dashboard/universities/${university.id}`)}
+              rate={rate}
+            />
+          ))}
+        </div>
+      )}
+      {totalPages > 1 && (
+        <nav aria-label="Universities pages" className="mt-8 flex flex-wrap items-center justify-center gap-1.5">
+          <button
+            type="button"
+            disabled={safePage === 1}
+            onClick={() => setPage(safePage - 1)}
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface text-mutedtext transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="Previous page"
+          >
+            <ChevronLeft size={16} />
+          </button>
+          {pageNumbers.map((num, i) => {
+            const prev = pageNumbers[i - 1];
+            const gap = prev !== undefined && num - prev > 1;
+            return (
+              <span key={num} className="flex items-center gap-1.5">
+                {gap && <span className="px-1 text-mutedtext">…</span>}
+                <button
+                  type="button"
+                  onClick={() => setPage(num)}
+                  className={`h-10 min-w-10 cursor-pointer rounded-xl border px-2 text-[13px] font-semibold transition ${
+                    num === safePage
+                      ? "border-primary bg-primary text-white shadow-sm"
+                      : "border-border bg-surface text-mutedtext hover:border-primary hover:text-primary"
+                  }`}
+                >
+                  {num}
+                </button>
+              </span>
+            );
+          })}
+          <button
+            type="button"
+            disabled={safePage === totalPages}
+            onClick={() => setPage(safePage + 1)}
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface text-mutedtext transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="Next page"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </nav>
+      )}
+    </section>
   );
 };
 

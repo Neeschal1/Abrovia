@@ -16,6 +16,7 @@ import Blogs from "./blogs";
 import BlogDetails from "./blogDetails";
 import Matches from "./matches"
 import Community from "./community"
+import UniversityDetailPage from "./universityDetails"
 
 export {
   Home,
@@ -35,5 +36,6 @@ export {
   Blogs,
   BlogDetails,
   Matches,
-  Community
+  Community,
+  UniversityDetailPage
 };
