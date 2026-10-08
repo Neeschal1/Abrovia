@@ -1,59 +1,66 @@
 const SUBSCRIPTION_KEY = "abrovia-subscription";
 export const SUBSCRIPTION_CHANGED_EVENT = "abrovia-subscription-changed";
 
+// Admin WhatsApp for fast manual Pro activation.
+export const ADMIN_WHATSAPP_URL = "https://wa.me/qr/EFENJYNUTBYNO1";
+
 export const PLANS = {
   free: { id: "free", label: "Free", priceUSD: 0, interval: "" },
-  "pro-monthly": { id: "pro-monthly", label: "Pro Monthly", priceUSD: 6.99, interval: "month" },
-  "pro-yearly": { id: "pro-yearly", label: "Pro Yearly", priceUSD: 59, interval: "year" },
+  "pro-monthly": { id: "pro-monthly", label: "Pro Monthly", priceUSD: 2, interval: "month" }
 };
+
+const VALID_PLANS = ["free", "pending", "pro-monthly", "pro-yearly"];
+
+const emptySubscription = () => ({
+  plan: "free",
+  wantedPlan: null,
+  receiptName: null,
+  receiptThumb: null,
+  submittedAt: null,
+  startedAt: null,
+  renewsAt: null,
+});
 
 export const getSubscription = () => {
   try {
     const raw = JSON.parse(localStorage.getItem(SUBSCRIPTION_KEY) || "{}") || {};
-    const plan = PLANS[raw.plan] ? raw.plan : "free";
+    if (!VALID_PLANS.includes(raw.plan)) return emptySubscription();
     return {
-      plan,
-      startedAt: raw.startedAt || null,
-      renewsAt: raw.renewsAt || null,
-      last4: raw.last4 || null,
+      ...emptySubscription(),
+      ...raw,
+      wantedPlan: PLANS[raw.wantedPlan] ? raw.wantedPlan : null,
     };
   } catch {
-    return { plan: "free", startedAt: null, renewsAt: null, last4: null };
+    return emptySubscription();
   }
 };
 
-export const isProUser = () => getSubscription().plan !== "free";
+export const isProUser = (sub) => (sub?.plan || getSubscription().plan).startsWith("pro-");
 
-const renewalDate = (planId) => {
-  const date = new Date();
-  date.setMonth(date.getMonth() + (planId === "pro-yearly" ? 12 : 1));
-  return date.toISOString();
+export const isPendingUser = (sub) => (sub?.plan || getSubscription().plan) === "pending";
+
+const persist = (next) => {
+  try {
+    localStorage.setItem(SUBSCRIPTION_KEY, JSON.stringify(next));
+  } catch {
+    /* storage unavailable */
+  }
+  window.dispatchEvent(new Event(SUBSCRIPTION_CHANGED_EVENT));
+  return next;
 };
 
-export const subscribe = (planId, last4 = null) => {
+// Files a manual activation request: the user paid via QR and uploaded a
+// payment screenshot. The admin activates Pro after verifying on WhatsApp.
+export const requestSubscription = (planId, receipt = {}) => {
   if (!PLANS[planId] || planId === "free") return getSubscription();
-  const next = {
-    plan: planId,
-    startedAt: new Date().toISOString(),
-    renewsAt: renewalDate(planId),
-    last4,
-  };
-  try {
-    localStorage.setItem(SUBSCRIPTION_KEY, JSON.stringify(next));
-  } catch {
-    /* storage unavailable */
-  }
-  window.dispatchEvent(new Event(SUBSCRIPTION_CHANGED_EVENT));
-  return next;
+  return persist({
+    ...emptySubscription(),
+    plan: "pending",
+    wantedPlan: planId,
+    receiptName: receipt.name || null,
+    receiptThumb: receipt.thumb || null,
+    submittedAt: new Date().toISOString(),
+  });
 };
 
-export const cancelSubscription = () => {
-  const next = { plan: "free", startedAt: null, renewsAt: null, last4: null };
-  try {
-    localStorage.setItem(SUBSCRIPTION_KEY, JSON.stringify(next));
-  } catch {
-    /* storage unavailable */
-  }
-  window.dispatchEvent(new Event(SUBSCRIPTION_CHANGED_EVENT));
-  return next;
-};
+export const cancelSubscription = () => persist(emptySubscription());
