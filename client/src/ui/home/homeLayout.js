@@ -1,5 +1,5 @@
 import Hero from "./hero/hero";
-import Stats from "./stats";
+import Stats from "./stats/stats";
 import Blogs from "./blogs";
 import Destinations from "./destinations";
 import StudyArea from "./studyArea";
