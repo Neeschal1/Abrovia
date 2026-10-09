@@ -1,6 +1,5 @@
 import Home from "./home";
-import Login from "./login";
-import Signup from "./signup";
+import Signup from "./auth";
 import ProfileSetup from "./buildProfile";
 import DashboardHome from "./dashboardHome";
 import Research from "./research";
@@ -21,7 +20,6 @@ import Subjects from "./subjects"
 
 export {
   Home,
-  Login,
   Signup,
   ProfileSetup,
   DashboardHome,

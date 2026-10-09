@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import {
   Home,
-  Login,
   Signup,
   ProfileSetup,
   DashboardHome,
@@ -39,8 +38,7 @@ const App = () => {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Signup />} />
+        <Route path="/authentication" element={<Signup />} />
         <Route path="/profile-setup" element={<ProfileSetup />} />
         <Route path="/dashboard" element={<Template />}>
           <Route index element={<DashboardHome />} />

@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MessageCircle, Minus, Plus } from "lucide-react";
+import FAQIMG from "../../../assets/images/faqImg.jpg";
 import {
   BlackHeading,
   BlueHeading,
@@ -16,7 +17,9 @@ const FaqItem = ({ item, open, onToggle, index }) => (
     data-reveal
     data-delay={Math.min(index * 0.08, 0.4)}
     className={`overflow-hidden rounded-2xl border bg-surface shadow-sm transition-all duration-300 ${
-      open ? "border-primary/40 shadow-md" : "border-border hover:border-primary/30"
+      open
+        ? "border-primary/40 shadow-md"
+        : "border-border hover:border-primary/30"
     }`}
   >
     <button
@@ -37,7 +40,9 @@ const FaqItem = ({ item, open, onToggle, index }) => (
       </span>
       <span
         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
-          open ? "rotate-180 bg-primary text-white" : "bg-primarylight text-primary"
+          open
+            ? "rotate-180 bg-primary text-white"
+            : "bg-primarylight text-primary"
         }`}
       >
         {open ? <Minus size={16} /> : <Plus size={16} />}
@@ -69,8 +74,11 @@ const Faq = () => {
       className="relative w-full overflow-hidden bg-background px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16"
     >
       <div className="relative z-10 mx-auto w-full max-w-[1600px]">
-        <div data-reveal className="flex flex-col items-center text-center lg:items-start lg:text-left">
-          <Tags tagText="FAQ" />
+        <div
+          data-reveal
+          className="flex flex-col items-center text-center lg:items-start lg:text-left"
+        >
+          <Tags bgcolor="primarylight" tagText="FAQ" />
           <div className="flex flex-col items-center gap-mid sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
             <BlackHeading text="Questions?" />
             <BlueHeading text="Answered" />
@@ -82,16 +90,18 @@ const Faq = () => {
 
         <div className="mt-10 grid grid-cols-1 gap-6 sm:mt-12 lg:mt-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10">
           {/* Sticky visual */}
-          <div data-reveal className="lg:sticky lg:top-24 lg:self-start">
-            <div className="group relative overflow-hidden rounded-3xl shadow-sm">
+          <div data-reveal className="lg:sticky lg:top-24 lg:self-start h-full">
+            <div className="group relative h-full min-h-80 overflow-hidden rounded-3xl shadow-sm">
               <img
-                src={unsplash("photo-1523240795612-9a054b0db644")}
+                src={FAQIMG}
                 alt="Graduating students celebrating"
                 loading="lazy"
                 onError={handleImgError}
-                className="h-64 w-full object-cover transition-transform duration-700 group-hover:scale-105 sm:h-80"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+
+              <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
+
               <div className="absolute bottom-5 left-5 right-5">
                 <p className="text-xl font-bold leading-snug text-white sm:text-2xl">
                   9 out of 10 questions end with “just ask us”.
@@ -100,24 +110,6 @@ const Faq = () => {
                   Counsellors reply within a day — free, no sales pitch.
                 </p>
               </div>
-            </div>
-            <div className="mt-4 flex items-center gap-4 rounded-3xl border border-border bg-surface p-5 shadow-sm">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#25D366]/15 text-[#128C4B]">
-                <MessageCircle size={22} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[14px] font-bold text-text">Still stuck?</p>
-                <p className="truncate text-[12px] text-mutedtext">
-                  Get a human answer on WhatsApp.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate("/register")}
-                className="h-11 shrink-0 cursor-pointer rounded-[20px] bg-primary px-5 text-[13px] font-semibold text-white transition hover:bg-primarydark"
-              >
-                Ask Free
-              </button>
             </div>
           </div>
 

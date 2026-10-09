@@ -46,9 +46,9 @@ export const SubTitle = ({ text, color }) => {
   return <h1 className={`text-lg font-semibold text-${color ? color : "text"} sm:text-xl`}>{text}</h1>;
 };
 
-export const Description = ({ text }) => {
+export const Description = ({ centeralign, text }) => {
   return (
-    <h1 className="lg:w-full text-center lg:text-start text-[14px] font-regular leading-[1.8] text-mutedtext sm:text-[15px] md:text-[16px]">
+    <h1 className={`lg:w-full text-center lg:text-${centeralign ? centeralign : "start"} text-[14px] font-regular leading-[1.8] text-mutedtext sm:text-[15px] md:text-[16px]`}>
       {text}
     </h1>
   );

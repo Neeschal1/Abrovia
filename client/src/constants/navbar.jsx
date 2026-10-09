@@ -7,11 +7,10 @@ const Navbar = () => {
 
   const navLinks = [
     { label: "Home", href: "#" },
-    { label: "Universities", href: "#universities" },
-    { label: "Research", href: "#research" },
-    { label: "Subjects", href: "#services" },
-    { label: "Guides", href: "#guides" },
-    { label: "Latest Updates", href: "#latest-updates" },
+    { label: "How Abrovia Works", href: "#how-abrovia-works" },
+    { label: "Privacy Policy", href: "#privacy-policy" },
+    { label: "Terms and Conditions", href: "#terms-and-conditions" },
+    { label: "About", href: "#about" },
   ];
 
   return (
@@ -58,14 +57,8 @@ const Navbar = () => {
             </a>
           ))}
         </div>
-        <div className="hidden items-center gap-3 lg:flex">
-          <ThemeToggle />
-          <BorderedButton navPath="/login" btnText="Log In" />
-        </div>
-
-        {/* ================= MOBILE MENU BUTTON ================= */}
         <div className="flex items-center gap-2 lg:hidden">
-          <ThemeToggle />
+          {/* <ThemeToggle /> */}
           <button
             type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -118,9 +111,9 @@ const Navbar = () => {
               </a>
             ))}
 
-            <div className="mt-5 w-full flex gap-3">
+            {/* <div className="mt-5 w-full flex gap-3">
               <BorderedButton navPath="/login" btnText="Log In" />
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
