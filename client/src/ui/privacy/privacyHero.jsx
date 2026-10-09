@@ -30,7 +30,7 @@ const PrivacyHero = () => {
             <BlackHeading text="Your Data," />
             <BlueHeading text="Your Rules" />
             <div className="mx-auto mt-4 max-w-xl lg:mx-0">
-              <Description centeralign="center" text="Plain-language privacy: what we collect, why we need it, and the controls sitting in your Settings right now." />
+              <Description text="Plain-language privacy: what we collect, why we need it, and the controls sitting in your Settings right now." />
             </div>
             <div className="mx-auto mt-6 flex max-w-xs items-center gap-3 rounded-2xl border border-border bg-surface p-4 sm:max-w-sm lg:mx-0">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E9FAF3] text-success">

@@ -26,7 +26,7 @@ const TermsHero = () => {
               Home <span className="mx-1 text-primary">/</span> Terms and Conditions
             </p>
             <div className="mt-3">
-              <Tags tagText="Terms • Last updated October 2026" />
+              <Tags bgcolor="primarylight" tagText="Terms and Conditions" />
             </div>
             <BlackHeading text="Fair Rules," />
             <BlueHeading text="Plain Words" />
@@ -34,7 +34,7 @@ const TermsHero = () => {
               <Description text="The agreement between you and Abrovia — written to be read, not skipped. Eight short sections, zero legal fog." />
             </div>
             <div className="mx-auto mt-8 flex max-w-xs flex-col gap-3 sm:flex-row lg:mx-0">
-              <PrimaryButton btnText="Accept & Explore" navPath="/register" />
+              <PrimaryButton btnText="Accept & Explore" navPath="/authentication" />
             </div>
           </div>
           <div data-reveal data-delay="0.15" className="group relative overflow-hidden rounded-[28px] shadow-sm">
