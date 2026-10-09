@@ -16,13 +16,13 @@ const PrivacySections = () => {
     <section ref={ref} className="w-full bg-background px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16">
       <div className="mx-auto w-full max-w-[1600px]">
         <div data-reveal className="flex flex-col items-center text-center">
-          <Tags tagText="The Full Policy" />
+          <Tags bgcolor="primarylight" tagText="The Full Policy" />
           <div className="flex flex-col items-center gap-mid sm:flex-row sm:flex-wrap sm:justify-center">
             <BlackHeading text="Eight Promises," />
             <BlueHeading text="In Writing" />
           </div>
           <div className="max-w-2xl">
-            <Description text="Jump to any section — or read it all with a cup of chiya." />
+            <Description centeralign="center" text="Jump to any section — or read it all with a cup of chiya." />
           </div>
         </div>
 

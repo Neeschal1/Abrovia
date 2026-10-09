@@ -17,7 +17,7 @@ const PrivacyHero = () => {
   return (
     <section ref={ref} className="relative w-full overflow-hidden bg-background">
       <Navbar />
-      <div className="pointer-events-none absolute -right-32 top-20 h-105 w-105 rounded-full bg-[#E9FAF3]/70 blur-3xl" />
+      <div className="pointer-events-none absolute -right-32 top-20 h-105 w-105 rounded-full blur-3xl" />
       <div className="relative mx-auto w-full max-w-[1600px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
           <div data-reveal className="text-center lg:text-left">
@@ -25,12 +25,12 @@ const PrivacyHero = () => {
               Home <span className="mx-1 text-primary">/</span> Privacy Policy
             </p>
             <div className="mt-3">
-              <Tags tagText="Privacy • Last updated October 2026" />
+              <Tags bgcolor="primarylight" tagText="Privacy Policy" />
             </div>
             <BlackHeading text="Your Data," />
             <BlueHeading text="Your Rules" />
             <div className="mx-auto mt-4 max-w-xl lg:mx-0">
-              <Description text="Plain-language privacy: what we collect, why we need it, and the controls sitting in your Settings right now." />
+              <Description centeralign="center" text="Plain-language privacy: what we collect, why we need it, and the controls sitting in your Settings right now." />
             </div>
             <div className="mx-auto mt-6 flex max-w-xs items-center gap-3 rounded-2xl border border-border bg-surface p-4 sm:max-w-sm lg:mx-0">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E9FAF3] text-success">
