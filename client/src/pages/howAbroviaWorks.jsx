@@ -1,8 +1,18 @@
 import React from 'react'
+import HowHero from '../ui/howAbroviaWorks/howHero'
+import HowSteps from '../ui/howAbroviaWorks/howSteps'
+import HowRoles from '../ui/howAbroviaWorks/howRoles'
+import { CtaBanner, Footer } from '../ui/home/homeLayout'
 
 const HowAbroviaWorks = () => {
   return (
-    <div>HowAbroviaWorks</div>
+    <div className="flex w-full flex-col items-center justify-center">
+      <HowHero />
+      <HowSteps />
+      <HowRoles />
+      <CtaBanner />
+      <Footer />
+    </div>
   )
 }
 
