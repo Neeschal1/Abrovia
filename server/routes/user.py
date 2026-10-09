@@ -1,6 +1,7 @@
 from fastapi import status, APIRouter, HTTPException, Response, Request
 from fastapi.responses import JSONResponse
 from models.user import User as UserDB
+from models.profile import UserProfile as UserProfileDB
 from schemas.user import User as UserSchema
 from core.database import db_dependencies
 from core.security import create_access_token, verify_access_token
@@ -16,23 +17,25 @@ async def create_user(db: db_dependencies, userSchema: UserSchema, response: Res
         if existing_user:
             user = existing_user
             message = "Login successful :)"
+            access_token = create_access_token(user.id)
             response.status_code = status.HTTP_200_OK
             
         else:
             user = UserDB(fullname=userSchema.fullname, email=userSchema.email)
             db.add(user)
             db.flush()
+            profile = UserProfileDB(user_id=user.id)
+            db.add(profile)
             message = "User signed up successfully :)"
-
-        access_token = create_access_token(user.id)
-        db.commit()
-        db.refresh(user)
+            access_token = create_access_token(user.id)
+            db.commit()
+            db.refresh(user)
 
         response.set_cookie(
             key="access_token",
             value=access_token,
             httponly=True,
-            secure=False,  # for production in both http and https
+            secure=False,  # set True for production in both http and https
             samesite="lax",
             max_age=1800,
         )
