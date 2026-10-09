@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { auth, googleProvider, fbProvider } from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
 import AuthUser from "../services/auth/authorize";
+import api from "../constants/api";
 
 export const PrimaryButton = ({ btnText, navPath, action }) => {
   const navigation = useNavigate();
@@ -107,12 +108,23 @@ export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
       fullName: responseFullName,
       photoURL: responsePhotoURL,
     };
+
     localStorage.setItem("userData", JSON.stringify(UsersOauthData));
     console.log(
       "Users Data after saving in local storage: ",
       localStorage.getItem("userData"),
     );
 
+    const resp = await AuthUser(responseEmail, responseFullName)
+    if (resp === 200){
+      navigation("/dashboard")
+      return
+    } else if (resp === 201) {
+      navigation("/profile-setup")
+      return
+    } else {
+      alert("Failed to authenticate. Try again!")
+    }
   };
 
   return (

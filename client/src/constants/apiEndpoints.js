@@ -1,7 +1,6 @@
 export const API = {
     ACCOUNTS : {
-        LOGIN: "/user/sign-in/",
-        SIGNUP: "/user/register-new-user/",
+        AUTHENTICATE_USER: "/user/sign-in/",
         LOGOUT: "/user/logout/",
         ME: "/user/me/"
     }

@@ -18,9 +18,10 @@ app = FastAPI(
     openapi_url=openapiurl
 )
 
-# middlewares
+# # middlewares
 setup_cors(app)
-app.add_middleware(RateLimitMiddleware, get_user_id=get_user_id)
+# app.add_middleware(RateLimitMiddleware, get_user_id=get_user_id)
+
 
 # routes integration
 app.include_router(university)
