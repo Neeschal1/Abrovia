@@ -2,7 +2,8 @@ import React from 'react'
 import HowHero from '../ui/howAbroviaWorks/howHero'
 import HowSteps from '../ui/howAbroviaWorks/howSteps'
 import HowRoles from '../ui/howAbroviaWorks/howRoles'
-import { CtaBanner, Footer } from '../ui/home/homeLayout'
+import { CtaBanner } from '../ui/home/homeLayout'
+import Footer from '../constants/footer'
 
 const HowAbroviaWorks = () => {
   return (

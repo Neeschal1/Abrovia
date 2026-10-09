@@ -26,7 +26,7 @@ const HowHero = () => {
               Home <span className="mx-1 text-primary">/</span> How Abrovia Works
             </p>
             <div className="mt-3">
-              <Tags tagText="How Abrovia Works" />
+              <Tags bgcolor="primarylight" tagText="How Abrovia Works" />
             </div>
             <BlackHeading text="From Confused" />
             <BlueHeading text="To Campus" />

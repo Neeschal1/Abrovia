@@ -1,7 +1,8 @@
 import React from 'react'
 import TermsHero from '../ui/terms/termsHero'
 import TermsSections from '../ui/terms/termsSections'
-import { CtaBanner, Footer } from '../ui/home/homeLayout'
+import { CtaBanner } from '../ui/home/homeLayout'
+import Footer from '../constants/footer'
 
 const TermsAndConditions = () => {
   return (

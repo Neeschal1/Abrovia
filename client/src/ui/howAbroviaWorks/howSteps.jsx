@@ -58,9 +58,9 @@ const HowSteps = () => {
 
   return (
     <section ref={ref} className="w-full bg-background px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16">
-      <div className="mx-auto w-full max-w-[1200px]">
+      <div className="mx-auto w-full max-w-300">
         <div data-reveal className="flex flex-col items-center text-center">
-          <Tags tagText="The Journey" />
+          <Tags bgcolor="primarylight" tagText="The Journey" />
           <div className="flex flex-col items-center gap-mid sm:flex-row sm:flex-wrap sm:justify-center">
             <BlackHeading text="Five Steps To" />
             <BlueHeading text="Take Off" />

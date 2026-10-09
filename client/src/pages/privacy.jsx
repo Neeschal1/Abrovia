@@ -1,7 +1,8 @@
 import React from 'react'
 import PrivacyHero from '../ui/privacy/privacyHero'
 import PrivacySections from '../ui/privacy/privacySections'
-import { CtaBanner, Footer } from '../ui/home/homeLayout'
+import { CtaBanner } from '../ui/home/homeLayout'
+import Footer from '../constants/footer'
 
 const Policies = () => {
   return (

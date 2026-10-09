@@ -3,7 +3,8 @@ import AboutHero from '../ui/about/aboutHero'
 import AboutStory from '../ui/about/aboutStory'
 import AboutValues from '../ui/about/aboutValues'
 import AboutTimeline from '../ui/about/aboutTimeline'
-import { CtaBanner, Footer } from '../ui/home/homeLayout'
+import { CtaBanner } from '../ui/home/homeLayout'
+import Footer from '../constants/footer'
 
 const About = () => {
   return (

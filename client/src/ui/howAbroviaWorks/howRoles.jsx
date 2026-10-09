@@ -10,7 +10,7 @@ const ROLES = [
     tint: "bg-primarylight text-primary",
     title: "For Students",
     description: "Free research, matching, tracking and alerts from profile to visa.",
-    image: "photo-1523050854058-8df90110c9f1",
+    image: "photo-1523240795612-9a054b0db644",
     imageAlt: "Student on a university campus",
     cta: "Join Free",
   },
@@ -49,7 +49,7 @@ const HowRoles = () => {
               data-reveal
               data-delay={(index % 3) * 0.12}
               className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
-              onClick={() => navigate("/register")}
+              onClick={() => navigate("/authentication")}
             >
               <div className="relative h-48 overflow-hidden">
                 <img
@@ -59,7 +59,7 @@ const HowRoles = () => {
                   onError={handleImgError}
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent" />
                 <span className={`absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-2xl bg-white/95 shadow-md ${role.tint.split(" ")[1]}`}>
                   <role.icon size={19} />
                 </span>
