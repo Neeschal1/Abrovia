@@ -8,94 +8,69 @@ from core.token import get_access_token
 
 userrouter = APIRouter(prefix="/user", tags=["Authentications"])
 
-# Sign up a fresh account
-@userrouter.post('/register-new-user/', status_code=status.HTTP_201_CREATED)
+# Continue
+@userrouter.post("/authenticate-user/", status_code=status.HTTP_201_CREATED)
 async def create_user(db: db_dependencies, userSchema: UserSchema, response: Response):
     try:
-        existing_email = db.query(UserDB).filter(UserDB.email == userSchema.email).first()
-        if existing_email:
-            return HTTPException(status_code=status.HTTP_409_CONFLICT, content={"message": "Email already exists."})
-        
-        new_user = UserDB(
-            fullname = userSchema.fullname,
-            email = userSchema.email
-        )
-        
-        db.add(new_user)
-        db.flush()
-        access_token = create_access_token(new_user.id)
+        existing_user = (db.query(UserDB).filter(UserDB.email == userSchema.email).first())
+        if existing_user:
+            user = existing_user
+            message = "Login successful :)"
+            response.status_code = status.HTTP_200_OK
+            
+        else:
+            user = UserDB(fullname=userSchema.fullname, email=userSchema.email)
+            db.add(user)
+            db.flush()
+            message = "User signed up successfully :)"
+
+        access_token = create_access_token(user.id)
         db.commit()
-        db.refresh(new_user)
-        
+        db.refresh(user)
+
         response.set_cookie(
             key="access_token",
             value=access_token,
-            httponly=True, 
-            secure=False, # for production in both http and https
+            httponly=True,
+            secure=False,  # for production in both http and https
             samesite="lax",
-            max_age=1800
+            max_age=1800,
         )
-        
+
         return {
-            "message": "User added successfully :)",
+            "message": message,
             "data": {
-                "id": new_user.id,
-                "fullname": new_user.fullname,
-                "email": new_user.email,
+                "id": user.id,
+                "fullname": user.fullname,
+                "email": user.email,
             },
         }
-        
+
     except HTTPException:
         raise
-        
+
     except Exception as e:
         db.rollback()
-        return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})
-    
-
-# Log in an existing account
-@userrouter.post('/sign-in/', status_code=status.HTTP_200_OK)
-async def account_login(db: db_dependencies, userSchema: UserSchema, response: Response):
-    try:
-        existing_user = db.query(UserDB).filter(userSchema.email == UserDB.email).first()
-        if not existing_user:
-            return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={"message": "Email not found!"})
-        
-        access_token = create_access_token(existing_user.id)
-        
-        response.set_cookie(
-            key="access_token",
-            value=access_token,
-            httponly=True, 
-            secure=False, # for production in both http and https
-            samesite="lax",
-            max_age=1800
+        return HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail={"message": "Exception occurred!", "detail": str(e)},
         )
-        
-        return {
-            "message": "Login Successful :)",
-            "user": {
-                "fullName": existing_user.fullname,
-                "email": existing_user.email,
-            },
-        }
-        
-    except HTTPException:
-        raise
-    
-    except Exception as e:
-            db.rollback()
-            return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})
-        
-        
+
+
 # Checks whether the token is available in cookie or not
 @userrouter.get("/me/", status_code=status.HTTP_200_OK)
 async def get_current_user(request: Request):
     token = get_access_token(request)
     payload = verify_access_token(token)
     if payload["status"] == False:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={"message": payload["message"]})
-    return {"message": "Authenticated", "data": payload,}
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"message": payload["message"]},
+        )
+    return {
+        "message": "Authenticated",
+        "data": payload,
+    }
 
 
 # logout an existing account
@@ -107,9 +82,12 @@ async def logout(response: Response, request: Request):
             response.delete_cookie(key="access_token", path="/")
             return {"message": "Logged out successfully :)"}
         return {"message": "No active session found!"}
-        
+
     except HTTPException:
         raise
-    
+
     except Exception as e:
-            return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})
+        return HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail={"message": "Exception occurred!", "detail": str(e)},
+        )
