@@ -97,7 +97,7 @@ const StudyFields = () => {
                 key={group.name}
                 group={group}
                 index={index}
-                onExplore={() => navigate("/register")}
+                onExplore={() => navigate("/authentication")}
               />
             ))}
           </div>

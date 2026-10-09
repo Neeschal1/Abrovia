@@ -64,7 +64,7 @@ const TopUniversities = () => {
             <BlueHeading text="Handpicked" />
           </div>
           <div className="max-w-2xl">
-            <Description text="The world's most loved campuses, ranked by student ratings. Sign up free to explore all 300+ with live NPR pricing." />
+            <Description centeralign="start" text="The world's most loved campuses, ranked by student ratings. Sign up free to explore all 300+ with live NPR pricing." />
           </div>
         </div>
         <div className="mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:mt-14 lg:grid-cols-3 lg:gap-7 xl:mt-16 xl:grid-cols-4 xl:gap-8">

@@ -1,24 +1,32 @@
+
 import React, { useState } from "react";
+import { useLocation, Link } from "react-router-dom";
+
 import PNGlogo from "../assets/images/logo/pngLogo.png";
-import { BorderedButton, PrimaryButton, ThemeToggle } from "../components/componentsLayout";
+
+import {
+  BorderedButton,
+  PrimaryButton,
+  ThemeToggle,
+} from "../components/componentsLayout";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const location = useLocation();
 
   const navLinks = [
-    { label: "Home", href: "#" },
-    { label: "Universities", href: "#universities" },
-    { label: "Research", href: "#research" },
-    { label: "Subjects", href: "#services" },
-    { label: "Guides", href: "#guides" },
-    { label: "Latest Updates", href: "#latest-updates" },
+    { label: "Home", href: "/" },
+    { label: "How Abrovia Works", href: "/how-abrovia-works" },
+    { label: "Privacy Policy", href: "/privacy-policies" },
+    { label: "Terms and Conditions", href: "/terms-and-conditions" },
+    { label: "About", href: "/about" },
   ];
 
   return (
     <header className="w-full bg-background">
       <nav className="mx-auto flex h-20 w-full items-center justify-between px-6 lg:px-12 xl:px-16">
-        <a
-          href="/"
+        <Link
+          to="/"
           className="flex items-center gap-3 shrink-0"
           aria-label="Abrovia Home"
         >
@@ -40,32 +48,37 @@ const Navbar = () => {
               Your Study Abroad Partner
             </div>
           </div>
-        </a>
+        </Link>
+
+        {/* Desktop Navigation */}
         <div className="hidden items-center gap-8 lg:flex">
-          {navLinks.map((link, index) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className={`relative py-2 text-[14px] font-medium transition-colors duration-200 ${
-                index === 0 ? "text-primary" : "text-text hover:text-primary"
-              }`}
-            >
-              {link.label}
+          {navLinks.map((link) => {
+            const isActive = location.pathname === link.href;
 
-              {index === 0 && (
-                <span className="absolute -bottom-0.5 left-0 h-0.5 w-full rounded-full bg-primary" />
-              )}
-            </a>
-          ))}
-        </div>
-        <div className="hidden items-center gap-3 lg:flex">
-          <ThemeToggle />
-          <BorderedButton navPath="/login" btnText="Log In" />
+            return (
+              <Link
+                key={link.label}
+                to={link.href}
+                className={`relative py-2 text-[14px] font-medium transition-colors duration-200 ${
+                  isActive
+                    ? "text-primary"
+                    : "text-text hover:text-primary"
+                }`}
+              >
+                {link.label}
+
+                {isActive && (
+                  <span className="absolute -bottom-0.5 left-0 h-0.5 w-full rounded-full bg-primary" />
+                )}
+              </Link>
+            );
+          })}
         </div>
 
-        {/* ================= MOBILE MENU BUTTON ================= */}
+        {/* Mobile Menu Button */}
         <div className="flex items-center gap-2 lg:hidden">
-          <ThemeToggle />
+          {/* <ThemeToggle /> */}
+
           <button
             type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -73,54 +86,70 @@ const Navbar = () => {
             aria-label="Toggle navigation"
             aria-expanded={isMenuOpen}
           >
-          {isMenuOpen ? (
-            <svg
-              className="h-5 w-5 text-text"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M6 6l12 12" />
-              <path d="M18 6 6 18" />
-            </svg>
-          ) : (
-            <svg
-              className="h-5 w-5 text-text"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M4 7h16" />
-              <path d="M4 12h16" />
-              <path d="M4 17h16" />
-            </svg>
-          )}
+            {isMenuOpen ? (
+              <svg
+                className="h-5 w-5 text-text"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M6 6l12 12" />
+                <path d="M18 6 6 18" />
+              </svg>
+            ) : (
+              <svg
+                className="h-5 w-5 text-text"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M4 7h16" />
+                <path d="M4 12h16" />
+                <path d="M4 17h16" />
+              </svg>
+            )}
           </button>
         </div>
       </nav>
+
+      {/* Mobile Navigation */}
       <div
         className={`overflow-hidden border-b border-border bg-surface transition-all duration-300 lg:hidden ${
           isMenuOpen ? "max-h-105 opacity-100" : "max-h-0 opacity-0"
         }`}
       >
         <div className="mx-auto max-w-360 px-screen pb-6 pt-2">
-          <div className="flex flex-col w-full">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={() => setIsMenuOpen(false)}
-                className="border-b border-border py-4 text-[15px] font-medium text-text transition-colors hover:text-primary"
-              >
-                {link.label}
-              </a>
-            ))}
+          <div className="flex w-full flex-col">
+            {navLinks.map((link) => {
+              const isActive = location.pathname === link.href;
 
+              return (
+                <Link
+                  key={link.label}
+                  to={link.href}
+                  onClick={() => setIsMenuOpen(false)}
+                  className={`flex items-center justify-between border-b border-border py-4 text-[15px] font-medium transition-colors ${
+                    isActive
+                      ? "text-primary"
+                      : "text-text hover:text-primary"
+                  }`}
+                >
+                  {link.label}
+
+                  {isActive && (
+                    <span className="ml-2 inline-block h-1.5 w-1.5 rounded-full bg-primary" />
+                  )}
+                </Link>
+              );
+            })}
+
+            {/* 
             <div className="mt-5 w-full flex gap-3">
               <BorderedButton navPath="/login" btnText="Log In" />
             </div>
+            */}
           </div>
         </div>
       </div>

@@ -29,18 +29,11 @@ const CtaBanner = () => {
               <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
                 <button
                   type="button"
-                  onClick={() => navigate("/register")}
+                  onClick={() => navigate("/authentication")}
                   className="group flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[20px] bg-white px-7 text-[13px] font-bold text-primary shadow-sm transition hover:bg-primarylight"
                 >
-                  Create Free Account
+                  Sign In
                   <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate("/login")}
-                  className="flex h-12 cursor-pointer items-center justify-center rounded-[20px] border border-white/40 px-7 text-[13px] font-semibold text-white transition hover:bg-white/10"
-                >
-                  Log In
                 </button>
               </div>
               <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-white/75 lg:justify-start">

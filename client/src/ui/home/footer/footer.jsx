@@ -95,13 +95,13 @@ const Footer = () => {
               <p className="text-[13px] font-bold text-text">{column.title}</p>
               <ul className="mt-4 flex flex-col gap-2.5">
                 {column.links.map((link) => (
-                  <li key={link}>
+                  <li key={link.label}>
                     <button
                       type="button"
-                      onClick={() => navigate("/register")}
+                      onClick={() => navigate(link.to)}
                       className="cursor-pointer text-[13px] text-mutedtext transition hover:text-primary"
                     >
-                      {link}
+                      {link.label}
                     </button>
                   </li>
                 ))}
@@ -119,7 +119,7 @@ const Footer = () => {
             © {FOOTER_YEAR} Abrovia. All rights reserved.
           </p>
           <p className="text-[12px] text-mutedtext">
-            Made with care in Kathmandu for the world.
+            Made with care in Butwal for the world.
           </p>
         </div>
       </div>

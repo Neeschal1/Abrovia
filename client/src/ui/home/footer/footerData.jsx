@@ -1,15 +1,32 @@
 export const FOOTER_COLUMNS = [
   {
     title: "Destinations",
-    links: ["United States", "Canada", "United Kingdom", "Australia", "Germany", "New Zealand"],
+    links: [
+      { label: "United States", to: "/register" },
+      { label: "Canada", to: "/register" },
+      { label: "United Kingdom", to: "/register" },
+      { label: "Australia", to: "/register" },
+      { label: "Germany", to: "/register" },
+      { label: "New Zealand", to: "/register" },
+    ],
   },
   {
     title: "Company",
-    links: ["About Us", "Careers", "Press", "Partner With Us", "Contact"],
+    links: [
+      { label: "About Us", to: "/about" },
+      { label: "How Abrovia Works", to: "/how-abrovia-works" },
+      { label: "Partner With Us", to: "/about" },
+      { label: "Contact", to: "/register" },
+    ],
   },
   {
     title: "Support",
-    links: ["Help Center", "Visa Guides", "Scholarships", "Privacy Policy", "Terms of Use"],
+    links: [
+      { label: "Help Center", to: "/register" },
+      { label: "Privacy Policy", to: "/privacy-policies" },
+      { label: "Terms & Conditions", to: "/terms-and-conditions" },
+      { label: "Log In", to: "/login" },
+    ],
   },
 ];
 

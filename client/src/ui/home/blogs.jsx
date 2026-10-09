@@ -88,7 +88,7 @@ const Blogs = () => {
             <SubTitle text="Free guides, forever." />
           </div>
           <div className="flex w-full max-w-xs flex-col items-center gap-3 sm:flex-row sm:justify-end">
-            <PrimaryButton btnText="Unlock All Guides" navPath="/register" />
+            <PrimaryButton btnText="Unlock All Guides" navPath="/authentication" />
           </div>
         </div>
       </div>
