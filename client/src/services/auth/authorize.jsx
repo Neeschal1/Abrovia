@@ -1,7 +1,7 @@
 import api from "../../constants/api";
 import { API } from "../../constants/apiEndpoints";
 
-const Signup = async (eMail, fullName) => {
+const AuthUser = async (eMail, fullName) => {
   const data = {
     fullname: fullName,
     email: eMail,
@@ -20,4 +20,4 @@ const Signup = async (eMail, fullName) => {
   }
 };
 
-export default Signup;
+export default AuthUser;

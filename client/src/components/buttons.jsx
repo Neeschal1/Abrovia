@@ -1,8 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { auth, googleProvider, fbProvider } from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
-import Login from "../services/auth/login";
-import Signup from "../services/auth/signup";
+import AuthUser from "../services/auth/authorize";
 
 export const PrimaryButton = ({ btnText, navPath, action }) => {
   const navigation = useNavigate();
@@ -114,25 +113,6 @@ export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
       localStorage.getItem("userData"),
     );
 
-    if (VerifiedResponse === true && btnName === "signup") {
-      navigation("/profile-setup");
-      // const data = await Signup(responseEmail, responseFullName);
-      // if (data === 201) {
-      // } else if (data === 409) {
-      //   alert("You already have an account linked with that email.");
-      // } else {
-      //   alert("Failed to sign up. Please try again later!")
-      // }
-    } else if (VerifiedResponse === true && btnName === "login") {
-      navigation("/dashboard");
-    //   const data = await Login(responseEmail, responseFullName);
-    //   if (data === 200) {
-    //   } else {
-    //     alert("Failed to log in!");
-    //   }
-    // } else {
-    //   alert("You are not authorized to access this page.");
-    }
   };
 
   return (
