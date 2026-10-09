@@ -92,10 +92,10 @@ async def account_login(db: db_dependencies, userSchema: UserSchema, response: R
 @userrouter.get("/me/", status_code=status.HTTP_200_OK)
 async def get_current_user(request: Request):
     token = get_access_token(request)
-    payload = verify_access_token(token)
-    if payload["status"] == False:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={"message": payload["message"]})
-    return {"message": "Authenticated", "data": payload,}
+    user_id = verify_access_token(token)
+    if not user_id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail={"message": "Invalid or expired token"})
+    return {"message": "Authenticated", "data": {"user_id": user_id,}}
 
 
 # logout an existing account
