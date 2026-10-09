@@ -1,8 +1,16 @@
 import React from 'react'
+import TermsHero from '../ui/terms/termsHero'
+import TermsSections from '../ui/terms/termsSections'
+import { CtaBanner, Footer } from '../ui/home/homeLayout'
 
 const TermsAndConditions = () => {
   return (
-    <div>TermsAndConditions</div>
+    <div className="flex w-full flex-col items-center justify-center">
+      <TermsHero />
+      <TermsSections />
+      <CtaBanner />
+      <Footer />
+    </div>
   )
 }
 
