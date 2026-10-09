@@ -17,7 +17,7 @@ const checkAuth = async () => {
       user: null,
     };
   } catch (error) {
-    if (error.response?.status === 401 || error.response?.status === 404) {
+    if (error.response?.status === 401) {
       return {
         authenticated: false,
         user: null,

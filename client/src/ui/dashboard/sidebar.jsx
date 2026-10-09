@@ -22,7 +22,6 @@ import {
   BookOpen,
 } from "lucide-react";
 
-import Logout from "../../services/auth/logout";
 import PNGlogo from "../../assets/images/logo/pngLogo.png";
 import { SUBSCRIPTION_CHANGED_EVENT, getSubscription, isProUser } from "../../utils/subscription";
 
@@ -349,43 +348,6 @@ const Sidebar = ({
             <nav className="space-y-1.5">
               {bottomNavItems.map(
                 ({ label, path, icon: Icon }) => (
-                  label === "Logout" ? (
-                    <button
-                      key={path}
-                      type="button"
-                      title={collapsed ? label : undefined}
-                      onClick={async () => {
-                        onClose();
-                        await Logout();
-                        navigate("/authentication");
-                      }}
-                      className={`
-                      group flex h-11 w-full cursor-pointer items-center rounded-xl
-                      border text-sm transition-all duration-200
-                      sm:h-12 sm:text-[15px]
-
-                      ${
-                        collapsed
-                          ? "justify-center px-0"
-                          : "gap-3 px-3.5"
-                      }
-
-                      border-transparent font-normal text-mutedtext hover:bg-primarylight hover:text-primary
-                      `}
-                    >
-                      <Icon
-                        size={20}
-                        strokeWidth={1.6}
-                        className="shrink-0 transition-colors text-mutedtext group-hover:text-primary"
-                      />
-
-                      {!collapsed && (
-                        <span className="truncate">
-                          {label}
-                        </span>
-                      )}
-                    </button>
-                  ) : (
                   <NavLink
                     key={path}
                     to={path}
@@ -436,7 +398,6 @@ const Sidebar = ({
                       </>
                     )}
                   </NavLink>
-                  )
                 )
               )}
             </nav>

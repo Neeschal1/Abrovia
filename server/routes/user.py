@@ -14,7 +14,7 @@ async def create_user(db: db_dependencies, userSchema: UserSchema, response: Res
     try:
         existing_email = db.query(UserDB).filter(UserDB.email == userSchema.email).first()
         if existing_email:
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={"message": "Email already exists."})
+            return HTTPException(status_code=status.HTTP_409_CONFLICT, content={"message": "Email already exists."})
         
         new_user = UserDB(
             fullname = userSchema.fullname,
@@ -50,7 +50,7 @@ async def create_user(db: db_dependencies, userSchema: UserSchema, response: Res
         
     except Exception as e:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})
+        return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})
     
 
 # Log in an existing account
@@ -59,7 +59,7 @@ async def account_login(db: db_dependencies, userSchema: UserSchema, response: R
     try:
         existing_user = db.query(UserDB).filter(userSchema.email == UserDB.email).first()
         if not existing_user:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={"message": "Email not found!"})
+            return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={"message": "Email not found!"})
         
         access_token = create_access_token(existing_user.id)
         
@@ -85,17 +85,17 @@ async def account_login(db: db_dependencies, userSchema: UserSchema, response: R
     
     except Exception as e:
             db.rollback()
-            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})
+            return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})
         
         
 # Checks whether the token is available in cookie or not
 @userrouter.get("/me/", status_code=status.HTTP_200_OK)
 async def get_current_user(request: Request):
     token = get_access_token(request)
-    user_id = verify_access_token(token)
-    if not user_id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail={"message": "Invalid or expired token"})
-    return {"message": "Authenticated", "data": {"user_id": user_id,}}
+    payload = verify_access_token(token)
+    if payload["status"] == False:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={"message": payload["message"]})
+    return {"message": "Authenticated", "data": payload,}
 
 
 # logout an existing account
@@ -112,4 +112,4 @@ async def logout(response: Response, request: Request):
         raise
     
     except Exception as e:
-            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})
+            return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"message": "Exception occurred!", "detail": str(e)})

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth, googleProvider, fbProvider } from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
@@ -96,52 +95,43 @@ export const BorderedButton = ({ btnText, navPath, action }) => {
 
 export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
   const navigation = useNavigate();
-  const [busy, setBusy] = useState(false);
-
   const handleClick = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const response = await signInWithPopup(auth, googleProvider);
-      const responseEmail = response.user.email;
-      const responseFullName = response.user.displayName;
-      const responsePhotoURL = response.user.photoURL;
+    const response = await signInWithPopup(auth, googleProvider);
+    console.log("User's Data: ", response);
+    const responseEmail = response.user.email;
+    const responseFullName = response.user.displayName;
+    const responsePhotoURL = response.user.photoURL;
+    const VerifiedResponse = response.user.emailVerified;
 
-      if (response.user.emailVerified !== true) {
-        alert("Please verify your Google email first.");
-        return;
-      }
+    const UsersOauthData = {
+      email: responseEmail,
+      fullName: responseFullName,
+      photoURL: responsePhotoURL,
+    };
+    localStorage.setItem("userData", JSON.stringify(UsersOauthData));
+    console.log(
+      "Users Data after saving in local storage: ",
+      localStorage.getItem("userData"),
+    );
 
-      const UsersOauthData = {
-        email: responseEmail,
-        fullName: responseFullName,
-        photoURL: responsePhotoURL,
-      };
-      localStorage.setItem("userData", JSON.stringify(UsersOauthData));
-
-      // Establish the server session (HttpOnly cookie) for route gates.
-      const signupStatus = await Signup(responseEmail, responseFullName);
-      if (signupStatus === 201) {
-        navigation("/profile-setup");
-        return;
-      }
-      if (signupStatus === 409) {
-        const loginStatus = await Login(responseEmail, responseFullName);
-        if (loginStatus === 200) {
-          navigation("/dashboard");
-          return;
-        }
-      }
-      if (signupStatus === 0) {
-        // Server unreachable — fall back to a local-only session.
-        navigation(btnName === "login" ? "/dashboard" : "/profile-setup");
-        return;
-      }
-      alert("Authentication failed. Please try again.");
-    } catch (err) {
-      console.error("Google sign-in failed:", err);
-    } finally {
-      setBusy(false);
+    if (VerifiedResponse === true && btnName === "signup") {
+      navigation("/profile-setup");
+      // const data = await Signup(responseEmail, responseFullName);
+      // if (data === 201) {
+      // } else if (data === 409) {
+      //   alert("You already have an account linked with that email.");
+      // } else {
+      //   alert("Failed to sign up. Please try again later!")
+      // }
+    } else if (VerifiedResponse === true && btnName === "login") {
+      navigation("/dashboard");
+    //   const data = await Login(responseEmail, responseFullName);
+    //   if (data === 200) {
+    //   } else {
+    //     alert("Failed to log in!");
+    //   }
+    // } else {
+    //   alert("You are not authorized to access this page.");
     }
   };
 
@@ -149,8 +139,7 @@ export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
     <button
       type="button"
       onClick={handleClick}
-      disabled={busy}
-      className="flex h-12 items-center w-full justify-center cursor-pointer rounded-[20px] border border-border bg-surface lg:w-full px-6 text-[14px] font-medium text-text transition-all duration-200 hover:shadow disabled:cursor-wait disabled:opacity-60 "
+      className="flex h-12 items-center w-full justify-center cursor-pointer rounded-[20px] border border-border bg-surface lg:w-full px-6 text-[14px] font-medium text-text transition-all duration-200 hover:shadow "
     >
       <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
         <path
@@ -174,7 +163,7 @@ export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
         />
       </svg>
 
-      <span>{busy ? "Connecting…" : btnText}</span>
+      <span>{btnText}</span>
     </button>
   );
 };

@@ -2,13 +2,6 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useEffect, useState } from "react";
 import checkAuth from "../services/auth/checkAuth";
 
-const AuthLoading = () => (
-  <div className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-background">
-    <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-border border-t-primary" />
-    <p className="text-[13px] font-medium text-mutedtext">Checking your session…</p>
-  </div>
-);
-
 const ProtectedRoute = () => {
   const [loading, setLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
@@ -25,7 +18,7 @@ const ProtectedRoute = () => {
   }, []);
 
   if (loading) {
-    return <AuthLoading />;
+    return <div>Loading...</div>;
   }
 
   return authenticated ? <Outlet /> : <Navigate to="/" replace />;

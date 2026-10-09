@@ -8,9 +8,15 @@ const Signup = async (eMail, fullName) => {
   };
   try {
     const res = await api.post(API.ACCOUNTS.SIGNUP, data);
+    console.log(
+      "Response from server: ",
+      res.data,
+      "\nStatus code: ",
+      res.status,
+    );
     return res.status;
   } catch (err) {
-    return err.response?.status || 0;
+    console.log("Error: ", err);
   }
 };
 
