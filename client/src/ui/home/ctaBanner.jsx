@@ -29,7 +29,7 @@ const CtaBanner = () => {
               <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
                 <button
                   type="button"
-                  onClick={() => navigate("/register")}
+                  onClick={() => navigate("/authentication")}
                   className="group flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[20px] bg-white px-7 text-[13px] font-bold text-primary shadow-sm transition hover:bg-primarylight"
                 >
                   Sign In

@@ -6,11 +6,11 @@ const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navLinks = [
-    { label: "Home", href: "#" },
-    { label: "How Abrovia Works", href: "#how-abrovia-works" },
-    { label: "Privacy Policy", href: "#privacy-policy" },
-    { label: "Terms and Conditions", href: "#terms-and-conditions" },
-    { label: "About", href: "#about" },
+    { label: "Home", href: "/" },
+    { label: "How Abrovia Works", href: "/how-abrovia-works" },
+    { label: "Privacy Policy", href: "/privacy-policies" },
+    { label: "Terms and Conditions", href: "/terms-and-conditions" },
+    { label: "About", href: "/about" },
   ];
 
   return (

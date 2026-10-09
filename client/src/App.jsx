@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import {
   Home,
-  Signup,
+  Continue,
   ProfileSetup,
   DashboardHome,
   Research,
@@ -19,6 +19,10 @@ import {
   UniversityDetailPage,
   Subjects,
   MatchedUniversities,
+  About,
+  TermsAndConditions,
+  HowAbroviaWorks,
+  Policies,
 } from "./pages/pagesLayout";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import smoothScroll from "./utils/smoothScroll";
@@ -38,7 +42,11 @@ const App = () => {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/authentication" element={<Signup />} />
+        <Route path="/authentication" element={<Continue />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+        <Route path="/how-abrovia-works" element={<HowAbroviaWorks />} />
+        <Route path="/privacy-policies" element={<Policies />} />
         <Route path="/profile-setup" element={<ProfileSetup />} />
         <Route path="/dashboard" element={<Template />}>
           <Route index element={<DashboardHome />} />

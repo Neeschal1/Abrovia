@@ -1,5 +1,5 @@
 import Home from "./home";
-import Signup from "./auth";
+import Continue from "./auth";
 import ProfileSetup from "./buildProfile";
 import DashboardHome from "./dashboardHome";
 import Research from "./research";
@@ -13,18 +13,26 @@ import MatchedUniversities from "./matchedUni";
 import Settings from "./settings";
 import Blogs from "./blogs";
 import BlogDetails from "./blogDetails";
-import Matches from "./matches"
-import Community from "./community"
-import UniversityDetailPage from "./universityDetails"
-import Subjects from "./subjects"
+import Matches from "./matches";
+import Community from "./community";
+import UniversityDetailPage from "./universityDetails";
+import Subjects from "./subjects";
+import TermsAndConditions from "./TermsAndConditions";
+import HowAbroviaWorks from "./howAbroviaWorks";
+import Policies from "./privacy";
+import About from "./about";
 
 export {
   Home,
-  Signup,
+  Continue,
   ProfileSetup,
+  About,
   DashboardHome,
   Research,
   Universities,
+  TermsAndConditions,
+  HowAbroviaWorks,
+  Policies,
   Applications,
   Documents,
   Notifications,
@@ -37,5 +45,5 @@ export {
   Matches,
   Community,
   UniversityDetailPage,
-  Subjects
+  Subjects,
 };

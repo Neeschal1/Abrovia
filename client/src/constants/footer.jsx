@@ -188,7 +188,7 @@ const Footer = () => {
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
 
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-primary">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-background">
                 Stay Connected
               </p>
 
