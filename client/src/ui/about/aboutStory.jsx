@@ -49,7 +49,7 @@ const AboutStory = () => {
               onError={handleImgError}
               className="h-72 w-full object-cover transition-transform duration-700 group-hover:scale-105 sm:h-96"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />
             <div className="absolute bottom-5 left-5 right-5 flex flex-wrap gap-2">
               {["Student-first", "Data-verified", "Human-backed"].map((chip) => (
                 <span
@@ -62,7 +62,7 @@ const AboutStory = () => {
             </div>
           </div>
           <div data-reveal data-delay="0.12">
-            <Tags tagText="Our Story" />
+            <Tags bgcolor="primarylight" tagText="Our Story" />
             <BlackHeading text="It Started With" />
             <BlueHeading text="A Wrong Invoice" />
             <div className="mt-4 max-w-xl">

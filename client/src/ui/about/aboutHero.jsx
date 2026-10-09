@@ -11,7 +11,7 @@ import { useReveal } from "../home/animations/useReveal";
 import { handleImgError, unsplash } from "../home/animations/images";
 
 const HERO_IMAGES = [
-  { id: "photo-1523050854058-8df90110c9f1", alt: "Students on campus", span: "col-span-2 row-span-2 h-full min-h-64 sm:min-h-80" },
+  { id: "photo-1562065320-2076f5c62760", alt: "Students on campus", span: "col-span-2 row-span-2 h-full min-h-64 sm:min-h-80" },
   { id: "photo-1522202176988-66273c2fd55f", alt: "Students planning together", span: "h-32 sm:h-40" },
   { id: "photo-1523240795612-9a054b0db644", alt: "Graduation celebration", span: "h-32 sm:h-40" },
 ];
@@ -32,15 +32,15 @@ const AboutHero = () => {
               Home <span className="mx-1 text-primary">/</span> About
             </p>
             <div className="mt-3">
-              <Tags tagText="About Abrovia • Since 2024" />
+              <Tags bgcolor="primarylight" tagText="About Abrovia" />
             </div>
-            <BlackHeading text="Built In Kathmandu," />
+            <BlackHeading text="Built In Butwal," />
             <BlueHeading text="For The World" />
             <div className="mx-auto mt-4 max-w-xl lg:mx-0">
               <Description text="We started Abrovia after watching too many bright Nepali students overpay, miss deadlines or trust the wrong consultancy. So we built the platform we wished existed." />
             </div>
             <div className="mx-auto mt-8 flex max-w-xs flex-col gap-3 sm:flex-row lg:mx-0">
-              <PrimaryButton btnText="Join The Mission" navPath="/register" />
+              <PrimaryButton btnText="Join The Mission" navPath="/authentication" />
             </div>
           </div>
           <div data-reveal data-delay="0.15" className="grid grid-cols-2 gap-3 sm:gap-4">

@@ -119,7 +119,7 @@ const Footer = () => {
             © {FOOTER_YEAR} Abrovia. All rights reserved.
           </p>
           <p className="text-[12px] text-mutedtext">
-            Made with care in Kathmandu for the world.
+            Made with care in Butwal for the world.
           </p>
         </div>
       </div>

@@ -3,7 +3,7 @@ import { BlackHeading, BlueHeading, Description, Tags } from "../../components/c
 import { useReveal } from "../home/animations/useReveal";
 
 const MILESTONES = [
-  { year: "2024", title: "The wrong invoice", description: "A friend overpays tuition by 3×. Abrovia is sketched on a napkin in Kathmandu." },
+  { year: "2024", title: "The wrong invoice", description: "A friend overpays tuition by 3×. Abrovia is sketched on a napkin in Butwal." },
   { year: "2025", title: "First 50 universities", description: "Hand-verified listings with real portals, deadlines and dollar pricing." },
   { year: "2025", title: "NPR pricing goes live", description: "Every fee converts to rupees at the live rate. Students finally stop guessing." },
   { year: "2026", title: "Matches & Pro launch", description: "Profile-based top picks, application tracking and 300+ universities across 40+ countries." },
@@ -18,7 +18,7 @@ const AboutTimeline = () => {
     <section ref={ref} className="w-full bg-background px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16">
       <div className="mx-auto w-full max-w-4xl">
         <div data-reveal className="flex flex-col items-center text-center">
-          <Tags tagText="Our Journey" />
+          <Tags bgcolor="primarylight" tagText="Our Journey" />
           <div className="flex flex-col items-center gap-mid sm:flex-row sm:flex-wrap sm:justify-center">
             <BlackHeading text="How We" />
             <BlueHeading text="Got Here" />
@@ -28,7 +28,7 @@ const AboutTimeline = () => {
           </div>
         </div>
         <div className="relative mt-10 sm:mt-12">
-          <span aria-hidden="true" className="absolute bottom-2 left-[19px] top-2 w-0.5 rounded-full bg-primary/20 sm:left-1/2" />
+          <span aria-hidden="true" className="absolute bottom-2 left-4.75 top-2 w-0.5 rounded-full bg-primary/20 sm:left-1/2" />
           <div className="flex flex-col gap-6">
             {MILESTONES.map((milestone, index) => {
               const left = index % 2 === 0;

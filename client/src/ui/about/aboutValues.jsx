@@ -16,10 +16,10 @@ const AboutValues = () => {
   useReveal(ref);
 
   return (
-    <section ref={ref} className="w-full bg-background px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16">
+    <section ref={ref} className="w-full bg-primarylight px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16">
       <div className="mx-auto w-full max-w-[1600px]">
-        <div data-reveal className="flex flex-col items-center text-center">
-          <Tags tagText="What We Stand For" />
+        <div data-reveal className="flex flex-col items-start text-center">
+          <Tags bgcolor="background" tagText="What We Stand For" />
           <div className="flex flex-col items-center gap-mid sm:flex-row sm:flex-wrap sm:justify-center">
             <BlackHeading text="Values We" />
             <BlueHeading text="Refuse To Bend" />

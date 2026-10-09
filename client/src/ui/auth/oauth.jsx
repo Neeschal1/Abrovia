@@ -26,12 +26,12 @@ const Oauth = () => {
         <div className="mt-10 w-full">
           <p className="text-center text-[10px] lg:text-sm leading-6 text-mutedtext">
             By continuing, you agree to our{" "}
-            <a href="/terms" className="font-regular underline hover:text-primary duration-200">
+            <a href="/terms-and-conditions" className="font-regular underline hover:text-primary duration-200">
               Terms of Service
             </a>{" "}
             and
             <br />
-            <a href="/privacy" className="font-regular hover:text-primary duration-200 underline">
+            <a href="/privacy-policies" className="font-regular hover:text-primary duration-200 underline">
               Privacy Policy
             </a>
             .
