@@ -12,8 +12,8 @@ import {
   Blogs,
   CtaBanner,
   DashboardVision,
+  Footer,
 } from "../ui/home/homeLayout";
-import Footer from "../constants/footer";
 
 const Home = () => {
   return (
