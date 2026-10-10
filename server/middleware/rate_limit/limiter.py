@@ -5,6 +5,8 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 import time
 
+from env_config import Config
+
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
     """Sliding-window + daily-quota rate limiter.
@@ -12,16 +14,19 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     Identity resolution is injected via ``get_user_id`` and owned by
     ``middleware.auth`` — this module never touches tokens, cookies or
     headers itself. Pass ``None`` to treat every request as anonymous.
-    """
 
-    anonymous_daily_limit = 15
-    authenticated_daily_limit = 200
-    request_interval = 1.0
-    excluded_path = {"/docs", "/redoc", "/openapi.json"}
+    Limits come from ``Config`` (env-overridable). Set
+    ``RATE_LIMIT_ENABLED=false`` to bypass limiting while testing.
+    """
 
     def __init__(self, app, dispatch=None, get_user_id: Optional[Callable] = None):
         super().__init__(app, dispatch)
         self.get_user_id = get_user_id
+        self.enabled = Config.RATE_LIMIT_ENABLED
+        self.anonymous_daily_limit = Config.RATE_LIMIT_ANONYMOUS_DAILY
+        self.authenticated_daily_limit = Config.RATE_LIMIT_AUTHENTICATED_DAILY
+        self.request_interval = Config.RATE_LIMIT_INTERVAL_SECONDS
+        self.excluded_path = set(Config.RATE_LIMIT_EXCLUDED_PATHS)
         self.rate_limit_records: Dict[str, dict] = defaultdict(lambda: {
                 "last_request": 0.0,
                 "daily_count": 0,
@@ -34,7 +39,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next):
         path = request.url.path
-        if path in self.excluded_path:
+        if not self.enabled or path in self.excluded_path:
             return await call_next(request)
 
         user_id = None

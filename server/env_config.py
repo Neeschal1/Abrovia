@@ -3,6 +3,31 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
+def _as_bool(value, default):
+    if value is None or str(value).strip() == "":
+        return default
+    return str(value).strip().lower() not in ("0", "false", "no", "off")
+
+
+def _as_int(value, default):
+    try:
+        if value is None or str(value).strip() == "":
+            return default
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return default
+
+
+def _as_float(value, default):
+    try:
+        if value is None or str(value).strip() == "":
+            return default
+        return float(str(value).strip())
+    except (TypeError, ValueError):
+        return default
+
+
 class Config:
     SECRET_KEY=os.getenv('SECRET_KEY')
     ENVIRONMENT_STATE=os.getenv("ENVIRONMENT_STATE")
@@ -20,3 +45,15 @@ class Config:
     ENCRYPTION_KEY=os.getenv('ENCRYPTION_KEY')
     
     CSV_DATA_URL=os.getenv('CSV_DATA_URL')
+
+    # Rate limiting — override in .env while testing, e.g.
+    # RATE_LIMIT_ENABLED=false, RATE_LIMIT_ANONYMOUS_DAILY=1000.
+    RATE_LIMIT_ENABLED=_as_bool(os.getenv("RATE_LIMIT_ENABLED"), True)
+    RATE_LIMIT_ANONYMOUS_DAILY=_as_int(os.getenv("RATE_LIMIT_ANONYMOUS_DAILY"), 15)
+    RATE_LIMIT_AUTHENTICATED_DAILY=_as_int(os.getenv("RATE_LIMIT_AUTHENTICATED_DAILY"), 200)
+    RATE_LIMIT_INTERVAL_SECONDS=_as_float(os.getenv("RATE_LIMIT_INTERVAL_SECONDS"), 1.0)
+    RATE_LIMIT_EXCLUDED_PATHS=[
+        path.strip()
+        for path in (os.getenv("RATE_LIMIT_EXCLUDED_PATHS") or "/docs,/redoc,/openapi.json").split(",")
+        if path.strip()
+    ]
