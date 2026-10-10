@@ -11,6 +11,7 @@ const TRUST_POINTS = ["Verified Universities", "Expert Guidance"];
 const HeroCopy = () => {
   return (
     <div className="relative z-20 mx-auto max-w-162.5 text-center lg:mx-0 lg:text-left">
+      <h1 className="sr-only">Abrovia — Your Study Abroad Partner</h1>
       <Tags bgcolor="primarylight" tagText="Study Abroad • Build Your Future" />
       <div>
         <BlackHeading text="Your Global" />
