@@ -99,8 +99,14 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]">
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-border bg-surface shadow-xl">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
+      data-lenis-prevent
+    >
+      <div
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-border bg-surface shadow-xl"
+        data-lenis-prevent
+      >
         <div className="flex items-center justify-between bg-gradient-to-r from-purple-600 to-purple-700 px-5 py-4">
           <p className="flex items-center gap-2 text-[15px] font-bold text-white">
             <Crown size={17} />
