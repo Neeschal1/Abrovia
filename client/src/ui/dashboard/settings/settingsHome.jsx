@@ -154,16 +154,17 @@ const SettingsHome = () => {
     navigate("/authentication");
   };
 
-  const handleDeleteEverything = () => {
+  const handleDeleteEverything = async () => {
     const confirmed = window.confirm(
       "Delete your profile, saved universities, notes, applied marks and preferences from this device?"
     );
     if (!confirmed) return;
-    clearKeys([USER_KEY, SAVED_KEY, APPLIED_KEY, NOTES_KEY], [
+    clearKeys([SAVED_KEY, APPLIED_KEY, NOTES_KEY], [
       "saved-universities-changed",
       "applied-universities-changed",
     ]);
     resetPrefs();
+    await Logout();
     navigate("/authentication");
   };
 
