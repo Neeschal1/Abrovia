@@ -6,13 +6,35 @@ from typing import Annotated
 from sqlalchemy.orm import Session
 from env_config import Config
 
+def _require_db_setting(name: str, value) -> str:
+    if value is None or str(value).strip() == "":
+        raise RuntimeError(
+            f"Missing required environment variable {name}. "
+            "Set DB_USERNAME, DB_PASSWORD, DB_HOST, DB_PORT and DB_NAME "
+            "on your host (e.g. the Render dashboard > Environment)."
+        )
+    return str(value).strip()
+
+
+def _db_port() -> int:
+    raw = Config.DB_PORT
+    if raw is None or str(raw).strip() == "":
+        return 5432
+    try:
+        return int(str(raw).strip())
+    except (TypeError, ValueError):
+        raise RuntimeError(
+            f"Invalid DB_PORT={raw!r}. It must be a number (e.g. 5432)."
+        )
+
+
 DATABASE_URL = URL.create(
     drivername="postgresql+psycopg2",
-    username=Config.DB_USERNAME,
-    password=Config.DB_PASSWORD,
-    host=Config.DB_HOST,
-    port=int(Config.DB_PORT),
-    database=Config.DB_NAME,
+    username=_require_db_setting("DB_USERNAME", Config.DB_USERNAME),
+    password=_require_db_setting("DB_PASSWORD", Config.DB_PASSWORD),
+    host=_require_db_setting("DB_HOST", Config.DB_HOST),
+    port=_db_port(),
+    database=_require_db_setting("DB_NAME", Config.DB_NAME),
 )
 
 # Tuned for parallel users behind a pooled PG (Neon pooler):
