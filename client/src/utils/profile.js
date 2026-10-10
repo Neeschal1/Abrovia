@@ -80,7 +80,7 @@ export const EMPTY_PROFILE = {
   fieldOfStudy: "",
   // 4. Others
   budget: "",
-  tests: [{ id: 1, type: "", score: "" }],
+  tests: [],
   pswImportance: "",
   scholarshipPref: "",
   intake: "",
@@ -136,8 +136,8 @@ export const getProfile = () => {
     stored = {};
   }
   const profile = { ...EMPTY_PROFILE, ...stored };
-  if (!Array.isArray(profile.tests) || profile.tests.length === 0) {
-    profile.tests = [{ id: Date.now(), type: "", score: "" }];
+  if (!Array.isArray(profile.tests)) {
+    profile.tests = [];
   }
   return profile;
 };
@@ -181,7 +181,7 @@ export const serverToForm = (serverData, base) => {
     degreeToStudy: serverData.goals?.degree || "",
     fieldOfStudy: serverData.goals?.field_of_study || "",
     priority1: priorities[0] || "",
-    tests: serverTests.length > 0 ? serverTests : [{ id: Date.now(), type: "", score: "" }],
+    tests: serverTests,
     scholarshipPref: serverData.other?.scholarship_preference || "",
     pswImportance: serverData.other?.post_study_work_preference || "",
   };
