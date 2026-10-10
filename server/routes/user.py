@@ -55,7 +55,7 @@ async def create_user(db: db_dependencies, userSchema: UserSchema, response: Res
 
     except Exception as e:
         db.rollback()
-        return HTTPException(
+        raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail={"message": "Exception occurred!", "detail": str(e)},
         )
@@ -65,15 +65,12 @@ async def create_user(db: db_dependencies, userSchema: UserSchema, response: Res
 @userrouter.get("/me/", status_code=status.HTTP_200_OK)
 async def get_current_user(request: Request):
     token = get_access_token(request)
-    payload = verify_access_token(token)
-    if payload["status"] == False:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail={"message": payload["message"]},
-        )
+    user_id = verify_access_token(token)
+    if not user_id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail={"message": "Invalid or expired token"})
     return {
         "message": "Authenticated",
-        "data": payload,
+        "data": {"user_id": user_id,},
     }
 
 
@@ -91,7 +88,7 @@ async def logout(response: Response, request: Request):
         raise
 
     except Exception as e:
-        return HTTPException(
+        raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail={"message": "Exception occurred!", "detail": str(e)},
         )
