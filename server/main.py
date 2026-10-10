@@ -2,6 +2,7 @@ from fastapi import FastAPI, status, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.gzip import GZipMiddleware
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 import os
 from middleware.cors import setup_cors
 from middleware.rate_limit import RateLimitMiddleware
@@ -38,6 +39,9 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 # local development. Override with RATE_LIMIT_ENABLED=false while testing.
 if IS_PRODUCTION and Config.RATE_LIMIT_ENABLED:
     app.add_middleware(RateLimitMiddleware, get_user_id=get_user_id)
+# Added last so it runs first: trusts Render's X-Forwarded-Proto, exposing
+# the real https scheme to cookie/CORS handling behind the proxy.
+app.add_middleware(ProxyHeadersMiddleware, trusted_hosts="*")
 
 
 @app.exception_handler(Exception)

@@ -10,14 +10,26 @@ from env_config import Config
 
 # Browsers only send cookies cross-site (e.g. Vercel frontend talking to a
 # Render backend) when SameSite=None *and* Secure are set. Local HTTP dev
-# keeps the lax/insecure cookie. Set ENVIRONMENT_STATE=production to switch.
+# keeps the lax/insecure cookie. Detection is scheme-based (with
+# ProxyHeadersMiddleware applied in main.py, Render's forwarded https is
+# visible) so production works even if ENVIRONMENT_STATE is unset there;
+# the env flag remains as an explicit override.
 IS_PRODUCTION = (Config.ENVIRONMENT_STATE or "").lower() in ("production", "prod")
+
+
+def _cookie_flags(request: Request) -> dict:
+    https = (request.url.scheme or "").lower() == "https"
+    cross_site = IS_PRODUCTION or https
+    return {
+        "secure": cross_site,
+        "samesite": "none" if cross_site else "lax",
+    }
 
 userrouter = APIRouter(prefix="/user", tags=["Authentications"])
 
 # Continue
 @userrouter.post("/authenticate-user/", status_code=status.HTTP_201_CREATED)
-def create_user(db: db_dependencies, userSchema: UserSchema, response: Response):
+def create_user(db: db_dependencies, userSchema: UserSchema, response: Response, request: Request):
     try:
         existing_user = (db.query(UserDB).filter(UserDB.email == userSchema.email).first())
         if existing_user:
@@ -41,9 +53,9 @@ def create_user(db: db_dependencies, userSchema: UserSchema, response: Response)
             key="access_token",
             value=access_token,
             httponly=True,
-            secure=IS_PRODUCTION,
-            samesite="none" if IS_PRODUCTION else "lax",
             max_age=1800,
+            path="/",
+            **_cookie_flags(request),
         )
 
         return {
@@ -86,7 +98,9 @@ def logout(response: Response, request: Request):
     try:
         access_token = request.cookies.get("access_token")
         if access_token:
-            response.delete_cookie(key="access_token", path="/")
+            # Deletion needs the same path + Secure/SameSite attributes,
+            # otherwise browsers keep the cross-site cookie.
+            response.delete_cookie(key="access_token", path="/", **_cookie_flags(request))
             return {"message": "Logged out successfully :)"}
         return {"message": "No active session found!"}
 

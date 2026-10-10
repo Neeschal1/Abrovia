@@ -22,7 +22,9 @@ const checkAuth = async (options = {}) => {
 
   pending = (async () => {
     try {
-      const response = await api.get(API.ACCOUNTS.ME);
+      // Generous timeout: Render's free tier cold-starts can take 30s+,
+      // and aborting the session check logs the user out spuriously.
+      const response = await api.get(API.ACCOUNTS.ME, { timeout: 60000 });
 
       if (response.status === 200) {
         cached = {

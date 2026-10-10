@@ -86,7 +86,7 @@ export const refreshSubscription = async (options = {}) => {
   if (!force && now - refreshAt < REFRESH_TTL_MS) return getSubscription();
   refreshPending = (async () => {
     try {
-      const res = await api.get(API.PAYMENTS.STATUS);
+      const res = await api.get(API.PAYMENTS.STATUS, { timeout: 60000 });
       const { pro, pending } = res.data || {};
       const next = persist({
         ...emptySubscription(),

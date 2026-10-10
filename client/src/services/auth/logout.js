@@ -8,7 +8,7 @@ import { invalidateAuthCache } from "./checkAuth";
 // and the local profile cache.
 const Logout = async () => {
   try {
-    await api.post(API.ACCOUNTS.LOGOUT);
+    await api.post(API.ACCOUNTS.LOGOUT, {}, { timeout: 60000 });
   } catch {
     /* session may already be expired */
   }

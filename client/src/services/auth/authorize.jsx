@@ -8,7 +8,7 @@ const AuthUser = async (eMail, fullName) => {
     email: eMail,
   };
   try {
-    const res = await api.post(API.ACCOUNTS.AUTHENTICATE_USER, data);
+    const res = await api.post(API.ACCOUNTS.AUTHENTICATE_USER, data, { timeout: 60000 });
     invalidateAuthCache();
     return res.status;
   } catch (err) {
