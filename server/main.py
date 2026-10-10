@@ -12,6 +12,7 @@ from routes.review import reviewrouter
 from routes.notification import notificationrouter
 from routes.universities import university
 from core.database import Base, engine
+from core.migrations import ensure_schema
 from env_config import Config
 from middleware.auth import get_user_id
 
@@ -42,3 +43,4 @@ os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads", 
 app.mount("/uploads", StaticFiles(directory=os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads")), name="uploads")
 
 Base.metadata.create_all(bind=engine)
+ensure_schema(engine, Base)
