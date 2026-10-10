@@ -1,13 +1,15 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
   BadgeDollarSign,
   BellRing,
   CalendarDays,
+  CheckCheck,
   CheckCircle2,
   Clock,
   GraduationCap,
+  Megaphone,
   UserRound,
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
@@ -21,6 +23,10 @@ import {
 } from "../../../utils/subscription";
 import { extractUSD, usePrices } from "../../../utils/currency";
 import { usePreferences } from "../../../utils/preferences";
+import {
+  getMyNotifications,
+  markNotificationRead,
+} from "../../../services/notification/notificationApi";
 import {
   Description,
   NormalTags,
@@ -45,6 +51,34 @@ const NotificationsHome = () => {
   const appliedCount = getAppliedUniversityIds().length;
   const completion = useMemo(() => computeCompletion(), []);
   const subscription = getSubscription();
+  const [broadcasts, setBroadcasts] = useState([]);
+
+  // Admin broadcasts from the server — newest first, unread highlighted.
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const { status, data } = await getMyNotifications();
+      if (!active || status !== 200) return;
+      setBroadcasts(data?.data || []);
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const markRead = async (id) => {
+    setBroadcasts((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    window.dispatchEvent(new Event("abrovia-notifications-changed"));
+    await markNotificationRead(id);
+  };
+
+  const markAllRead = async () => {
+    const unread = broadcasts.filter((n) => !n.read);
+    setBroadcasts((prev) => prev.map((n) => ({ ...n, read: true })));
+    window.dispatchEvent(new Event("abrovia-notifications-changed"));
+    await Promise.all(unread.map((n) => markNotificationRead(n.id)));
+  };
 
   const topScholarship = useMemo(() => {
     let best = null;
@@ -58,6 +92,17 @@ const NotificationsHome = () => {
   }, []);
 
   const items = [];
+  broadcasts.forEach((n) => {
+    items.push({
+      key: `admin-${n.id}`,
+      icon: Megaphone,
+      tone: n.read ? "bg-background text-mutedtext" : "bg-purple-600/10 text-purple-700",
+      title: n.read ? n.title : `NEW · ${n.title}`,
+      description: n.message,
+      action: n.link ? { label: "Open", to: n.link } : null,
+      unreadId: n.read ? null : n.id,
+    });
+  });
   if (isPendingUser(subscription)) {
     items.push({
       key: "pending",
@@ -146,8 +191,18 @@ const NotificationsHome = () => {
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2">
         <NormalTags tagText={`${items.length} notification${items.length === 1 ? "" : "s"}`} />
+        {broadcasts.some((n) => !n.read) && (
+          <button
+            type="button"
+            onClick={markAllRead}
+            className="flex cursor-pointer items-center gap-1.5 text-[12px] font-semibold text-primary transition hover:text-primarydark"
+          >
+            <CheckCheck size={14} />
+            Mark all read
+          </button>
+        )}
       </div>
 
       {items.length === 0 ? (
@@ -175,25 +230,38 @@ const NotificationsHome = () => {
                   {item.description}
                 </p>
               </div>
-              {item.action.external ? (
-                <a
-                  href={item.action.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-[12px] font-semibold text-white transition hover:bg-primarydark"
-                >
-                  {item.action.label}
-                  <ArrowUpRight size={13} />
-                </a>
-              ) : (
+              {item.action ? (
+                item.action.external ? (
+                  <a
+                    href={item.action.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-[12px] font-semibold text-white transition hover:bg-primarydark"
+                  >
+                    {item.action.label}
+                    <ArrowUpRight size={13} />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (item.unreadId) markRead(item.unreadId);
+                      navigate(item.action.to);
+                    }}
+                    className="h-10 shrink-0 cursor-pointer rounded-xl border border-border px-4 text-[12px] font-semibold text-primary transition hover:border-primary hover:bg-primarylight"
+                  >
+                    {item.action.label}
+                  </button>
+                )
+              ) : item.unreadId ? (
                 <button
                   type="button"
-                  onClick={() => navigate(item.action.to)}
+                  onClick={() => markRead(item.unreadId)}
                   className="h-10 shrink-0 cursor-pointer rounded-xl border border-border px-4 text-[12px] font-semibold text-primary transition hover:border-primary hover:bg-primarylight"
                 >
-                  {item.action.label}
+                  Mark read
                 </button>
-              )}
+              ) : null}
             </article>
           ))}
         </div>
