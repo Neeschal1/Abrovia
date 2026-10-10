@@ -1,11 +1,23 @@
-import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./sidebar";
 import DashboardHeader from "./header";
+
+const SCROLL_KEY = "abrovia-dashboard-scroll";
+
+const readScrollStore = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(SCROLL_KEY) || "{}") || {};
+  } catch {
+    return {};
+  }
+};
 
 const Template = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { pathname } = useLocation();
+  const prevPath = useRef(pathname);
 
   const toggleSidebar = () => {
     setCollapsed((prev) => !prev);
@@ -18,6 +30,34 @@ const Template = () => {
   const closeMobileSidebar = () => {
     setMobileOpen(false);
   };
+
+  // A full page refresh drops every remembered position — scroll state only
+  // lives across in-app navigation, never across reloads.
+  useEffect(() => {
+    try {
+      const nav = performance.getEntriesByType("navigation")[0];
+      if (nav && nav.type === "reload") sessionStorage.removeItem(SCROLL_KEY);
+    } catch {
+      /* performance API unavailable */
+    }
+  }, []);
+
+  // Remember each dashboard screen's scroll position and restore it when the
+  // user comes back; fresh screens start at the top.
+  useEffect(() => {
+    const from = prevPath.current;
+    if (from === pathname) return;
+    try {
+      const store = readScrollStore();
+      store[from] = window.scrollY;
+      sessionStorage.setItem(SCROLL_KEY, JSON.stringify(store));
+    } catch {
+      /* storage unavailable */
+    }
+    const y = readScrollStore()[pathname] || 0;
+    requestAnimationFrame(() => window.scrollTo(0, y));
+    prevPath.current = pathname;
+  }, [pathname]);
 
   return (
     <div className="min-h-screen bg-background">
