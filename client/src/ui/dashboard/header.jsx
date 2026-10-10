@@ -13,6 +13,7 @@ import { ProfileButton, ThemeToggle } from "../../components/componentsLayout";
 import { usePreferences } from "../../utils/preferences";
 import { USER_CHANGED_EVENT, getUserData } from "../../utils/profile";
 import { SUBSCRIPTION_CHANGED_EVENT, getSubscription, isProUser, refreshSubscription } from "../../utils/subscription";
+import { getUnreadCount } from "../../services/notification/notificationApi";
 
 const pageTitles = {
   "/dashboard": "Home",
@@ -59,8 +60,29 @@ const DashboardHeader = ({
       window.removeEventListener("storage", syncSub);
     };
   }, []);
-  // The top-bar alert dot follows the notification preferences in Settings.
-  const showAlertDot = hasUnread && (prefs.deadlineReminders || prefs.scholarshipAlerts);
+  // The top-bar alert dot follows the notification preferences in Settings,
+  // plus unread admin broadcasts from the server (polled every minute).
+  const [serverUnread, setServerUnread] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const fetchUnread = async () => {
+      const { status, data } = await getUnreadCount();
+      if (active && status === 200) setServerUnread(data?.unread || 0);
+    };
+    fetchUnread();
+    const timer = setInterval(fetchUnread, 60000);
+    const onChanged = () => fetchUnread();
+    window.addEventListener("abrovia-notifications-changed", onChanged);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("abrovia-notifications-changed", onChanged);
+    };
+  }, []);
+
+  const showAlertDot =
+    serverUnread > 0 || (hasUnread && (prefs.deadlineReminders || prefs.scholarshipAlerts));
 
   const handleNotification = () => {
     navigation('/dashboard/notifications')
