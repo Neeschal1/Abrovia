@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { signOut } from "firebase/auth";
+import Logout from "../../../services/auth/logout";
 import {
   BadgeDollarSign,
   Bell,
@@ -12,7 +12,6 @@ import {
   UserRound,
   Wallet,
 } from "lucide-react";
-import { auth } from "../../../utils/firebase";
 import { computeCompletion, readProfilePhoto, saveUserData } from "../../../utils/profile";
 import { usePreferences } from "../../../utils/preferences";
 import { usePrices } from "../../../utils/currency";
@@ -151,17 +150,8 @@ const SettingsHome = () => {
   };
 
   const handleSignOut = async () => {
-    try {
-      await signOut(auth);
-    } catch {
-      /* already signed out upstream */
-    }
-    try {
-      localStorage.removeItem(USER_KEY);
-    } catch {
-      /* ignore */
-    }
-    navigate("/login");
+    await Logout();
+    navigate("/authentication");
   };
 
   const handleDeleteEverything = () => {
@@ -174,7 +164,7 @@ const SettingsHome = () => {
       "applied-universities-changed",
     ]);
     resetPrefs();
-    navigate("/login");
+    navigate("/authentication");
   };
 
   return (
