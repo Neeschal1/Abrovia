@@ -128,8 +128,8 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
             </span>
             <p className="mt-3 text-[16px] font-bold text-text">Screenshot received!</p>
             <p className="mt-1 max-w-xs text-[13px] leading-6 text-mutedtext">
-              For fast activation, tap below to message the admin on WhatsApp with
-              your payment screenshot.
+              Your request is recorded. The admin will verify confirming the
+              screenshot you&apos;ve sent and you&apos;ll get subscribed.
             </p>
             <a
               href={ADMIN_WHATSAPP_URL}
@@ -138,14 +138,14 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
               className="mt-5 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] bg-[#25D366] text-[13px] font-bold text-white shadow-sm transition hover:opacity-90"
             >
               <MessageCircle size={16} />
-              Message Admin on WhatsApp
+              message admin
             </a>
             <button
               type="button"
               onClick={onClose}
-              className="mt-2 h-11 w-full cursor-pointer rounded-[20px] text-[13px] font-semibold text-mutedtext transition hover:text-primary"
+              className="mt-2 h-11 w-full cursor-pointer rounded-[20px] bg-primary text-[13px] font-bold text-white shadow-sm transition hover:opacity-90"
             >
-              Done
+              OK
             </button>
           </div>
         ) : (
@@ -249,6 +249,9 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
               <ShieldCheck size={12} className="text-success" />
               The admin verifies every screenshot before activating Pro.
             </p>
+            <p className="mt-2 text-center text-[12px] font-semibold text-error">
+              Payment can&apos;t be refunded.
+            </p>
             <p className="mt-3 text-center text-[12px] font-semibold text-text">
               Submit your payment screenshot
             </p>
@@ -337,15 +340,8 @@ const ServicesHome = () => {
               className="flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[20px] bg-[#25D366] px-6 text-[13px] font-bold text-white shadow-sm transition hover:opacity-90"
             >
               <MessageCircle size={16} />
-              Message Admin on WhatsApp
+              message admin
             </a>
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="h-12 shrink-0 cursor-pointer rounded-[20px] border border-border px-6 text-[13px] font-medium text-mutedtext transition hover:border-error hover:text-error"
-            >
-              Withdraw request
-            </button>
           </div>
         </div>
       ) : (
@@ -437,6 +433,9 @@ const ServicesHome = () => {
               </div>
               <p className="mt-3 text-3xl font-bold text-text">
                 {formatNprDual(plan.priceNPR, rate)}
+              </p>
+              <p className="mt-1 text-[12px] font-semibold text-error">
+                Payment can&apos;t be refunded.
               </p>
               <ul className="mt-4 flex flex-1 flex-col gap-2">
                 {PRO_FEATURES.map((f) => (
