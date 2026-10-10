@@ -72,12 +72,12 @@
 
 .dark {
   --ab-bg: #000000;
-  --ab-surface: #141c33;
+  --ab-surface: #141414;
   --ab-text: #fafbff;
-  --ab-muted: #94a3b8;
-  --ab-border: #26314d;
-  --ab-primarylight: #1c2a55;
-  --ab-tertiary: #221d45;
+  --ab-muted: #a3a3a3;
+  --ab-border: #2b2b2b;
+  --ab-primarylight: #262626;
+  --ab-tertiary: #1f1f1f;
   color-scheme: dark;
 }
 
