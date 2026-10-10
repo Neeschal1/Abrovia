@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchUsers, toggleUserAdmin } from "../api";
-
-const planPill = (plan) =>
-  plan === "premium" ? "green" : plan === "pending" ? "amber" : "grey";
+import { PageHead, Panel, Pill, TableWrap, Th, Td, planTone } from "../ui.jsx";
 
 export default function Users() {
   const [rows, setRows] = useState([]);
@@ -36,9 +34,8 @@ export default function Users() {
 
   return (
     <div>
-      <h2>Users</h2>
-      <p className="page-sub">{total} signed up.</p>
-      <div className="toolbar">
+      <PageHead title="Users" sub={`${total} signed up.`} />
+      <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
         <input
           placeholder="Search name or email…"
           value={q}
@@ -46,49 +43,56 @@ export default function Users() {
             setQ(e.target.value);
             load(e.target.value);
           }}
+          className="h-11 w-full rounded-xl border border-border bg-surface px-4 text-sm text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10 sm:max-w-xs"
         />
-        {msg && <span className="muted">{msg}</span>}
+        {msg && <span className="text-[13px] text-mutedtext">{msg}</span>}
       </div>
-      <div className="panel">
-        <table className="tbl">
+      <Panel>
+        <TableWrap>
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Plan</th>
-              <th>Profile</th>
-              <th>Last login</th>
-              <th></th>
+              <Th>ID</Th>
+              <Th>Name</Th>
+              <Th>Email</Th>
+              <Th>Plan</Th>
+              <Th>Profile</Th>
+              <Th>Last login</Th>
+              <Th></Th>
             </tr>
           </thead>
           <tbody>
             {rows.map((u) => (
-              <tr key={u.id}>
-                <td className="mono">{u.id}</td>
-                <td>{u.fullname || "—"}</td>
-                <td>{u.email}</td>
-                <td>
-                  <span className={`pill ${planPill(u.plan)}`}>{u.plan}</span>
-                  {u.is_admin && <span className="pill blue"> admin</span>}
-                </td>
-                <td>{u.has_profile ? "yes" : "no"}</td>
-                <td className="muted">{u.last_login ? new Date(u.last_login).toLocaleString() : "never"}</td>
-                <td>
-                  <div className="row-actions">
-                    <Link className="btn small ghost" to={`/users/${u.id}`}>
+              <tr key={u.id} className="transition hover:bg-primarylight/40">
+                <Td className="font-mono text-[12px]">{u.id}</Td>
+                <Td>{u.fullname || "—"}</Td>
+                <Td>{u.email}</Td>
+                <Td>
+                  <Pill tone={planTone(u.plan)}>{u.plan}</Pill>{" "}
+                  {u.is_admin && <Pill tone="blue">admin</Pill>}
+                </Td>
+                <Td>{u.has_profile ? "yes" : "no"}</Td>
+                <Td className="text-mutedtext">{u.last_login ? new Date(u.last_login).toLocaleString() : "never"}</Td>
+                <Td>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Link
+                      to={`/users/${u.id}`}
+                      className="flex h-9 items-center justify-center rounded-xl border border-border px-3.5 text-[12px] font-bold text-mutedtext transition hover:border-primary hover:text-primary"
+                    >
                       View
                     </Link>
-                    <button className="btn small ghost" onClick={() => flip(u)}>
+                    <button
+                      onClick={() => flip(u)}
+                      className="flex h-9 cursor-pointer items-center justify-center rounded-xl border border-border px-3.5 text-[12px] font-bold text-mutedtext transition hover:border-error hover:text-error"
+                    >
                       {u.is_admin ? "Unmake admin" : "Make admin"}
                     </button>
                   </div>
-                </td>
+                </Td>
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+        </TableWrap>
+      </Panel>
     </div>
   );
 }

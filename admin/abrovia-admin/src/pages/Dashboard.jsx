@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchStats } from "../api";
+import { PageHead, Loading } from "../ui.jsx";
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
@@ -10,7 +11,7 @@ export default function Dashboard() {
     });
   }, []);
 
-  if (!stats) return <div className="loading">Loading stats…</div>;
+  if (!stats) return <Loading text="Loading stats…" />;
   const pay = stats.payments_by_status || {};
 
   const cards = [
@@ -29,14 +30,13 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h2>Dashboard</h2>
-      <p className="page-sub">Abrovia at a glance.</p>
-      <div className="grid-cards">
+      <PageHead title="Dashboard" sub="Abrovia at a glance." />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
         {cards.map(([label, value, hint]) => (
-          <div className="stat" key={label}>
-            <div className="label">{label}</div>
-            <div className="value">{value}</div>
-            <div className="hint">{hint}</div>
+          <div key={label} className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
+            <div className="text-[11px] font-semibold text-mutedtext sm:text-[12px]">{label}</div>
+            <div className="mt-1 text-xl font-extrabold text-text sm:text-2xl">{value}</div>
+            <div className="mt-0.5 text-[11px] text-mutedtext sm:text-[12px]">{hint}</div>
           </div>
         ))}
       </div>

@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import { fetchNotifications, createNotification, deleteNotification } from "../api";
+import { PageHead, Panel, TableWrap, Th, Td, SmallBtn } from "../ui.jsx";
+
+const inputCls =
+  "mt-1.5 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10";
 
 export default function Notifications() {
   const [rows, setRows] = useState([]);
@@ -39,45 +43,43 @@ export default function Notifications() {
 
   return (
     <div>
-      <h2>Notifications</h2>
-      <p className="page-sub">Broadcasts reach every user.</p>
-      <div className="panel">
-        <h3>New broadcast</h3>
+      <PageHead title="Notifications" sub="Broadcasts reach every user." />
+      <Panel title="New broadcast">
         <form onSubmit={post}>
-          <div className="field">
-            <label>Title</label>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} required />
+          <label className="block text-[12px] font-semibold text-text">
+            Title
+            <input value={title} onChange={(e) => setTitle(e.target.value)} required className={inputCls} />
+          </label>
+          <label className="mt-3 block text-[12px] font-semibold text-text">
+            Message
+            <textarea rows={3} value={message} onChange={(e) => setMessage(e.target.value)} className={`${inputCls} h-auto py-3`} />
+          </label>
+          <label className="mt-3 block text-[12px] font-semibold text-text">
+            Link (optional)
+            <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="/dashboard/matches" className={inputCls} />
+          </label>
+          <div className="mt-4 flex items-center gap-2.5">
+            <SmallBtn type="submit">Post broadcast</SmallBtn>
+            {msg && <span className="text-[13px] text-mutedtext">{msg}</span>}
           </div>
-          <div className="field">
-            <label>Message</label>
-            <textarea rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
-          </div>
-          <div className="field">
-            <label>Link (optional)</label>
-            <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="/dashboard/matches" />
-          </div>
-          <button className="btn small">Post broadcast</button>
-          {msg && <span className="muted" style={{ marginLeft: 10 }}>{msg}</span>}
         </form>
-      </div>
-      <div className="panel">
-        <table className="tbl">
-          <thead><tr><th>ID</th><th>Title</th><th>Message</th><th>Posted</th><th></th></tr></thead>
+      </Panel>
+      <Panel>
+        <TableWrap>
+          <thead><tr><Th>ID</Th><Th>Title</Th><Th>Message</Th><Th>Posted</Th><Th></Th></tr></thead>
           <tbody>
             {rows.map((n) => (
-              <tr key={n.id}>
-                <td className="mono">{n.id}</td>
-                <td>{n.title}</td>
-                <td>{n.message}</td>
-                <td className="muted">{n.created_at ? new Date(n.created_at).toLocaleString() : "—"}</td>
-                <td>
-                  <button className="btn small bad" onClick={() => remove(n.id)}>Delete</button>
-                </td>
+              <tr key={n.id} className="transition hover:bg-primarylight/40">
+                <Td className="font-mono text-[12px]">{n.id}</Td>
+                <Td className="font-semibold">{n.title}</Td>
+                <Td>{n.message}</Td>
+                <Td className="text-mutedtext">{n.created_at ? new Date(n.created_at).toLocaleString() : "—"}</Td>
+                <Td><SmallBtn tone="bad" onClick={() => remove(n.id)}>Delete</SmallBtn></Td>
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+        </TableWrap>
+      </Panel>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchReviews, deleteReview } from "../api";
+import { PageHead, Panel, TableWrap, Th, Td, SmallBtn } from "../ui.jsx";
 
 export default function Reviews() {
   const [rows, setRows] = useState([]);
@@ -25,26 +26,23 @@ export default function Reviews() {
 
   return (
     <div>
-      <h2>Reviews</h2>
-      <p className="page-sub">{total} student reviews.</p>
-      <div className="panel">
-        <table className="tbl">
-          <thead><tr><th>ID</th><th>Author</th><th>Stars</th><th>Review</th><th></th></tr></thead>
+      <PageHead title="Reviews" sub={`${total} student reviews.`} />
+      <Panel>
+        <TableWrap>
+          <thead><tr><Th>ID</Th><Th>Author</Th><Th>Stars</Th><Th>Review</Th><Th></Th></tr></thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id}>
-                <td className="mono">{r.id}</td>
-                <td>{r.author}<br /><span className="muted">{r.email || ""}</span></td>
-                <td>{"★".repeat(r.stars)}</td>
-                <td>{r.description}</td>
-                <td>
-                  <button className="btn small bad" onClick={() => remove(r.id)}>Delete</button>
-                </td>
+              <tr key={r.id} className="transition hover:bg-primarylight/40">
+                <Td className="font-mono text-[12px]">{r.id}</Td>
+                <Td>{r.author}<br /><span className="text-mutedtext">{r.email || ""}</span></Td>
+                <Td className="text-secondary">{"★".repeat(r.stars)}</Td>
+                <Td>{r.description}</Td>
+                <Td><SmallBtn tone="bad" onClick={() => remove(r.id)}>Delete</SmallBtn></Td>
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+        </TableWrap>
+      </Panel>
     </div>
   );
 }

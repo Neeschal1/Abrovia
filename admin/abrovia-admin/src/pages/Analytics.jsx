@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchApiHits } from "../api";
+import { PageHead, Panel, TableWrap, Th, Td, Loading } from "../ui.jsx";
 
 export default function Analytics() {
   const [data, setData] = useState(null);
@@ -10,59 +11,56 @@ export default function Analytics() {
     });
   }, []);
 
-  if (!data) return <div className="loading">Loading analytics…</div>;
+  if (!data) return <Loading text="Loading analytics…" />;
 
   return (
     <div>
-      <h2>API Analytics</h2>
-      <p className="page-sub">
-        {data.total} hits tracked since last server restart. Counters reset on deploy — treat as a live window, not history.
-      </p>
-      <div className="panel">
-        <h3>Hits per URL</h3>
-        <table className="tbl">
-          <thead><tr><th>URL</th><th>Hits</th></tr></thead>
+      <PageHead
+        title="API Analytics"
+        sub={`${data.total} hits tracked since last server restart. Counters reset on deploy — treat as a live window, not history.`}
+      />
+      <Panel title="Hits per URL">
+        <TableWrap>
+          <thead><tr><Th>URL</Th><Th>Hits</Th></tr></thead>
           <tbody>
             {(data.by_url || []).map((r) => (
-              <tr key={r.url}>
-                <td className="mono">{r.url}</td>
-                <td><strong>{r.hits}</strong></td>
+              <tr key={r.url} className="transition hover:bg-primarylight/40">
+                <Td className="font-mono text-[12px]">{r.url}</Td>
+                <Td className="font-bold">{r.hits}</Td>
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
-      <div className="panel">
-        <h3>Heaviest hitters (identity : IP)</h3>
-        <table className="tbl">
-          <thead><tr><th>Who</th><th>Hits</th></tr></thead>
+        </TableWrap>
+      </Panel>
+      <Panel title="Heaviest hitters (identity : IP)">
+        <TableWrap>
+          <thead><tr><Th>Who</Th><Th>Hits</Th></tr></thead>
           <tbody>
             {(data.top_hitters || []).map((r) => (
-              <tr key={r.who}>
-                <td className="mono">{r.who}</td>
-                <td><strong>{r.hits}</strong></td>
+              <tr key={r.who} className="transition hover:bg-primarylight/40">
+                <Td className="font-mono text-[12px]">{r.who}</Td>
+                <Td className="font-bold">{r.hits}</Td>
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
-      <div className="panel">
-        <h3>Recent hits</h3>
-        <table className="tbl">
-          <thead><tr><th>Time</th><th>Method</th><th>Path</th><th>Status</th><th>Identity</th></tr></thead>
+        </TableWrap>
+      </Panel>
+      <Panel title="Recent hits">
+        <TableWrap>
+          <thead><tr><Th>Time</Th><Th>Method</Th><Th>Path</Th><Th>Status</Th><Th>Identity</Th></tr></thead>
           <tbody>
             {(data.recent || []).slice(0, 50).map((r, i) => (
-              <tr key={i}>
-                <td className="muted">{new Date(r.ts * 1000).toLocaleTimeString()}</td>
-                <td className="mono">{r.method}</td>
-                <td className="mono">{r.path}</td>
-                <td>{r.status}</td>
-                <td className="mono">{r.identity}</td>
+              <tr key={i} className="transition hover:bg-primarylight/40">
+                <Td className="text-mutedtext">{new Date(r.ts * 1000).toLocaleTimeString()}</Td>
+                <Td className="font-mono text-[12px]">{r.method}</Td>
+                <Td className="font-mono text-[12px]">{r.path}</Td>
+                <Td>{r.status}</Td>
+                <Td className="font-mono text-[12px]">{r.identity}</Td>
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+        </TableWrap>
+      </Panel>
     </div>
   );
 }

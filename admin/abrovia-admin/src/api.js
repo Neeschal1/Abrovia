@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const API_BASE = (
-  import.meta.env.VITE_API_URL || "https://abrovia-f9fb.onrender.com"
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
 const api = axios.create({
