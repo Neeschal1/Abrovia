@@ -2,7 +2,7 @@ import os
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import status, APIRouter, HTTPException, Request, UploadFile, File, Form
+from fastapi import status, APIRouter, HTTPException, Request, UploadFile, File, Form, Query
 from sqlalchemy import desc
 
 from models.payment import Payment as PaymentDB
@@ -41,9 +41,17 @@ def _current_user_id(request: Request, db) -> int:
 
 
 def _require_admin(request: Request, db) -> int:
-    user_id = _current_user_id(request, db)
-    user = db.query(UserDB).filter(UserDB.id == user_id).first()
-    if not user or not getattr(user, "is_admin", False):
+    # Single user lookup (was two: _current_user_id + re-query).
+    token = get_access_token(request)
+    if not token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required.")
+    user_id = verify_access_token(token)
+    if not user_id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired access token.")
+    user = db.query(UserDB).filter(UserDB.id == int(user_id)).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found.")
+    if not getattr(user, "is_admin", False):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required.")
     return user.id
 
@@ -109,16 +117,16 @@ async def submit_payment(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to submit payment.",
-            "error": str(e),
+            
         })
 
 
 @paymentrouter.get("/my-status", status_code=status.HTTP_200_OK)
-async def my_status(db: db_dependencies, request: Request):
+def my_status(db: db_dependencies, request: Request):
     try:
         user_id = _current_user_id(request, db)
         approved = (
@@ -149,21 +157,23 @@ async def my_status(db: db_dependencies, request: Request):
     except HTTPException:
         raise
 
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to load subscription status.",
-            "error": str(e),
+            
         })
 
 
 @paymentrouter.get("/mine", status_code=status.HTTP_200_OK)
-async def my_payments(db: db_dependencies, request: Request):
+def my_payments(db: db_dependencies, request: Request, limit: int = Query(default=50, ge=1, le=100), offset: int = Query(default=0, ge=0)):
     try:
         user_id = _current_user_id(request, db)
         rows = (
             db.query(PaymentDB)
             .filter(PaymentDB.user_id == user_id)
             .order_by(desc(PaymentDB.id))
+            .offset(offset)
+            .limit(limit)
             .all()
         )
         return {"message": "Payments retrieved.", "data": [serialize(p) for p in rows]}
@@ -171,21 +181,23 @@ async def my_payments(db: db_dependencies, request: Request):
     except HTTPException:
         raise
 
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to load payments.",
-            "error": str(e),
+            
         })
 
 
 @paymentrouter.get("/all", status_code=status.HTTP_200_OK)
-async def all_payments(db: db_dependencies, request: Request):
+def all_payments(db: db_dependencies, request: Request, limit: int = Query(default=50, ge=1, le=100), offset: int = Query(default=0, ge=0)):
     try:
         _require_admin(request, db)
         rows = (
             db.query(PaymentDB, UserDB.email)
             .join(UserDB, UserDB.id == PaymentDB.user_id)
             .order_by(desc(PaymentDB.id))
+            .offset(offset)
+            .limit(limit)
             .all()
         )
         return {
@@ -196,15 +208,15 @@ async def all_payments(db: db_dependencies, request: Request):
     except HTTPException:
         raise
 
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to load payments.",
-            "error": str(e),
+            
         })
 
 
 @paymentrouter.put("/{payment_id}/review", status_code=status.HTTP_200_OK)
-async def review_payment(payment_id: int, db: db_dependencies, request: Request, body: PaymentReviewSchema):
+def review_payment(payment_id: int, db: db_dependencies, request: Request, body: PaymentReviewSchema):
     try:
         _require_admin(request, db)
         if body.status not in ("approved", "rejected"):
@@ -225,9 +237,9 @@ async def review_payment(payment_id: int, db: db_dependencies, request: Request,
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to review payment.",
-            "error": str(e),
+            
         })

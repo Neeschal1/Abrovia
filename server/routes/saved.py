@@ -1,4 +1,4 @@
-from fastapi import status, APIRouter, HTTPException, Request
+from fastapi import status, APIRouter, HTTPException, Request, Query
 from sqlalchemy import desc
 
 from models.saved import Saved as SavedDB, Note as NoteDB, University as UniversityDB
@@ -59,7 +59,7 @@ def serialize_university(row):
 
 
 @savedrouter.post("/notes", status_code=status.HTTP_201_CREATED)
-async def create_note(db: db_dependencies, request: Request, body: NoteCreateSchema):
+def create_note(db: db_dependencies, request: Request, body: NoteCreateSchema):
     try:
         user_id = _current_user_id(request, db)
         saved = get_or_create_saved(db, user_id)
@@ -78,16 +78,16 @@ async def create_note(db: db_dependencies, request: Request, body: NoteCreateSch
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to save note.",
-            "error": str(e),
+            
         })
 
 
 @savedrouter.get("/notes", status_code=status.HTTP_200_OK)
-async def list_notes(db: db_dependencies, request: Request):
+def list_notes(db: db_dependencies, request: Request, limit: int = Query(default=100, ge=1, le=200), offset: int = Query(default=0, ge=0)):
     try:
         user_id = _current_user_id(request, db)
         saved = db.query(SavedDB).filter(SavedDB.saved_id == user_id).first()
@@ -97,6 +97,8 @@ async def list_notes(db: db_dependencies, request: Request):
             db.query(NoteDB)
             .filter(NoteDB.noteid == saved.id)
             .order_by(desc(NoteDB.id))
+            .offset(offset)
+            .limit(limit)
             .all()
         )
         return {"message": "Notes retrieved.", "data": [serialize_note(n) for n in rows]}
@@ -104,15 +106,15 @@ async def list_notes(db: db_dependencies, request: Request):
     except HTTPException:
         raise
 
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to load notes.",
-            "error": str(e),
+            
         })
 
 
 @savedrouter.put("/notes/{note_id}", status_code=status.HTTP_200_OK)
-async def update_note(note_id: int, db: db_dependencies, request: Request, body: NoteUpdateSchema):
+def update_note(note_id: int, db: db_dependencies, request: Request, body: NoteUpdateSchema):
     try:
         user_id = _current_user_id(request, db)
         saved = db.query(SavedDB).filter(SavedDB.saved_id == user_id).first()
@@ -140,16 +142,16 @@ async def update_note(note_id: int, db: db_dependencies, request: Request, body:
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to update note.",
-            "error": str(e),
+            
         })
 
 
 @savedrouter.delete("/notes/{note_id}", status_code=status.HTTP_200_OK)
-async def delete_note(note_id: int, db: db_dependencies, request: Request):
+def delete_note(note_id: int, db: db_dependencies, request: Request):
     try:
         user_id = _current_user_id(request, db)
         saved = db.query(SavedDB).filter(SavedDB.saved_id == user_id).first()
@@ -171,16 +173,16 @@ async def delete_note(note_id: int, db: db_dependencies, request: Request):
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to delete note.",
-            "error": str(e),
+            
         })
 
 
 @savedrouter.post("/universities", status_code=status.HTTP_201_CREATED)
-async def save_university(db: db_dependencies, request: Request, body: UniversitySaveSchema):
+def save_university(db: db_dependencies, request: Request, body: UniversitySaveSchema):
     try:
         user_id = _current_user_id(request, db)
         saved = get_or_create_saved(db, user_id)
@@ -211,16 +213,16 @@ async def save_university(db: db_dependencies, request: Request, body: Universit
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to save university.",
-            "error": str(e),
+            
         })
 
 
 @savedrouter.get("/universities", status_code=status.HTTP_200_OK)
-async def list_universities(db: db_dependencies, request: Request):
+def list_universities(db: db_dependencies, request: Request, limit: int = Query(default=100, ge=1, le=200), offset: int = Query(default=0, ge=0)):
     try:
         user_id = _current_user_id(request, db)
         saved = db.query(SavedDB).filter(SavedDB.saved_id == user_id).first()
@@ -230,6 +232,8 @@ async def list_universities(db: db_dependencies, request: Request):
             db.query(UniversityDB)
             .filter(UniversityDB.uni_id == saved.id)
             .order_by(desc(UniversityDB.id))
+            .offset(offset)
+            .limit(limit)
             .all()
         )
         return {"message": "Saved universities retrieved.", "data": [serialize_university(r) for r in rows]}
@@ -237,15 +241,15 @@ async def list_universities(db: db_dependencies, request: Request):
     except HTTPException:
         raise
 
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to load saved universities.",
-            "error": str(e),
+            
         })
 
 
 @savedrouter.delete("/universities/{row_id}", status_code=status.HTTP_200_OK)
-async def delete_university(row_id: int, db: db_dependencies, request: Request):
+def delete_university(row_id: int, db: db_dependencies, request: Request):
     try:
         user_id = _current_user_id(request, db)
         saved = db.query(SavedDB).filter(SavedDB.saved_id == user_id).first()
@@ -267,9 +271,9 @@ async def delete_university(row_id: int, db: db_dependencies, request: Request):
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to remove university.",
-            "error": str(e),
+            
         })

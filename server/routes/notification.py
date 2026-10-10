@@ -1,5 +1,5 @@
-from fastapi import status, APIRouter, HTTPException, Request
-from sqlalchemy import desc
+from fastapi import status, APIRouter, HTTPException, Request, Query
+from sqlalchemy import desc, and_
 
 from models.notification import Notification as NotificationDB, NotificationRead as ReadDB
 from models.user import User as UserDB
@@ -25,9 +25,17 @@ def _current_user_id(request: Request, db) -> int:
 
 
 def _require_admin(request: Request, db) -> int:
-    user_id = _current_user_id(request, db)
-    user = db.query(UserDB).filter(UserDB.id == user_id).first()
-    if not user or not getattr(user, "is_admin", False):
+    # Single user lookup (was two: _current_user_id + re-query).
+    token = get_access_token(request)
+    if not token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required.")
+    user_id = verify_access_token(token)
+    if not user_id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired access token.")
+    user = db.query(UserDB).filter(UserDB.id == int(user_id)).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found.")
+    if not getattr(user, "is_admin", False):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required.")
     return user.id
 
@@ -45,18 +53,29 @@ def serialize(notification, read):
 
 
 @notificationrouter.get("/mine", status_code=status.HTTP_200_OK)
-async def my_notifications(db: db_dependencies, request: Request):
+def my_notifications(
+    db: db_dependencies,
+    request: Request,
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+):
     try:
         user_id = _current_user_id(request, db)
         rows = (
             db.query(NotificationDB)
             .order_by(desc(NotificationDB.id))
-            .limit(50)
+            .offset(offset)
+            .limit(limit)
             .all()
         )
+        if not rows:
+            return {"message": "Notifications retrieved.", "data": []}
+        ids = [n.id for n in rows]
         read_ids = {
             r.notification_id
-            for r in db.query(ReadDB).filter(ReadDB.user_id == user_id).all()
+            for r in db.query(ReadDB.notification_id)
+            .filter(ReadDB.user_id == user_id, ReadDB.notification_id.in_(ids))
+            .all()
         }
         return {
             "message": "Notifications retrieved.",
@@ -66,47 +85,56 @@ async def my_notifications(db: db_dependencies, request: Request):
     except HTTPException:
         raise
 
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to load notifications.",
-            "error": str(e),
         })
 
 
 @notificationrouter.get("/unread-count", status_code=status.HTTP_200_OK)
-async def unread_count(db: db_dependencies, request: Request):
+def unread_count(db: db_dependencies, request: Request):
     try:
         user_id = _current_user_id(request, db)
-        total = db.query(NotificationDB).count()
-        read = db.query(ReadDB).filter(ReadDB.user_id == user_id).count()
-        return {"unread": max(0, total - read)}
+        # Single COUNT with LEFT JOIN instead of two full-table counts.
+        unread = (
+            db.query(NotificationDB)
+            .outerjoin(
+                ReadDB,
+                and_(
+                    ReadDB.notification_id == NotificationDB.id,
+                    ReadDB.user_id == user_id,
+                ),
+            )
+            .filter(ReadDB.id.is_(None))
+            .count()
+        )
+        return {"unread": max(0, unread)}
 
     except HTTPException:
         raise
 
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to load unread count.",
-            "error": str(e),
         })
 
 
 @notificationrouter.put("/{notification_id}/read", status_code=status.HTTP_200_OK)
-async def mark_read(notification_id: int, db: db_dependencies, request: Request):
+def mark_read(notification_id: int, db: db_dependencies, request: Request):
     try:
         user_id = _current_user_id(request, db)
-        notification = (
-            db.query(NotificationDB).filter(NotificationDB.id == notification_id).first()
+        exists = (
+            db.query(NotificationDB.id).filter(NotificationDB.id == notification_id).first()
         )
-        if not notification:
+        if not exists:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Notification not found.")
 
-        existing = (
+        already = (
             db.query(ReadDB)
             .filter(ReadDB.notification_id == notification_id, ReadDB.user_id == user_id)
             .first()
         )
-        if not existing:
+        if not already:
             db.add(ReadDB(notification_id=notification_id, user_id=user_id))
             db.commit()
         return {"message": "Marked as read."}
@@ -115,16 +143,15 @@ async def mark_read(notification_id: int, db: db_dependencies, request: Request)
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to mark notification.",
-            "error": str(e),
         })
 
 
 @notificationrouter.post("", status_code=status.HTTP_201_CREATED)
-async def create_notification(db: db_dependencies, request: Request, body: NotificationCreateSchema):
+def create_notification(db: db_dependencies, request: Request, body: NotificationCreateSchema):
     try:
         _require_admin(request, db)
         notification = NotificationDB(
@@ -142,16 +169,15 @@ async def create_notification(db: db_dependencies, request: Request, body: Notif
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to post notification.",
-            "error": str(e),
         })
 
 
 @notificationrouter.delete("/{notification_id}", status_code=status.HTTP_200_OK)
-async def delete_notification(notification_id: int, db: db_dependencies, request: Request):
+def delete_notification(notification_id: int, db: db_dependencies, request: Request):
     try:
         _require_admin(request, db)
         notification = (
@@ -169,9 +195,8 @@ async def delete_notification(notification_id: int, db: db_dependencies, request
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to delete notification.",
-            "error": str(e),
         })

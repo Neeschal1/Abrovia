@@ -1,5 +1,6 @@
-from fastapi import status, APIRouter, HTTPException, Request
+from fastapi import status, APIRouter, HTTPException, Request, Query
 from sqlalchemy import desc
+import time
 
 from models.review import Review as ReviewDB
 from models.profile import UserProfile as UserProfileDB, UsersBasicInfo as BasicInfoDB
@@ -10,6 +11,11 @@ from core.security import verify_access_token
 from core.token import get_access_token
 
 reviewrouter = APIRouter(prefix="/reviews", tags=["Reviews"])
+
+# Tiny in-process TTL cache for the public hot path. Per-process is fine
+# for a read-heavy list; each entry expires quickly so all workers converge.
+_RECENT_CACHE = {"expires": 0.0, "payload": None}
+RECENT_TTL_SECONDS = 30
 
 
 def _current_user_id(request: Request, db) -> int:
@@ -35,15 +41,17 @@ def serialize(review, author=None):
     }
 
 
-def author_name(db, profile_id):
-    basic = (
-        db.query(BasicInfoDB)
-        .filter(BasicInfoDB.profile_id == profile_id)
-        .first()
-    )
-    if basic and basic.fullname:
-        return basic.fullname
-    return "Abrovia Student"
+def author_names_batched(db, profile_ids):
+    """Single IN query instead of one query per review (N+1 fix)."""
+    ids = list({pid for pid in profile_ids if pid is not None})
+    if not ids:
+        return {}
+    rows = db.query(BasicInfoDB).filter(BasicInfoDB.profile_id.in_(ids)).all()
+    names = {}
+    for b in rows:
+        if b and b.fullname:
+            names[b.profile_id] = b.fullname
+    return names
 
 
 def profile_with_basic(db, user_id):
@@ -61,7 +69,7 @@ def profile_with_basic(db, user_id):
 
 
 @reviewrouter.post("", status_code=status.HTTP_201_CREATED)
-async def create_review(db: db_dependencies, request: Request, body: ReviewCreateSchema):
+def create_review(db: db_dependencies, request: Request, body: ReviewCreateSchema):
     try:
         user_id = _current_user_id(request, db)
         profile, _ = profile_with_basic(db, user_id)
@@ -85,22 +93,22 @@ async def create_review(db: db_dependencies, request: Request, body: ReviewCreat
         db.add(review)
         db.commit()
         db.refresh(review)
+        _RECENT_CACHE["expires"] = 0.0  # invalidate public list
         return {"message": "Review submitted. Thank you!", "data": serialize(review)}
 
     except HTTPException:
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to submit review.",
-            "error": str(e),
         })
 
 
 @reviewrouter.get("/mine", status_code=status.HTTP_200_OK)
-async def my_review(db: db_dependencies, request: Request):
+def my_review(db: db_dependencies, request: Request):
     try:
         user_id = _current_user_id(request, db)
         profile = (
@@ -118,36 +126,50 @@ async def my_review(db: db_dependencies, request: Request):
     except HTTPException:
         raise
 
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to load review.",
-            "error": str(e),
         })
 
 
 @reviewrouter.get("/recent", status_code=status.HTTP_200_OK)
-async def recent_reviews(db: db_dependencies, request: Request, limit: int = 10):
+def recent_reviews(
+    db: db_dependencies,
+    request: Request,
+    limit: int = Query(default=10, ge=1, le=50),
+    offset: int = Query(default=0, ge=0),
+):
     try:
+        # Cache only the default first page (the hot path).
+        use_cache = offset == 0 and limit == 10
+        now = time.monotonic()
+        if use_cache and _RECENT_CACHE["payload"] is not None and now < _RECENT_CACHE["expires"]:
+            return _RECENT_CACHE["payload"]
         rows = (
             db.query(ReviewDB)
             .order_by(desc(ReviewDB.id))
-            .limit(max(1, min(limit, 50)))
+            .offset(offset)
+            .limit(limit)
             .all()
         )
-        return {
+        names = author_names_batched(db, [r.userid for r in rows])
+        payload = {
             "message": "Reviews retrieved.",
-            "data": [serialize(r, author=author_name(db, r.userid)) for r in rows],
+            "data": [serialize(r, author=names.get(r.userid, "Abrovia Student")) for r in rows],
         }
+        if use_cache:
+            _RECENT_CACHE["payload"] = payload
+            _RECENT_CACHE["expires"] = now + RECENT_TTL_SECONDS
+        return payload
 
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to load reviews.",
-            "error": str(e),
         })
 
 
 @reviewrouter.delete("/mine", status_code=status.HTTP_200_OK)
-async def delete_review(db: db_dependencies, request: Request):
+def delete_review(db: db_dependencies, request: Request):
     try:
         user_id = _current_user_id(request, db)
         profile = (
@@ -163,15 +185,15 @@ async def delete_review(db: db_dependencies, request: Request):
 
         db.delete(review)
         db.commit()
+        _RECENT_CACHE["expires"] = 0.0
         return {"message": "Review deleted."}
 
     except HTTPException:
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
             "message": "Failed to delete review.",
-            "error": str(e),
         })

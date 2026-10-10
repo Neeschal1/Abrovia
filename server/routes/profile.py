@@ -82,7 +82,7 @@ def serialize_profile(db, profile):
 
 
 @userprofile.post("/create-new-profile", status_code=status.HTTP_201_CREATED)
-async def create_new_profile(db: db_dependencies, request: Request, profile_data: ProfileCreateSchema,):
+def create_new_profile(db: db_dependencies, request: Request, profile_data: ProfileCreateSchema,):
     try:
         user_id = get_current_user_id(request, db)
         user = db.query(UserDB).filter(UserDB.id == user_id).first()
@@ -102,18 +102,18 @@ async def create_new_profile(db: db_dependencies, request: Request, profile_data
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
                 "message": "Failed to save profile.",
-                "error": str(e),
+                
             },
         )
 
 
 @userprofile.get("/my-profile", status_code=status.HTTP_200_OK)
-async def get_my_profile(db: db_dependencies, request: Request):
+def get_my_profile(db: db_dependencies, request: Request):
     try:
         user_id = get_current_user_id(request, db)
         profile = (db.query(UserProfileDB).filter(UserProfileDB.user_id == user_id).first())
@@ -128,16 +128,16 @@ async def get_my_profile(db: db_dependencies, request: Request):
     except HTTPException:
         raise
 
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
                 "message": "Failed to retrieve profile.",
-                "error": str(e),
+                
             },
         )
 
 
 @userprofile.put("/update-profile", status_code=status.HTTP_200_OK)
-async def update_profile(db: db_dependencies, request: Request, profile_data: ProfileCreateSchema,):
+def update_profile(db: db_dependencies, request: Request, profile_data: ProfileCreateSchema,):
     try:
         user_id = get_current_user_id(request, db)
         profile = upsert_profile(db, user_id, profile_data)
@@ -151,18 +151,18 @@ async def update_profile(db: db_dependencies, request: Request, profile_data: Pr
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
                 "message": "Failed to update profile.",
-                "error": str(e),
+                
             },
         )
 
 
 @userprofile.delete("/delete-profile", status_code=status.HTTP_200_OK)
-async def delete_profile(db: db_dependencies, request: Request):
+def delete_profile(db: db_dependencies, request: Request):
     try:
         user_id = get_current_user_id(request, db)
         profile = (db.query(UserProfileDB).filter(UserProfileDB.user_id == user_id).first())
@@ -180,11 +180,11 @@ async def delete_profile(db: db_dependencies, request: Request):
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
                 "message": "Failed to delete profile.",
-                "error": str(e),
+                
             },
         )

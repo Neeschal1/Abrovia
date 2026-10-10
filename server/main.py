@@ -1,6 +1,7 @@
-from fastapi import FastAPI, status
+from fastapi import FastAPI, status, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.gzip import GZipMiddleware
 import os
 from middleware.cors import setup_cors
 from middleware.rate_limit import RateLimitMiddleware
@@ -27,7 +28,22 @@ app = FastAPI(
 
 # middlewares
 setup_cors(app)
-app.add_middleware(RateLimitMiddleware, get_user_id=get_user_id)
+# Compress large JSON payloads (university dataset, lists) — big win for
+# response time on slow networks. No behavior change.
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+# Re-enabled behind env flag (RATE_LIMIT_ENABLED, default true). Protects the
+# DB-backed API from burst abuse / accidental parallel-client storms.
+if Config.RATE_LIMIT_ENABLED:
+    app.add_middleware(RateLimitMiddleware, get_user_id=get_user_id)
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    # Never leak internals (str(e)) to clients; keeps error shape uniform.
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={"message": "Something went wrong. Please try again."},
+    )
 
 # routes integration
 app.include_router(university)

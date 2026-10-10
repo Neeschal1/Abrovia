@@ -12,6 +12,6 @@ class Payment(Base):
     amount = Column(Float, nullable=False)
     currency = Column(String(10), nullable=False, default="NPR")
     receipt_path = Column(String(255))
-    status = Column(String(20), nullable=False, default="pending")
+    status = Column(String(20), nullable=False, default="pending", index=True)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
     reviewed_at = Column(DateTime)

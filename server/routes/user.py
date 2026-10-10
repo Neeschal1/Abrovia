@@ -17,7 +17,7 @@ userrouter = APIRouter(prefix="/user", tags=["Authentications"])
 
 # Continue
 @userrouter.post("/authenticate-user/", status_code=status.HTTP_201_CREATED)
-async def create_user(db: db_dependencies, userSchema: UserSchema, response: Response):
+def create_user(db: db_dependencies, userSchema: UserSchema, response: Response):
     try:
         existing_user = (db.query(UserDB).filter(UserDB.email == userSchema.email).first())
         if existing_user:
@@ -59,17 +59,17 @@ async def create_user(db: db_dependencies, userSchema: UserSchema, response: Res
     except HTTPException:
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"message": "Exception occurred!", "detail": str(e)},
+            detail={"message": "Exception occurred!", },
         )
 
 
 # Checks whether the token is available in cookie or not
 @userrouter.get("/me/", status_code=status.HTTP_200_OK)
-async def get_current_user(request: Request):
+def get_current_user(request: Request):
     token = get_access_token(request)
     user_id = verify_access_token(token)
     if not user_id:
@@ -82,7 +82,7 @@ async def get_current_user(request: Request):
 
 # logout an existing account
 @userrouter.post("/logout/")
-async def logout(response: Response, request: Request):
+def logout(response: Response, request: Request):
     try:
         access_token = request.cookies.get("access_token")
         if access_token:
@@ -93,8 +93,8 @@ async def logout(response: Response, request: Request):
     except HTTPException:
         raise
 
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"message": "Exception occurred!", "detail": str(e)},
+            detail={"message": "Exception occurred!", },
         )

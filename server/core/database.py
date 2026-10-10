@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine, URL
 from sqlalchemy.orm import sessionmaker
 from fastapi import Depends
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base
 from typing import Annotated
 from sqlalchemy.orm import Session
 from env_config import Config
@@ -15,12 +15,26 @@ DATABASE_URL = URL.create(
     database=Config.DB_NAME,
 )
 
-engine = create_engine(DATABASE_URL)
+# Tuned for parallel users behind a pooled PG (Neon pooler):
+# pre_ping drops stale pooled conns, recycle avoids server-side timeouts,
+# modest pool keeps connection count bounded under burst traffic.
+# Sync engine + sync (def) endpoints => FastAPI runs DB work in its
+# threadpool instead of blocking the event loop.
+engine = create_engine(
+    DATABASE_URL,
+    pool_size=10,
+    max_overflow=20,
+    pool_timeout=30,
+    pool_recycle=1800,
+    pool_pre_ping=True,
+    connect_args={"sslmode": "require", "connect_timeout": 10},
+)
 
 SessionLocal = sessionmaker(
-    bind = engine, 
-    autoflush = False, 
-    autocommit = False
+    bind=engine,
+    autoflush=False,
+    autocommit=False,
+    expire_on_commit=False,
 )
 
 Base = declarative_base()
