@@ -1,7 +1,8 @@
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from middleware.analytics import record_hit
+from core.security import verify_access_token
+from middleware.analytics import record_hit, record_presence
 
 
 class AnalyticsMiddleware(BaseHTTPMiddleware):
@@ -26,6 +27,15 @@ class AnalyticsMiddleware(BaseHTTPMiddleware):
                 f"{identity}:{client}",
                 client,
             )
+            # Live presence: a cheap JWT check (no DB) stamps every
+            # authenticated call, so the panel can show who is online now.
+            if user and not admin:
+                try:
+                    sub = verify_access_token(user)
+                    if sub and str(sub).isdigit():
+                        record_presence(str(sub), request.url.path)
+                except Exception:
+                    pass
         except Exception:
             pass
         return response

@@ -29,7 +29,7 @@ from models.notification import Notification as NotificationDB, NotificationRead
 from schemas.payment import PaymentReviewSchema
 from core.database import db_dependencies
 from core.security import create_access_token, verify_access_token
-from middleware.analytics import snapshot as analytics_snapshot
+from middleware.analytics import snapshot as analytics_snapshot, presence_snapshot
 from routes.profile import serialize_profile
 from routes.payment import serialize as serialize_payment
 from routes.review import serialize as serialize_review, author_names_batched
@@ -451,6 +451,38 @@ def admin_notification_delete(notification_id: int, db: db_dependencies, request
     db.delete(n)
     db.commit()
     return {"message": "Notification deleted."}
+
+
+# ---------- live presence ----------
+
+@adminrouter.get("/presence", status_code=status.HTTP_200_OK)
+def admin_presence(
+    db: db_dependencies,
+    request: Request,
+    window: int = Query(default=90, ge=10, le=600),
+):
+    """Users who called the API within the last `window` seconds — i.e. live
+    on the site right now. Refreshed on every authenticated request, so no
+    client changes were needed."""
+    _require_panel_admin(request, db)
+    live = presence_snapshot(window_seconds=window)
+    users = (
+        db.query(UserDB).filter(UserDB.id.in_([int(uid) for uid in live])).all()
+        if live else []
+    )
+    by_id = {u.id: u for u in users}
+    now = datetime.now(timezone.utc).timestamp()
+    data = []
+    for uid, info in sorted(live.items(), key=lambda kv: kv[1]["ts"], reverse=True):
+        u = by_id.get(int(uid))
+        data.append({
+            "user_id": int(uid),
+            "fullname": u.fullname if u else None,
+            "email": u.email if u else None,
+            "last_seen_seconds_ago": max(0, int(now - info["ts"])),
+            "last_endpoint": info["path"],
+        })
+    return {"message": "Live users retrieved.", "data": {"live_count": len(data), "users": data}}
 
 
 # ---------- api analytics ----------

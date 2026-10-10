@@ -43,6 +43,7 @@ export const createNotification = (payload) =>
 export const deleteNotification = (id) =>
   wrap(() => api.delete(`/admin/notifications/${id}`));
 export const fetchApiHits = () => wrap(() => api.get("/admin/api-hits"));
+export const fetchPresence = () => wrap(() => api.get("/admin/presence"));
 export const fetchAdmins = () => wrap(() => api.get("/admin/list"));
 export const createAdmin = (username, password) =>
   wrap(() => api.post("/admin/create", { username, password }));

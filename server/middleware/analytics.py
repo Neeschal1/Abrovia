@@ -18,6 +18,32 @@ _hits_by_path: Counter = Counter()
 _hits_by_identity: Counter = Counter()
 _started_at = time.time()
 
+# Live presence: user_id -> {"ts": float, "path": str}. Refreshed on every
+# authenticated API hit, so "live now" means "called the API within the
+# window" with zero client changes.
+_presence: dict = {}
+PRESENCE_TTL_SECONDS = 5 * 60
+
+
+def record_presence(user_id: str, path: str):
+    with _lock:
+        _presence[str(user_id)] = {"ts": time.time(), "path": path}
+
+
+def presence_snapshot(window_seconds: int = 90):
+    now = time.time()
+    with _lock:
+        live = {
+            uid: info
+            for uid, info in _presence.items()
+            if now - info["ts"] <= window_seconds
+        }
+        # Prune stale entries so the map can't grow with one-time visitors.
+        stale = [uid for uid, info in _presence.items() if now - info["ts"] > PRESENCE_TTL_SECONDS]
+        for uid in stale:
+            del _presence[uid]
+    return live
+
 
 def record_hit(method: str, path: str, status_code: int, identity: str, ip: str):
     entry = {
