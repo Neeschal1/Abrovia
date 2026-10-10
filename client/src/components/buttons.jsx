@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { auth, googleProvider, fbProvider } from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
-import Login from "../services/auth/login";
-import Signup from "../services/auth/signup";
+import AuthUser from "../services/auth/authorize";
+import api from "../constants/api";
 
 export const PrimaryButton = ({ btnText, navPath, action }) => {
   const navigation = useNavigate();
@@ -108,30 +108,22 @@ export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
       fullName: responseFullName,
       photoURL: responsePhotoURL,
     };
+
     localStorage.setItem("userData", JSON.stringify(UsersOauthData));
     console.log(
       "Users Data after saving in local storage: ",
       localStorage.getItem("userData"),
     );
 
-    if (VerifiedResponse === true && btnName === "signup") {
-      navigation("/profile-setup");
-      // const data = await Signup(responseEmail, responseFullName);
-      // if (data === 201) {
-      // } else if (data === 409) {
-      //   alert("You already have an account linked with that email.");
-      // } else {
-      //   alert("Failed to sign up. Please try again later!")
-      // }
-    } else if (VerifiedResponse === true && btnName === "login") {
-      navigation("/dashboard");
-    //   const data = await Login(responseEmail, responseFullName);
-    //   if (data === 200) {
-    //   } else {
-    //     alert("Failed to log in!");
-    //   }
-    // } else {
-    //   alert("You are not authorized to access this page.");
+    const resp = await AuthUser(responseEmail, responseFullName)
+    if (resp === 200){
+      navigation("/dashboard")
+      return
+    } else if (resp === 201) {
+      navigation("/profile-setup")
+      return
+    } else {
+      alert("Failed to authenticate. Try again!")
     }
   };
 

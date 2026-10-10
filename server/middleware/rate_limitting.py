@@ -1,22 +1,35 @@
+
 from collections import defaultdict
 from typing import Dict, Optional, Callable
+import time
+
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
-from fastapi import Request
-from .auth import get_user_id
-import time
+
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
     anonymous_daily_limit = 15
     authenticated_daily_limit = 200
     request_interval = 1.0
-    excluded_path = {"/docs", "/redoc", "/openapi.json"}
 
-    def __init__(self, app, dispatch=None, get_user_id: Optional[Callable] = None):
+    excluded_path = {
+        "/docs",
+        "/redoc",
+        "/openapi.json",
+    }
+
+    def __init__(
+        self,
+        app,
+        dispatch=None,
+        get_user_id: Optional[Callable] = None,
+    ):
         super().__init__(app, dispatch)
         self.get_user_id = get_user_id
-        self.rate_limit_records: Dict[str, dict] = defaultdict(lambda: {
+
+        self.rate_limit_records: Dict[str, dict] = defaultdict(
+            lambda: {
                 "last_request": 0.0,
                 "daily_count": 0,
                 "day": "",
@@ -28,10 +41,12 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next):
         path = request.url.path
+
         if path in self.excluded_path:
             return await call_next(request)
 
         user_id = None
+
         if self.get_user_id:
             user_id = await self.get_user_id(request)
 
@@ -39,54 +54,76 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             identifier = f"user:{user_id}"
             daily_limit = self.authenticated_daily_limit
             user_type = "authenticated"
-
         else:
-            client_ip = request.client.host
+            client_ip = (
+                request.client.host
+                if request.client
+                else "unknown"
+            )
             identifier = f"ip:{client_ip}"
             daily_limit = self.anonymous_daily_limit
             user_type = "anonymous"
 
         current_time = time.time()
-        current_day = time.strftime("%Y-%m-%d", time.localtime(current_time))
+        current_day = time.strftime(
+            "%Y-%m-%d",
+            time.localtime(current_time),
+        )
+
         record = self.rate_limit_records[identifier]
 
         if record["day"] != current_day:
             record["day"] = current_day
             record["daily_count"] = 0
 
-        time_since_last_request = (current_time - record["last_request"])
+        time_since_last_request = (
+            current_time - record["last_request"]
+        )
+
         if time_since_last_request < self.request_interval:
-            retry_after = max(1, int(self.request_interval - time_since_last_request) + 1)
-            await self.logging(f"{identifier} exceeded " f"1 request/second")
+            retry_after = max(
+                1,
+                int(
+                    self.request_interval
+                    - time_since_last_request
+                ) + 1,
+            )
+
+            await self.logging(
+                f"{identifier} exceeded 1 request/second"
+            )
+
             return JSONResponse(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 content={
                     "message": "Too many requests.",
                     "detail": (
-                        "Please wait before "
-                        "making another request."
+                        "Please wait before making "
+                        "another request."
                     ),
                     "retry_after": retry_after,
                 },
-                
                 headers={
                     "Retry-After": str(retry_after),
                     "X-RateLimit-Limit": str(daily_limit),
                     "X-RateLimit-Remaining": str(
                         max(
                             0,
-                            daily_limit
-                            - record["daily_count"],
+                            daily_limit - record["daily_count"],
                         )
                     ),
                 },
             )
 
         if record["daily_count"] >= daily_limit:
-            await self.logging(f"{identifier} exceeded daily limit " f"({record['daily_count']}/{daily_limit})")
+            await self.logging(
+                f"{identifier} exceeded daily limit "
+                f"({record['daily_count']}/{daily_limit})"
+            )
 
             return JSONResponse(
-                status_code=status.HTTP_429_TOO_MANY_REQUESTS, content={
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                content={
                     "message": "Daily rate limit exceeded.",
                     "limit": daily_limit,
                     "used": record["daily_count"],
@@ -100,21 +137,29 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 },
             )
 
-
         record["daily_count"] += 1
         record["last_request"] = current_time
 
-        await self.logging(f"{user_type} request | " f"{identifier} | " f"{record['daily_count']}/{daily_limit} | " f"{path}")
+        await self.logging(
+            f"{user_type} request | {identifier} | "
+            f"{record['daily_count']}/{daily_limit} | {path}"
+        )
 
         start_time = time.time()
         response = await call_next(request)
         process_time = time.time() - start_time
 
-        response.headers["X-Process-Time"] = (f"{process_time:.4f}")
+        response.headers["X-Process-Time"] = (
+            f"{process_time:.4f}"
+        )
         response.headers["X-RateLimit-Limit"] = str(daily_limit)
-        response.headers["X-RateLimit-Remaining"] = str(max(0, daily_limit - record["daily_count"]))
-        response.headers["X-RateLimit-Type"] = (user_type)
+        response.headers["X-RateLimit-Remaining"] = str(
+            max(0, daily_limit - record["daily_count"])
+        )
+        response.headers["X-RateLimit-Type"] = user_type
 
-        await self.logging(f"Response for {path} " f"took {process_time:.4f}s")
+        await self.logging(
+            f"Response for {path} took {process_time:.4f}s"
+        )
 
         return response

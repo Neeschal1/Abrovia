@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import {
   BadgeDollarSign,
-  Camera,
   FlaskConical,
   GraduationCap,
   MapPin,
@@ -30,11 +29,45 @@ import {
   Title,
 } from "../../../components/componentsLayout";
 
-const EDUCATION_LEVELS = ["High School / +2", "Diploma", "Bachelor's", "Master's", "Other"];
-const DEGREES_TO_STUDY = ["Bachelor's", "Master's", "MBA", "PhD", "Diploma", "Certificate"];
-const TEST_TYPES = ["IELTS", "PTE", "TOEFL iBT", "Duolingo", "GRE", "GMAT", "SAT", "ACT", "LanguageCERT", "JLPT", "TOPIK"];
-const SCHOLARSHIP_PREFS = ["Must-have", "Preferred", "Nice-to-have", "Not needed"];
-const PASSPORT_STATUS = ["I have a passport", "Applied, waiting", "No passport yet"];
+const EDUCATION_LEVELS = [
+  "High School / +2",
+  "Diploma",
+  "Bachelor's",
+  "Master's",
+  "Other",
+];
+const DEGREES_TO_STUDY = [
+  "Bachelor's",
+  "Master's",
+  "MBA",
+  "PhD",
+  "Diploma",
+  "Certificate",
+];
+const TEST_TYPES = [
+  "IELTS",
+  "PTE",
+  "TOEFL iBT",
+  "Duolingo",
+  "GRE",
+  "GMAT",
+  "SAT",
+  "ACT",
+  "LanguageCERT",
+  "JLPT",
+  "TOPIK",
+];
+const SCHOLARSHIP_PREFS = [
+  "Must-have",
+  "Preferred",
+  "Nice-to-have",
+  "Not needed",
+];
+const PASSPORT_STATUS = [
+  "I have a passport",
+  "Applied, waiting",
+  "No passport yet",
+];
 const PSW_LEVELS = [
   { value: "1", label: "Not important" },
   { value: "2", label: "Nice to have" },
@@ -42,9 +75,17 @@ const PSW_LEVELS = [
   { value: "4", label: "Very important" },
   { value: "5", label: "Decisive" },
 ];
+const WEATHER = [
+  { value: "1", label: "Summer" },
+  { value: "2", label: "Winter" },
+  { value: "3", label: "Autumn" },
+  { value: "4", label: "Spring" },
+];
 
 const CURRENT_YEAR = new Date().getFullYear();
-const GRAD_YEARS = Array.from({ length: 19 }, (_, i) => String(CURRENT_YEAR - 10 + i));
+const GRAD_YEARS = Array.from({ length: 19 }, (_, i) =>
+  String(CURRENT_YEAR - 10 + i),
+);
 const INTAKES = (() => {
   const list = [];
   for (let y = CURRENT_YEAR; y <= CURRENT_YEAR + 3; y++) {
@@ -57,9 +98,18 @@ const INTAKES = (() => {
 const inputClass =
   "h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-text outline-none transition placeholder:text-mutedtext/60 focus:border-primary focus:ring-4 focus:ring-primary/10";
 
-const Text = ({ label, value, onChange, placeholder, type = "text", inputMode }) => (
+const Text = ({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  inputMode,
+}) => (
   <div className="w-full">
-    <label className="mb-2 block text-xs font-semibold text-text">{label}</label>
+    <label className="mb-2 block text-xs font-semibold text-text">
+      {label}
+    </label>
     <input
       type={type}
       inputMode={inputMode}
@@ -71,9 +121,17 @@ const Text = ({ label, value, onChange, placeholder, type = "text", inputMode })
   </div>
 );
 
-const Select = ({ label, value, onChange, options, placeholder = "Select…" }) => (
+const Select = ({
+  label,
+  value,
+  onChange,
+  options,
+  placeholder = "Select…",
+}) => (
   <div className="w-full">
-    <label className="mb-2 block text-xs font-semibold text-text">{label}</label>
+    <label className="mb-2 block text-xs font-semibold text-text">
+      {label}
+    </label>
     <div className="relative">
       <select
         value={value}
@@ -98,7 +156,14 @@ const Select = ({ label, value, onChange, options, placeholder = "Select…" }) 
   </div>
 );
 
-const SectionCard = ({ icon: Icon, index, title, subtitle, percent, children }) => (
+const SectionCard = ({
+  icon: Icon,
+  index,
+  title,
+  subtitle,
+  percent,
+  children,
+}) => (
   <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
     <div className="flex items-start justify-between gap-3">
       <div className="flex items-start gap-3">
@@ -136,7 +201,14 @@ const CompletionRing = ({ percent }) => {
   return (
     <div className="relative h-24 w-24 shrink-0">
       <svg viewBox="0 0 96 96" className="h-24 w-24 -rotate-90">
-        <circle cx="48" cy="48" r={radius} fill="none" strokeWidth="10" className="stroke-border" />
+        <circle
+          cx="48"
+          cy="48"
+          r={radius}
+          fill="none"
+          strokeWidth="10"
+          className="stroke-border"
+        />
         <circle
           cx="48"
           cy="48"
@@ -215,7 +287,9 @@ const ProfileHome = () => {
       ...prev,
       tests:
         prev.tests.length <= 1
-          ? prev.tests.map((t) => (t.id === id ? { ...t, type: "", score: "" } : t))
+          ? prev.tests.map((t) =>
+              t.id === id ? { ...t, type: "", score: "" } : t,
+            )
           : prev.tests.filter((t) => t.id !== id),
     }));
 
@@ -255,7 +329,9 @@ const ProfileHome = () => {
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {completion.sections.map((s) => (
               <div key={s.id} className="rounded-xl bg-background px-3 py-2">
-                <p className="truncate text-[11px] font-semibold text-text">{s.label}</p>
+                <p className="truncate text-[11px] font-semibold text-text">
+                  {s.label}
+                </p>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-border/60">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
@@ -294,15 +370,6 @@ const ProfileHome = () => {
               {(profile.fullName || "U").charAt(0).toUpperCase()}
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            aria-label="Change profile photo"
-            title="Change profile photo"
-            className="absolute -bottom-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-primary text-white shadow-md transition hover:bg-primarydark"
-          >
-            <Camera size={14} />
-          </button>
           <input
             ref={fileRef}
             type="file"
@@ -318,7 +385,9 @@ const ProfileHome = () => {
             <SmallDescription text="JPG or PNG up to 5 MB — resized automatically. Shown in the top bar, settings and here." />
           </div>
           {photoError && (
-            <p className="mt-1 text-[12px] font-medium text-error">{photoError}</p>
+            <p className="mt-1 text-[12px] font-medium text-error">
+              {photoError}
+            </p>
           )}
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
@@ -351,12 +420,40 @@ const ProfileHome = () => {
         subtitle="Who you are and how universities reach you"
         percent={completion.sections[0].percent}
       >
-        <Text label="Full name *" value={profile.fullName} onChange={set("fullName")} placeholder="e.g. Aarav Sharma" />
-        <Text label="Email *" value={profile.email} onChange={set("email")} placeholder="you@example.com" type="email" />
-        <Select label="Country *" value={profile.country} onChange={set("country")} options={countries} placeholder="Select country" />
-        <Text label="Phone number *" value={profile.phone} onChange={set("phone")} placeholder="+977-98XXXXXXXX" type="tel" />
+        <Text
+          label="Full name *"
+          value={profile.fullName}
+          onChange={set("fullName")}
+          placeholder="e.g. Aarav Sharma"
+        />
+        <Text
+          label="Email *"
+          value={profile.email}
+          onChange={set("email")}
+          placeholder="you@example.com"
+          type="email"
+        />
+        <Select
+          label="Country *"
+          value={profile.country}
+          onChange={set("country")}
+          options={countries}
+          placeholder="Select country"
+        />
+        <Text
+          label="Phone number *"
+          value={profile.phone}
+          onChange={set("phone")}
+          placeholder="+977-98XXXXXXXX"
+          type="tel"
+        />
         <div className="sm:col-span-2">
-          <Text label="Current address *" value={profile.address} onChange={set("address")} placeholder="Street, City" />
+          <Text
+            label="Current address *"
+            value={profile.address}
+            onChange={set("address")}
+            placeholder="Street, City"
+          />
         </div>
       </SectionCard>
 
@@ -368,12 +465,38 @@ const ProfileHome = () => {
         subtitle="Your current education and results"
         percent={completion.sections[1].percent}
       >
-        <Select label="Current education level *" value={profile.educationLevel} onChange={set("educationLevel")} options={EDUCATION_LEVELS} />
-        <Select label="Expected / graduation year *" value={profile.gradYear} onChange={set("gradYear")} options={gradYears} placeholder="Select year" />
-        <Text label="Degree *" value={profile.degree} onChange={set("degree")} placeholder="e.g. BSc CSIT, +2 Science" />
-        <Text label="Field *" value={profile.field} onChange={set("field")} placeholder="e.g. Computer Science" />
+        <Select
+          label="Current education level *"
+          value={profile.educationLevel}
+          onChange={set("educationLevel")}
+          options={EDUCATION_LEVELS}
+        />
+        <Select
+          label="Expected / graduation year *"
+          value={profile.gradYear}
+          onChange={set("gradYear")}
+          options={gradYears}
+          placeholder="Select year"
+        />
+        <Text
+          label="Degree *"
+          value={profile.degree}
+          onChange={set("degree")}
+          placeholder="e.g. BSc CSIT, +2 Science"
+        />
+        <Text
+          label="Field *"
+          value={profile.field}
+          onChange={set("field")}
+          placeholder="e.g. Computer Science"
+        />
         <div className="sm:col-span-2">
-          <Text label="CGPA / percentage *" value={profile.gpa} onChange={set("gpa")} placeholder="e.g. 3.7 / 4.0 or 85%" />
+          <Text
+            label="CGPA / percentage *"
+            value={profile.gpa}
+            onChange={set("gpa")}
+            placeholder="e.g. 3.7 / 4.0 or 85%"
+          />
         </div>
       </SectionCard>
 
@@ -385,12 +508,52 @@ const ProfileHome = () => {
         subtitle="Where you want to go and what to study"
         percent={completion.sections[2].percent}
       >
-        <Select label="Preferred destination *" value={profile.destination} onChange={set("destination")} options={countries} placeholder="Select destination" />
-        <Select label="Degree to study *" value={profile.degreeToStudy} onChange={set("degreeToStudy")} options={DEGREES_TO_STUDY} />
-        <Select label="Country priority 1 *" value={profile.priority1} onChange={set("priority1")} options={countries.filter((c) => c !== profile.priority2 && c !== profile.priority3)} placeholder="First choice" />
-        <Select label="Country priority 2" value={profile.priority2} onChange={set("priority2")} options={countries.filter((c) => c !== profile.priority1 && c !== profile.priority3)} placeholder="Second choice (optional)" />
-        <Select label="Country priority 3" value={profile.priority3} onChange={set("priority3")} options={countries.filter((c) => c !== profile.priority1 && c !== profile.priority2)} placeholder="Third choice (optional)" />
-        <Text label="Field of study *" value={profile.fieldOfStudy} onChange={set("fieldOfStudy")} placeholder="e.g. Data Science" />
+        <Select
+          label="Preferred destination *"
+          value={profile.destination}
+          onChange={set("destination")}
+          options={countries}
+          placeholder="Select destination"
+        />
+        <Select
+          label="Degree to study *"
+          value={profile.degreeToStudy}
+          onChange={set("degreeToStudy")}
+          options={DEGREES_TO_STUDY}
+        />
+        <Select
+          label="Country priority 1 *"
+          value={profile.priority1}
+          onChange={set("priority1")}
+          options={countries.filter(
+            (c) => c !== profile.priority2 && c !== profile.priority3,
+          )}
+          placeholder="First choice"
+        />
+        <Select
+          label="Country priority 2"
+          value={profile.priority2}
+          onChange={set("priority2")}
+          options={countries.filter(
+            (c) => c !== profile.priority1 && c !== profile.priority3,
+          )}
+          placeholder="Second choice (optional)"
+        />
+        <Select
+          label="Country priority 3"
+          value={profile.priority3}
+          onChange={set("priority3")}
+          options={countries.filter(
+            (c) => c !== profile.priority1 && c !== profile.priority2,
+          )}
+          placeholder="Third choice (optional)"
+        />
+        <Text
+          label="Field of study *"
+          value={profile.fieldOfStudy}
+          onChange={set("fieldOfStudy")}
+          placeholder="e.g. Data Science"
+        />
       </SectionCard>
 
       {/* 4. Others */}
@@ -402,46 +565,64 @@ const ProfileHome = () => {
         percent={completion.sections[3].percent}
       >
         <div className="w-full">
-          <Text label="Yearly budget (USD) *" value={profile.budget} onChange={set("budget")} placeholder="e.g. 25000" type="number" inputMode="numeric" />
+          <Text
+            label="Budget (in Dollars)*"
+            value={profile.budget}
+            onChange={set("budget")}
+            placeholder="e.g. 60,00,000"
+            type="number"
+            inputMode="numeric"
+          />
           {budgetNPR && (
-            <p className="mt-1 text-[12px] font-medium text-success">{budgetNPR}</p>
+            <p className="mt-1 text-[12px] font-medium text-success">
+              {budgetNPR}
+            </p>
           )}
         </div>
-        <Select label="Passport status" value={profile.passport} onChange={set("passport")} options={PASSPORT_STATUS} placeholder="Select status" />
-        <Select label="Preferred intake *" value={profile.intake} onChange={set("intake")} options={intakes} placeholder="Select intake" />
-        <Select label="Scholarship preference *" value={profile.scholarshipPref} onChange={set("scholarshipPref")} options={SCHOLARSHIP_PREFS} />
-
-        <div className="sm:col-span-2">
-          <p className="mb-2 text-xs font-semibold text-text">
-            Post-study work importance *
-          </p>
-          <div className="flex flex-wrap gap-1.5 rounded-xl border border-border bg-background p-1.5">
-            {PSW_LEVELS.map((level) => (
-              <button
-                key={level.value}
-                type="button"
-                onClick={() => set("pswImportance")(level.value)}
-                className={`h-9 flex-1 cursor-pointer rounded-lg px-2 text-[12px] font-semibold transition-all duration-200 ${
-                  profile.pswImportance === level.value
-                    ? "bg-primary text-white shadow-sm"
-                    : "text-mutedtext hover:bg-primarylight hover:text-primary"
-                }`}
-              >
-                {level.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
+        <Select
+          label="Passport status"
+          value={profile.passport}
+          onChange={set("passport")}
+          options={PASSPORT_STATUS}
+          placeholder="Select status"
+        />
+        <Select
+          label="Preferred intake *"
+          value={profile.intake}
+          onChange={set("intake")}
+          options={intakes}
+          placeholder="Select intake"
+        />
+        <Select
+          label="Scholarship preference *"
+          value={profile.scholarshipPref}
+          onChange={set("scholarshipPref")}
+          options={SCHOLARSHIP_PREFS}
+        />
+        <Select
+          label="Post-study work importance *"
+          value={profile.level}
+          onChange={set("pswImportance")}
+          options={PSW_LEVELS}
+        />
+        <Select
+          label="Favourable Weather *"
+          value={profile.level}
+          onChange={set("pswImportance")}
+          options={WEATHER}
+        />
         <div className="sm:col-span-2 rounded-xl bg-background p-4">
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primarylight text-primary">
               <FlaskConical size={16} />
             </span>
             <div>
-              <p className="text-[13px] font-semibold text-text">Standardised tests *</p>
+              <p className="text-[13px] font-semibold text-text">
+                Standardised tests *
+              </p>
               <p className="text-[12px] text-mutedtext">
-                At least one test with a score counts. Add more if you have taken several.
+                At least one test with a score counts. Add more if you have
+                taken several.
               </p>
             </div>
           </div>
@@ -499,7 +680,8 @@ const ProfileHome = () => {
         {completion.percent < 100 ? (
           <p className="flex items-center gap-1.5 text-[12px] text-mutedtext">
             <BadgeDollarSign size={13} className="text-secondarydark" />
-            {completion.totalCount - completion.filledCount} fields left — finish them to unlock sharper matches.
+            {completion.totalCount - completion.filledCount} fields left —
+            finish them to unlock sharper matches.
           </p>
         ) : (
           <p className="text-[12px] font-semibold text-success">

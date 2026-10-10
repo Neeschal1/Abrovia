@@ -50,7 +50,8 @@ export const SubTitle = ({ text, color }) => {
 export const Description = ({ centeralign = "start", text }) => {
   return (
     <h1
-      className={`lg:w-full text-${centeralign} text-[14px] font-normal leading-[1.8] text-mutedtext sm:text-[15px] md:text-[16px]`}
+      className="max-w-142.5 text-center lg:text-start text-[14px] font-regular leading-[1.8] text-mutedtext sm:text-[15px] md:text-[16px]"
+      style={centeralign === "center" ? { textAlign: "center" } : undefined}
     >
       {text}
     </h1>

@@ -13,6 +13,7 @@ import {
   StepGoals,
   StepPersonal,
 } from "./profileSteps";
+import ProfileData from "../../../services/profile/buildProfile";
 
 const ProfileSetupHome = () => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -112,8 +113,9 @@ const ProfileSetupHome = () => {
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const base = getProfile();
+
     saveProfile({
       ...base,
       fullName: formData.fullName.trim() || base.fullName,
@@ -129,7 +131,9 @@ const ProfileSetupHome = () => {
       field: formData.field.trim(),
       fieldOfStudy: formData.field.trim(),
     });
-    navigation('/dashboard')
+
+    await ProfileData(formData)
+    // navigation('/dashboard')
   };
 
   const progress = (currentStep / SETUP_STEPS.length) * 100;

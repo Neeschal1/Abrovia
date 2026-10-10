@@ -41,12 +41,15 @@ const App = () => {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Open Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/authentication" element={<Continue />} />
         <Route path="/about" element={<About />} />
         <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
         <Route path="/how-abrovia-works" element={<HowAbroviaWorks />} />
         <Route path="/privacy-policies" element={<Policies />} />
+
+        {/* Protected Routes */}
         <Route path="/profile-setup" element={<ProfileSetup />} />
         <Route path="/dashboard" element={<Template />}>
           <Route index element={<DashboardHome />} />
