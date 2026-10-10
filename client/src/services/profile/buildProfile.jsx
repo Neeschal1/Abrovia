@@ -1,4 +1,3 @@
-import axios from "axios";
 import api from "../../constants/api";
 import { API } from "../../constants/apiEndpoints";
 import { getProfile } from "../../utils/profile";
@@ -23,7 +22,7 @@ const ProfileData = async (formData) => {
     basic: {
       fullname: fullname || "",
       email: email || "",
-      phonenumber: Number(phone) || 0,
+      phonenumber: phone || "",
       address: formData.address?.trim() || "",
     },
 
@@ -52,19 +51,13 @@ const ProfileData = async (formData) => {
     },
   };
   try {
-    const res = await axios.post(
-      "http://localhost:8000/profile/create-new-profile/",
+    const res = await api.post(
+      API.PROFILE.CREATE,
       data,
-    );
-    console.log(
-      "Response from server for profile data: ",
-      res.data,
-      "\nStatus code: ",
-      res.status,
     );
     return res.status;
   } catch (err) {
-    console.log("Error: ", err);
+    return err.response?.status || 0;
   }
 };
 

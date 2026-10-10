@@ -133,7 +133,7 @@ const ProfileSetupHome = () => {
     });
 
     await ProfileData(formData)
-    // navigation('/dashboard')
+    navigation('/dashboard')
   };
 
   const progress = (currentStep / SETUP_STEPS.length) * 100;
