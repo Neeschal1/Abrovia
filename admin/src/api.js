@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const API_BASE = (
-  import.meta.env.VITE_API_URL
+  import.meta.env.VITE_API_URL || "https://abrovia-f9fb.onrender.com"
 ).replace(/\/+$/, "");
 
 const api = axios.create({
@@ -9,6 +9,19 @@ const api = axios.create({
   timeout: 60000,
   withCredentials: true,
   headers: { "Content-Type": "application/json" },
+});
+
+// Bearer token kept in memory only (never persisted): it authenticates every
+// request even in browsers that block third-party cookies, and it vanishes
+// on reload — so credentials are still asked on every visit.
+let adminToken = null;
+export const setAdminToken = (token) => {
+  adminToken = token || null;
+};
+
+api.interceptors.request.use((config) => {
+  if (adminToken) config.headers.Authorization = `Bearer ${adminToken}`;
+  return config;
 });
 
 export const receiptUrl = (path) =>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Routes, Route, Navigate, NavLink, useNavigate } from "react-router-dom";
-import { adminLogin, adminLogout } from "./api";
+import { adminLogin, adminLogout, setAdminToken } from "./api";
 import { useTheme } from "./theme.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Users from "./pages/Users.jsx";
@@ -55,6 +55,7 @@ function Login({ onDone }) {
     const { status, data } = await adminLogin(username.trim(), password);
     setBusy(false);
     if (status === 200) {
+      setAdminToken(data.data?.token);
       onDone(data.data);
     } else if (status === 404) {
       setError("Backend too old: redeploy the server (latest main) on Render, then retry.");
@@ -118,6 +119,7 @@ function Shell({ admin, onLogout }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const quit = async () => {
     await adminLogout();
+    setAdminToken(null);
     onLogout();
     navigate("/", { replace: true });
   };

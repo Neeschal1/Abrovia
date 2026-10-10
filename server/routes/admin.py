@@ -71,8 +71,17 @@ def seed_initial_admin(db):
 
 # ---------- guard ----------
 
+def _bearer_token(request: Request):
+    auth = request.headers.get("authorization", "")
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    return None
+
+
 def _require_panel_admin(request: Request, db) -> AdminDB:
-    token = request.cookies.get(ADMIN_COOKIE)
+    # Header first (works even when the browser blocks third-party cookies),
+    # cookie as fallback.
+    token = _bearer_token(request) or request.cookies.get(ADMIN_COOKIE)
     sub = verify_access_token(token) if token else None
     if not sub or not str(sub).startswith("admin:"):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Admin authentication required.")
@@ -116,8 +125,9 @@ def admin_login(db: db_dependencies, response: Response, body: dict):
     admin = db.query(AdminDB).filter(AdminDB.username == username).first()
     if not admin or not _check_password(password, admin.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid admin credentials.")
-    _set_admin_cookie(response, _admin_token(admin.id))
-    return {"message": "Admin login successful.", "data": {"id": admin.id, "username": admin.username}}
+    token = _admin_token(admin.id)
+    _set_admin_cookie(response, token)
+    return {"message": "Admin login successful.", "data": {"id": admin.id, "username": admin.username, "token": token}}
 
 
 @adminrouter.post("/logout", status_code=status.HTTP_200_OK)
