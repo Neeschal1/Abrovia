@@ -77,6 +77,8 @@ from sqlalchemy import text as _sa_text
 try:
     with engine.begin() as _conn:
         _conn.execute(_sa_text('ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS last_login TIMESTAMP'))
+        _conn.execute(_sa_text('ALTER TABLE "Payments" ADD COLUMN IF NOT EXISTS receipt_data BYTEA'))
+        _conn.execute(_sa_text('ALTER TABLE "Payments" ADD COLUMN IF NOT EXISTS receipt_mime VARCHAR(50)'))
 except Exception:
     pass
 

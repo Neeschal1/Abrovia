@@ -351,8 +351,25 @@ def admin_payments(
         item = serialize_payment(p, email=email)
         item["fullname"] = fullname
         item["receipt_url"] = f"{base_url}/{p.receipt_path}" if p.receipt_path else None
+        item["has_receipt"] = bool(p.receipt_data)
         data.append(item)
     return {"message": "Payments retrieved.", "total": total, "data": data}
+
+
+@adminrouter.get("/payments/{payment_id}/receipt", status_code=status.HTTP_200_OK)
+def admin_payment_receipt(payment_id: int, db: db_dependencies, request: Request):
+    """Serves the DB-stored screenshot bytes. Authenticated thumbnails and
+    full views in the panel load through here (works with the Bearer header,
+    unlike plain <img> tags, and survives server restarts)."""
+    from fastapi import Response
+    _require_panel_admin(request, db)
+    payment = db.query(PaymentDB).filter(PaymentDB.id == payment_id).first()
+    if not payment or not payment.receipt_data:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Screenshot no longer available.")
+    return Response(
+        content=bytes(payment.receipt_data),
+        media_type=payment.receipt_mime or "image/jpeg",
+    )
 
 
 @adminrouter.put("/payments/{payment_id}/review", status_code=status.HTTP_200_OK)

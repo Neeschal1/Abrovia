@@ -102,6 +102,8 @@ async def submit_payment(
             amount=PREMIUM_PRICE_NPR,
             currency=PREMIUM_CURRENCY,
             receipt_path=f"uploads/receipts/{filename}",
+            receipt_data=contents,
+            receipt_mime=screenshot.content_type,
             status="pending",
         )
         db.add(payment)

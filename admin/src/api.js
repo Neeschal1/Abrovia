@@ -57,6 +57,22 @@ export const deleteNotification = (id) =>
   wrap(() => api.delete(`/admin/notifications/${id}`));
 export const fetchApiHits = () => wrap(() => api.get("/admin/api-hits"));
 export const fetchPresence = () => wrap(() => api.get("/admin/presence"));
+
+// Screenshots load as blobs (Authorization header works here, unlike plain
+// <img> tags) and are cached per payment for the session.
+const receiptCache = new Map();
+export const fetchReceiptUrl = async (id) => {
+  if (receiptCache.has(id)) return receiptCache.get(id);
+  try {
+    const res = await api.get(`/admin/payments/${id}/receipt`, { responseType: "blob" });
+    const url = URL.createObjectURL(res.data);
+    receiptCache.set(id, url);
+    return url;
+  } catch {
+    receiptCache.set(id, null);
+    return null;
+  }
+};
 export const fetchAdmins = () => wrap(() => api.get("/admin/list"));
 export const createAdmin = (username, password) =>
   wrap(() => api.post("/admin/create", { username, password }));

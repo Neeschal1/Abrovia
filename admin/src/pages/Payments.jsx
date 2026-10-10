@@ -1,6 +1,69 @@
 import { useEffect, useState } from "react";
-import { fetchPayments, reviewPayment, receiptUrl } from "../api";
+import { fetchPayments, reviewPayment, fetchReceiptUrl } from "../api";
 import { PageHead, Panel, Pill, TableWrap, Th, Td, SmallBtn, statusTone } from "../ui.jsx";
+
+const ReceiptThumb = ({ payment, onOpen }) => {
+  const [src, setSrc] = useState(null);
+  const [missing, setMissing] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (!payment.has_receipt) {
+      setMissing(true);
+      return;
+    }
+    fetchReceiptUrl(payment.id).then((url) => {
+      if (!active) return;
+      if (url) setSrc(url);
+      else setMissing(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [payment.id, payment.has_receipt]);
+
+  if (missing) return <span className="text-[12px] text-mutedtext">gone</span>;
+  if (!src) return <span className="text-[12px] text-mutedtext">…</span>;
+  return (
+    <img
+      className="h-16 w-16 cursor-zoom-in rounded-xl border border-border object-cover"
+      src={src}
+      alt="receipt"
+      onClick={() => onOpen(payment)}
+    />
+  );
+};
+
+const ReceiptView = ({ payment }) => {
+  const [src, setSrc] = useState(null);
+  const [missing, setMissing] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (!payment.has_receipt) {
+      setMissing(true);
+      return;
+    }
+    fetchReceiptUrl(payment.id).then((url) => {
+      if (!active) return;
+      if (url) setSrc(url);
+      else setMissing(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [payment.id, payment.has_receipt]);
+
+  if (missing)
+    return (
+      <p className="mt-3 rounded-xl bg-secondary/10 p-4 text-[13px] leading-6 text-mutedtext">
+        Screenshot file was lost before persistent storage was enabled on the
+        server. Ask the user to resubmit — new uploads are kept permanently.
+      </p>
+    );
+  if (!src) return <p className="mt-3 text-[13px] text-mutedtext">Loading screenshot…</p>;
+  return <img className="mt-3 w-full rounded-xl" src={src} alt="payment screenshot" />;
+};
 
 export default function Payments() {
   const [rows, setRows] = useState([]);
@@ -61,21 +124,14 @@ export default function Payments() {
                 <Td className="font-mono text-[12px]">{p.id}</Td>
                 <Td>{p.fullname || p.email}<br /><span className="text-mutedtext">{p.email}</span></Td>
                 <Td>
-                  {p.receipt_url ? (
-                    <img
-                      className="h-16 w-16 cursor-zoom-in rounded-xl border border-border object-cover"
-                      src={receiptUrl(p.receipt_path)}
-                      alt="receipt"
-                      onClick={() => setView(p)}
-                    />
-                  ) : "—"}
+                  <ReceiptThumb payment={p} onOpen={setView} />
                 </Td>
                 <Td>{p.currency} {p.amount}</Td>
                 <Td><Pill tone={statusTone(p.status)}>{p.status}</Pill></Td>
                 <Td className="text-mutedtext">{p.created_at ? new Date(p.created_at).toLocaleString() : "—"}</Td>
                 <Td>
                   <div className="flex flex-col gap-2 sm:flex-row">
-                    {p.receipt_url && <SmallBtn onClick={() => setView(p)}>Screenshot</SmallBtn>}
+                    {p.has_receipt && <SmallBtn onClick={() => setView(p)}>Screenshot</SmallBtn>}
                     {p.status === "pending" && (
                       <>
                         <SmallBtn tone="ok" onClick={() => decide(p.id, "approved")}>Approve</SmallBtn>
@@ -98,7 +154,7 @@ export default function Payments() {
           >
             <h3 className="text-[15px] font-bold text-text">Payment #{view.id} — {view.fullname || view.email}</h3>
             <p className="mt-1 text-[13px] text-mutedtext">{view.currency} {view.amount} · {view.status}</p>
-            <img className="mt-3 w-full rounded-xl" src={receiptUrl(view.receipt_path)} alt="payment screenshot" />
+            <ReceiptView payment={view} />
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               {view.status === "pending" && (
                 <>
