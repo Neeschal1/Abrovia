@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 const ThemeContext = createContext({ theme: "light", setTheme: () => {}, toggleTheme: () => {} });
 const STORAGE_KEY = "abrovia-theme";
@@ -28,8 +28,15 @@ export const ThemeProvider = ({ children }) => {
   const toggleTheme = () =>
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
 
+  // Memoized so theme-agnostic consumers don't re-render on every provider
+  // render (previously a fresh object each time fanned out re-renders).
+  const value = useMemo(
+    () => ({ theme, setTheme, toggleTheme }),
+    [theme],
+  );
+
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );

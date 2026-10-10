@@ -8,12 +8,25 @@ const smoothScroll = () => {
     touchMultiplier: 1,
   });
 
+  let rafId = 0;
+  let stopped = false;
+
   const raf = (time) => {
+    if (stopped) return;
     lenis.raf(time);
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
   };
 
-  requestAnimationFrame(raf);
+  rafId = requestAnimationFrame(raf);
+
+  const originalDestroy = lenis.destroy.bind(lenis);
+  lenis.destroy = () => {
+    // Previously the rAF loop kept running after destroy (leaked a forever
+    // callback per App mount). Cancel it first.
+    stopped = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    originalDestroy();
+  };
 
   return lenis;
 };

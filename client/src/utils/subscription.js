@@ -74,18 +74,33 @@ export const requestSubscription = (planId, receipt = {}) => {
 
 // Pulls the source-of-truth subscription state from the server
 // (approved payments → premium) and persists it locally.
-export const refreshSubscription = async () => {
-  try {
-    const res = await api.get(API.PAYMENTS.STATUS);
-    const { pro, pending } = res.data || {};
-    const next = persist({
-      ...emptySubscription(),
-      plan: pro ? "premium" : pending ? "pending" : "free",
-    });
-    return next;
-  } catch {
-    return getSubscription();
-  }
+// Coalesced + short-TTL cached: many dashboard components call this on
+// mount, but it must hit the network at most once per burst.
+let refreshPending = null;
+let refreshAt = 0;
+const REFRESH_TTL_MS = 30000;
+export const refreshSubscription = async (options = {}) => {
+  const { force = false } = options;
+  const now = Date.now();
+  if (!force && refreshPending) return refreshPending;
+  if (!force && now - refreshAt < REFRESH_TTL_MS) return getSubscription();
+  refreshPending = (async () => {
+    try {
+      const res = await api.get(API.PAYMENTS.STATUS);
+      const { pro, pending } = res.data || {};
+      const next = persist({
+        ...emptySubscription(),
+        plan: pro ? "premium" : pending ? "pending" : "free",
+      });
+      refreshAt = Date.now();
+      return next;
+    } catch {
+      return getSubscription();
+    } finally {
+      refreshPending = null;
+    }
+  })();
+  return refreshPending;
 };
 
 export const cancelSubscription = () => persist(emptySubscription());

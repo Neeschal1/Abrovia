@@ -1,36 +1,66 @@
 import api from "../../constants/api";
 import { API } from "../../constants/apiEndpoints";
 
-const checkAuth = async () => {
-  try {
-    const response = await api.get(API.ACCOUNTS.ME);
+// Short-lived auth cache: route guards + components often call checkAuth
+// within the same navigation burst. Cache hits avoid duplicate /me round
+// trips; TTL keeps logout/loginirt transitions fresh. No design change.
+let cached = null;
+let cachedAt = 0;
+let pending = null;
+const TTL_MS = 15000;
 
-    if (response.status === 200) {
-      return {
-        authenticated: true,
-        user: response.data,
+export const invalidateAuthCache = () => {
+  cached = null;
+  cachedAt = 0;
+};
+
+const checkAuth = async (options = {}) => {
+  const { force = false } = options;
+  const now = Date.now();
+  if (!force && cached && now - cachedAt < TTL_MS) return cached;
+  if (!force && pending) return pending;
+
+  pending = (async () => {
+    try {
+      const response = await api.get(API.ACCOUNTS.ME);
+
+      if (response.status === 200) {
+        cached = {
+          authenticated: true,
+          user: response.data,
+        };
+        cachedAt = Date.now();
+        return cached;
+      }
+
+      cached = {
+        authenticated: false,
+        user: null,
       };
-    }
+      cachedAt = Date.now();
+      return cached;
+    } catch (error) {
+      if (error.response?.status === 401 || error.response?.status === 404) {
+        cached = {
+          authenticated: false,
+          user: null,
+        };
+        cachedAt = Date.now();
+        return cached;
+      }
 
-    return {
-      authenticated: false,
-      user: null,
-    };
-  } catch (error) {
-    if (error.response?.status === 401 || error.response?.status === 404) {
+      console.error("Authentication check failed:", error);
+
       return {
         authenticated: false,
         user: null,
       };
+    } finally {
+      pending = null;
     }
+  })();
 
-    console.error("Authentication check failed:", error);
-
-    return {
-      authenticated: false,
-      user: null,
-    };
-  }
+  return pending;
 };
 
 export default checkAuth;

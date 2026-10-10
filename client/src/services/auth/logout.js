@@ -2,6 +2,7 @@ import { signOut } from "firebase/auth";
 import { auth } from "../../utils/firebase";
 import api from "../../constants/api";
 import { API } from "../../constants/apiEndpoints";
+import { invalidateAuthCache } from "./checkAuth";
 
 // Clears the server HttpOnly cookie session, the Firebase session,
 // and the local profile cache.
@@ -21,6 +22,7 @@ const Logout = async () => {
   } catch {
     /* storage unavailable */
   }
+  invalidateAuthCache();
   return true;
 };
 

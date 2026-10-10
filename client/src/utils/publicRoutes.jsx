@@ -14,14 +14,19 @@ const PublicRoute = () => {
   const [authenticated, setAuthenticated] = useState(false);
 
   useEffect(() => {
+    let mounted = true;
     const verifyUser = async () => {
       const result = await checkAuth();
+      if (!mounted) return;
 
       setAuthenticated(result.authenticated);
       setLoading(false);
     };
 
     verifyUser();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   if (loading) {

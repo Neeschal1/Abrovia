@@ -53,7 +53,6 @@ const Home = () => {
       {/* <Deadline /> */}
       <WhatsAppCommunity />
       <LearningCorner />
-      <RecommendedUniversities isPaidUser={isPaid} />
       <PopularPrograms />
       {/* <Leaderboard /> */}
       <Review />

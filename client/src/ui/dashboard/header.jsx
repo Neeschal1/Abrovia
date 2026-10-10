@@ -67,17 +67,25 @@ const DashboardHeader = ({
   useEffect(() => {
     let active = true;
     const fetchUnread = async () => {
+      // Skip background-tab / offline polls: the minute timer previously
+      // fired even when hidden, wasting requests across all open sessions.
+      if (document.hidden || !navigator.onLine) return;
       const { status, data } = await getUnreadCount();
       if (active && status === 200) setServerUnread(data?.unread || 0);
     };
     fetchUnread();
     const timer = setInterval(fetchUnread, 60000);
     const onChanged = () => fetchUnread();
+    const onVisibility = () => {
+      if (!document.hidden) fetchUnread();
+    };
     window.addEventListener("abrovia-notifications-changed", onChanged);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       active = false;
       clearInterval(timer);
       window.removeEventListener("abrovia-notifications-changed", onChanged);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
