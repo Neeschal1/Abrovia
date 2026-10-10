@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   BookOpenText,
+  Crown,
   GraduationCap,
   Heart,
   MapPin,
@@ -15,6 +16,12 @@ import {
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
 import { usePrices } from "../../../utils/currency";
+import {
+  SUBSCRIPTION_CHANGED_EVENT,
+  getSubscription,
+  isProUser,
+  refreshSubscription,
+} from "../../../utils/subscription";
 import {
   BorderedButton,
   Description,
@@ -44,11 +51,15 @@ const loadNotes = () => {
 };
 
 /* ---------------- Notes section (CRUD) ---------------- */
-const NotesSection = ({ notes, setNotes }) => {
+const FREE_NOTES_LIMIT = 3;
+
+const NotesSection = ({ notes, setNotes, isPro }) => {
+  const navigate = useNavigate();
   const [heading, setHeading] = useState("");
   const [description, setDescription] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [query, setQuery] = useState("");
+  const [limitHit, setLimitHit] = useState(false);
 
   const persist = (next) => {
     setNotes(next);
@@ -64,6 +75,11 @@ const NotesSection = ({ notes, setNotes }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!heading.trim() || !description.trim()) return;
+    if (!editingId && !isPro && notes.length >= FREE_NOTES_LIMIT) {
+      setLimitHit(true);
+      return;
+    }
+    setLimitHit(false);
     const now = new Date().toISOString();
     if (editingId) {
       persist(
@@ -108,8 +124,11 @@ const NotesSection = ({ notes, setNotes }) => {
     if (editingId === id) resetForm();
   };
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+  useEffect(() => {
+    if (notes.length < FREE_NOTES_LIMIT) setLimitHit(false);
+  }, [notes.length]);
+
+  const filtered = useMemo(() => {    const q = query.trim().toLowerCase();
     if (!q) return notes;
     return notes.filter((n) =>
       `${n.heading} ${n.description}`.toLowerCase().includes(q),
@@ -130,6 +149,21 @@ const NotesSection = ({ notes, setNotes }) => {
 
   return (
     <div className="flex flex-col gap-5">
+      {!isPro && notes.length >= FREE_NOTES_LIMIT && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-purple-600/30 bg-gradient-to-r from-purple-600/10 via-surface to-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-text">
+            <Crown size={15} className="shrink-0 text-purple-700" />
+            Free plan includes {FREE_NOTES_LIMIT} notes — go Premium for unlimited.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate("/dashboard/services")}
+            className="h-10 shrink-0 cursor-pointer rounded-[20px] bg-gradient-to-r from-purple-600 to-purple-700 px-5 text-[12px] font-bold text-white transition hover:opacity-90"
+          >
+            Go Premium · Rs 500
+          </button>
+        </div>
+      )}
       {/* Create / edit form */}
       <form
         id="note-form"
@@ -396,15 +430,22 @@ const SavedHome = () => {
   const [activeTab, setActiveTab] = useState("notes");
   const [notes, setNotes] = useState(loadNotes);
   const [savedIds, setSavedIds] = useState(getSavedUniversityIds());
+  const [subscription, setSubscription] = useState(getSubscription);
   const { price, priceText } = usePrices();
 
   useEffect(() => {
     const sync = () => setSavedIds(getSavedUniversityIds());
+    const syncSub = () => setSubscription(getSubscription());
     window.addEventListener("saved-universities-changed", sync);
     window.addEventListener("storage", sync);
+    window.addEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
+    window.addEventListener("storage", syncSub);
+    refreshSubscription();
     return () => {
       window.removeEventListener("saved-universities-changed", sync);
       window.removeEventListener("storage", sync);
+      window.removeEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
+      window.removeEventListener("storage", syncSub);
     };
   }, []);
 
@@ -463,7 +504,7 @@ const SavedHome = () => {
 
       <div className="mt-5">
         {activeTab === "notes" ? (
-          <NotesSection notes={notes} setNotes={setNotes} />
+          <NotesSection notes={notes} setNotes={setNotes} isPro={isProUser(subscription)} />
         ) : (
           <SavedUniversitiesSection
             savedIds={savedIds}

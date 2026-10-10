@@ -10,6 +10,7 @@ import {
   getSubscription,
   isPendingUser,
   isProUser,
+  refreshSubscription,
 } from "../../../utils/subscription";
 import {
   getSavedUniversityIds,
@@ -109,6 +110,7 @@ const MatchesHome = () => {
     window.addEventListener("saved-universities-changed", syncSaved);
     window.addEventListener("storage", syncSub);
     window.addEventListener("storage", syncSaved);
+    refreshSubscription();
     return () => {
       window.removeEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
       window.removeEventListener("saved-universities-changed", syncSaved);
