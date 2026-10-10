@@ -35,6 +35,8 @@ function Login({ onDone }) {
     setBusy(false);
     if (status === 200) {
       onDone(data.data);
+    } else if (status === 404) {
+      setError("Backend too old: redeploy the server (latest main) on Render, then retry.");
     } else {
       setError(data?.detail || "Invalid credentials. Try again.");
     }
