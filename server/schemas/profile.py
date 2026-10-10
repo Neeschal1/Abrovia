@@ -6,7 +6,7 @@ from typing import Optional
 class BasicInfoSchema(BaseModel):
     fullname: str
     email: str
-    phonenumber: int
+    phonenumber: str
     address: str = ""
 
 

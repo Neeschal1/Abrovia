@@ -18,7 +18,7 @@ class UsersBasicInfo(Base):
     profile_id = Column(Integer, ForeignKey("Profile.id"), unique=True, nullable=False)
     fullname = Column(String(50), nullable=False)
     email = Column(String(50), nullable=False)
-    phonenumber = Column(Integer, nullable=False)
+    phonenumber = Column(String(20), nullable=False)
     address = Column(String(255), nullable=False, default="")
     createdat = Column(DateTime, server_default=func.now(), nullable=False)
     
