@@ -1,4 +1,3 @@
-import axios from "axios";
 import api from "../../constants/api";
 import { API } from "../../constants/apiEndpoints";
 
@@ -8,17 +7,10 @@ const AuthUser = async (eMail, fullName) => {
     email: eMail,
   };
   try {
-    // const res = await api.post(API.ACCOUNTS.AUTHENTICATE_USER, data);
-    const res = await axios.post("http://localhost:8000/user/authenticate-user/", data)
-    console.log(
-      "Response from server: ",
-      res.data,
-      "\nStatus code: ",
-      res.status,
-    );
+    const res = await api.post(API.ACCOUNTS.AUTHENTICATE_USER, data);
     return res.status;
   } catch (err) {
-    console.log("Error: ", err);
+    return err.response?.status || 0;
   }
 };
 
