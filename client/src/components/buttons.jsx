@@ -5,9 +5,10 @@ import { signInWithPopup } from "firebase/auth";
 import AuthUser from "../services/auth/authorize";
 import api from "../constants/api";
 
-export const PrimaryButton = ({ btnText, navPath, action }) => {
+export const PrimaryButton = ({ btnText, navPath, action, busy = false, disabled = false }) => {
   const navigation = useNavigate();
   const handleClick = () => {
+    if (busy || disabled) return;
     if (navPath) {
       navigation(navPath);
       return;
@@ -21,19 +22,24 @@ export const PrimaryButton = ({ btnText, navPath, action }) => {
   return (
     <button
       onClick={handleClick}
-      className="group cursor-pointer flex h-12 items-center w-full justify-center gap-3 rounded-[20px] bg-primary px-7 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-primarydark hover:shadow-md"
+      disabled={busy || disabled}
+      className="group cursor-pointer flex h-12 items-center w-full justify-center gap-3 rounded-[20px] bg-primary px-7 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-primarydark hover:shadow-md disabled:cursor-wait disabled:opacity-70"
     >
       {btnText}
-      <svg
-        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <path d="M5 12h14" />
-        <path d="m13 6 6 6-6 6" />
-      </svg>
+      {busy ? (
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+      ) : (
+        <svg
+          className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <path d="M5 12h14" />
+          <path d="m13 6 6 6-6 6" />
+        </svg>
+      )}
     </button>
   );
 };

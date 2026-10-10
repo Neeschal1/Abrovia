@@ -17,6 +17,8 @@ import ProfileData from "../../../services/profile/buildProfile";
 
 const ProfileSetupHome = () => {
   const [currentStep, setCurrentStep] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [busyText, setBusyText] = useState("");
   const usersOauthData = JSON.parse(localStorage.getItem("userData")) || {};
   const [error, setError] = useState("");
 
@@ -98,12 +100,22 @@ const ProfileSetupHome = () => {
   };
 
   const nextStep = () => {
-    if (!validateCurrentStep()) {
+    if (busy || !validateCurrentStep()) {
       return;
     }
 
     if (currentStep < SETUP_STEPS.length) {
-      setCurrentStep((prev) => prev + 1);
+      // Show the loading section right after Continue is pressed while the
+      // next step renders.
+      setBusy(true);
+      setBusyText("Loading next step…");
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          setCurrentStep((prev) => prev + 1);
+          setBusy(false);
+          setBusyText("");
+        }, 350);
+      });
     }
   };
 
@@ -114,6 +126,10 @@ const ProfileSetupHome = () => {
   };
 
   const handleSubmit = async () => {
+    if (busy) return;
+    if (!validateCurrentStep()) return;
+    setBusy(true);
+    setBusyText("Creating your profile…");
     const base = getProfile();
 
     // Persist only what the user actually typed in this flow. Derived
@@ -182,15 +198,26 @@ const ProfileSetupHome = () => {
             {error && <p className="text-xs font-medium text-error">{error}</p>}
           </div>
           <div className="min-h-105 px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
-            {currentStep === 1 && (
-              <StepPersonal formData={formData} updateField={updateField} />
-            )}
+            {busy ? (
+              <div className="flex min-h-105 flex-col items-center justify-center gap-4">
+                <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-border border-t-primary" />
+                <p className="text-[13px] font-medium text-mutedtext">
+                  {busyText || "Loading…"}
+                </p>
+              </div>
+            ) : (
+              <>
+                {currentStep === 1 && (
+                  <StepPersonal formData={formData} updateField={updateField} />
+                )}
 
-            {currentStep === 2 && (
-              <StepAcademic formData={formData} updateField={updateField} />
-            )}
-            {currentStep === 3 && (
-              <StepGoals formData={formData} updateField={updateField} />
+                {currentStep === 2 && (
+                  <StepAcademic formData={formData} updateField={updateField} />
+                )}
+                {currentStep === 3 && (
+                  <StepGoals formData={formData} updateField={updateField} />
+                )}
+              </>
             )}
           </div>
           <div className="flex items-center justify-between border-t border-border px-5 py-5 sm:px-8 lg:px-10">
@@ -210,13 +237,18 @@ const ProfileSetupHome = () => {
 
               {currentStep < SETUP_STEPS.length ? (
                 <div>
-                  <PrimaryButton btnText="Continue" action={nextStep} />
+                  <PrimaryButton
+                    btnText={busy ? "Loading…" : "Continue"}
+                    action={nextStep}
+                    busy={busy}
+                  />
                 </div>
               ) : (
                 <div>
                   <PrimaryButton
-                    btnText="Complete Profile"
+                    btnText={busy ? "Creating…" : "Complete Profile"}
                     action={handleSubmit}
+                    busy={busy}
                   />
                 </div>
               )}
