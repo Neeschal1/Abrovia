@@ -94,7 +94,7 @@ export const BorderedButton = ({ btnText, navPath, action }) => {
   );
 };
 
-export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
+export const OauthButton = ({ btnText = "Continue with Google" }) => {
   const navigation = useNavigate();
   const [busy, setBusy] = useState(false);
 
@@ -128,8 +128,10 @@ export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
         navigation("/profile-setup")
         return
       } else if (resp === 0) {
-        navigation(btnName === "login" ? "/dashboard" : "/profile-setup")
-        return
+        alert(
+          "Cannot reach the Abrovia server. Start the backend, then try again."
+        );
+        return;
       } else {
         alert("Failed to authenticate. Try again!")
       }

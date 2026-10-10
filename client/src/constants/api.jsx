@@ -1,8 +1,11 @@
 import axios from "axios";
 
+const baseURL = import.meta.env.DEV
+  ? import.meta.env.VITE_DEVELOPMENT_SERVER_API_URL || "http://localhost:8000/"
+  : import.meta.env.VITE_PRODUCTION_SERVER_API_URL || "http://localhost:8000/";
+
 const api = axios.create({
-  baseURL: "http://localhost:8000/",
-  // baseURL: import.meta.env.VITE_DEVELOPMENT_SERVER_API_URL,
+  baseURL,
   timeout: 30000,
   withCredentials: true,
 });

@@ -6,6 +6,12 @@ from schemas.user import User as UserSchema
 from core.database import db_dependencies
 from core.security import create_access_token, verify_access_token
 from core.token import get_access_token
+from env_config import Config
+
+# Browsers only send cookies cross-site (e.g. Vercel frontend talking to a
+# Render backend) when SameSite=None *and* Secure are set. Local HTTP dev
+# keeps the lax/insecure cookie. Set ENVIRONMENT_STATE=production to switch.
+IS_PRODUCTION = (Config.ENVIRONMENT_STATE or "").lower() in ("production", "prod")
 
 userrouter = APIRouter(prefix="/user", tags=["Authentications"])
 
@@ -35,8 +41,8 @@ async def create_user(db: db_dependencies, userSchema: UserSchema, response: Res
             key="access_token",
             value=access_token,
             httponly=True,
-            secure=False,  # set True for production in both http and https
-            samesite="lax",
+            secure=IS_PRODUCTION,
+            samesite="none" if IS_PRODUCTION else "lax",
             max_age=1800,
         )
 
