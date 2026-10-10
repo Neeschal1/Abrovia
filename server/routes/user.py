@@ -1,5 +1,6 @@
 from fastapi import status, APIRouter, HTTPException, Response, Request
 from fastapi.responses import JSONResponse
+from datetime import datetime, timezone
 from models.user import User as UserDB
 from models.profile import UserProfile as UserProfileDB
 from schemas.user import User as UserSchema
@@ -52,6 +53,13 @@ def create_user(db: db_dependencies, userSchema: UserSchema, response: Response)
             path="/",
             **_cookie_flags(),
         )
+
+        # Activity stamp powers the admin panel's "active users" metric.
+        try:
+            user.last_login = datetime.now(timezone.utc)
+            db.commit()
+        except Exception:
+            db.rollback()
 
         return {
             "message": message,
