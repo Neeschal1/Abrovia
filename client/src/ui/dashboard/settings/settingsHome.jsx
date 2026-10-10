@@ -17,6 +17,7 @@ import { usePreferences } from "../../../utils/preferences";
 import { usePrices } from "../../../utils/currency";
 import {
   BorderedButton,
+  ConfirmModal,
   NormalTags,
   SmallDescription,
   SubTitle,
@@ -108,6 +109,8 @@ const SettingsHome = () => {
   const [nameSaved, setNameSaved] = useState(false);
   const [photo, setPhoto] = useState(storedUser.photoURL || "");
   const [photoError, setPhotoError] = useState("");
+  const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const fileRef = useRef(null);
 
   const handlePhotoFile = async (e) => {
@@ -150,7 +153,10 @@ const SettingsHome = () => {
   };
 
   const handleSignOut = async () => {
+    setSigningOut(true);
     await Logout();
+    setSigningOut(false);
+    setShowSignOutConfirm(false);
     navigate("/authentication");
   };
 
@@ -279,13 +285,23 @@ const SettingsHome = () => {
           <BorderedButton btnText="View Full Profile" navPath="/user-profile" />
           <button
             type="button"
-            onClick={handleSignOut}
+            onClick={() => setShowSignOutConfirm(true)}
             className="flex h-11 cursor-pointer items-center gap-2 rounded-[20px] border border-border px-6 text-[14px] font-medium text-mutedtext transition-all duration-200 hover:border-error hover:text-error"
           >
             <LogOut size={15} />
             Sign Out
           </button>
         </div>
+        <ConfirmModal
+          open={showSignOutConfirm}
+          title="Sign out?"
+          description="You'll be signed out on this device and redirected to the sign-in page."
+          confirmLabel="Sign Out"
+          tone="danger"
+          busy={signingOut}
+          onConfirm={handleSignOut}
+          onCancel={() => setShowSignOutConfirm(false)}
+        />
         <div className="mt-3 rounded-xl bg-background p-4">
           <div className="flex items-center justify-between gap-3">
             <p className="text-[13px] font-semibold text-text">

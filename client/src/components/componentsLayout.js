@@ -21,6 +21,7 @@ import { TextInputs, SelectOption } from "./textinputs";
 import { Brand } from "./brand";
 import { Tags, NormalTags } from "./tags";
 import { ThemeToggle } from "./themeToggle";
+import { ConfirmModal } from "./confirmModal";
 
 export {
   PrimaryButton,
@@ -43,5 +44,6 @@ export {
   TextInputs,
   SelectOption,
   NormalTags,
-  ThemeToggle
+  ThemeToggle,
+  ConfirmModal
 };

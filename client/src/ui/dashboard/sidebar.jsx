@@ -24,6 +24,7 @@ import {
 
 import PNGlogo from "../../assets/images/logo/pngLogo.png";
 import Logout from "../../services/auth/logout";
+import { ConfirmModal } from "../../components/componentsLayout";
 import { SUBSCRIPTION_CHANGED_EVENT, getSubscription, isProUser } from "../../utils/subscription";
 
 const navItems = [
@@ -106,6 +107,8 @@ const Sidebar = ({
   const navigate = useNavigate();
   const [subscription, setSubscription] = useState(getSubscription);
   const isPro = isProUser(subscription);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     const sync = () => setSubscription(getSubscription());
@@ -120,6 +123,15 @@ const Sidebar = ({
   const goPremium = () => {
     onClose();
     navigate("/dashboard/matches");
+  };
+
+  const confirmLogout = async () => {
+    setLoggingOut(true);
+    await Logout();
+    setLoggingOut(false);
+    setShowLogoutConfirm(false);
+    onClose();
+    navigate("/authentication");
   };
 
   return (
@@ -354,10 +366,9 @@ const Sidebar = ({
                       key={path}
                       type="button"
                       title={collapsed ? label : undefined}
-                      onClick={async () => {
+                      onClick={() => {
                         onClose();
-                        await Logout();
-                        navigate("/authentication");
+                        setShowLogoutConfirm(true);
                       }}
                       className={`
                       group flex h-11 w-full cursor-pointer items-center rounded-xl
@@ -443,6 +454,16 @@ const Sidebar = ({
           </div>
         </div>
       </aside>
+      <ConfirmModal
+        open={showLogoutConfirm}
+        title="Log out?"
+        description="You'll be signed out on this device and redirected to the sign-in page."
+        confirmLabel="Log Out"
+        tone="danger"
+        busy={loggingOut}
+        onConfirm={confirmLogout}
+        onCancel={() => setShowLogoutConfirm(false)}
+      />
     </>
   );
 };
