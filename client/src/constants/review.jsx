@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Send, Star, Trash2 } from "lucide-react";
 import {
   NormalTags,
@@ -36,7 +35,6 @@ const StarsInput = ({ value, hover, onPick, onHover }) => (
 );
 
 const Review = () => {
-  const navigate = useNavigate();
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [review, setReview] = useState("");

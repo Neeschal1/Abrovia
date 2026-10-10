@@ -70,7 +70,6 @@ const NotesSection = ({ notes, setNotes, isPro }) => {
   const [description, setDescription] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [query, setQuery] = useState("");
-  const [limitHit, setLimitHit] = useState(false);
 
   const persist = (next) => {
     setNotes(next);
@@ -87,10 +86,8 @@ const NotesSection = ({ notes, setNotes, isPro }) => {
     e.preventDefault();
     if (!heading.trim() || !description.trim()) return;
     if (!editingId && !isPro && notes.length >= FREE_NOTES_LIMIT) {
-      setLimitHit(true);
       return;
     }
-    setLimitHit(false);
     const now = new Date().toISOString();
     if (editingId) {
       const target = notes.find((n) => n.id === editingId);
@@ -165,10 +162,6 @@ const NotesSection = ({ notes, setNotes, isPro }) => {
       await deleteNote(target.serverId);
     }
   };
-
-  useEffect(() => {
-    if (notes.length < FREE_NOTES_LIMIT) setLimitHit(false);
-  }, [notes.length]);
 
   // Pull server notes once — server wins when it has rows, local stays
   // as the offline cache otherwise.
