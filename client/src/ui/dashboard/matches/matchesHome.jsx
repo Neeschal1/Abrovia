@@ -84,7 +84,7 @@ const UpgradeWall = () => {
       <div className="relative mt-5 flex flex-wrap justify-center gap-2">
         <button
           type="button"
-          onClick={() => navigate("/dashboard/matches")}
+          onClick={() => navigate("/dashboard/matched-universities")}
           className="flex h-12 cursor-pointer items-center gap-2 rounded-[20px] bg-gradient-to-r from-purple-600 to-purple-700 px-7 text-[13px] font-bold text-white shadow-sm transition hover:opacity-90"
         >
           <LockKeyhole size={15} />

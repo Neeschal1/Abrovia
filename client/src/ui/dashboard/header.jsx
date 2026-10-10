@@ -28,7 +28,7 @@ const pageTitles = {
   "/dashboard/settings": "Settings",
   "/dashboard/saved": "Saved",
   "/dashboard/blogs": "Blogs",
-  "/dashboard/matches": "Matches",
+  "/dashboard/matched-universities": "Premium",
   "/dashboard/communities": "Communities",
 };
 
@@ -97,7 +97,7 @@ const DashboardHeader = ({
   }
 
   const goPremium = () => {
-    navigation('/dashboard/matches')
+    navigation('/dashboard/matched-universities')
   }
 
   const isPro = isProUser(subscription);

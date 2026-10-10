@@ -122,7 +122,7 @@ const Sidebar = ({
 
   const goPremium = () => {
     onClose();
-    navigate("/dashboard/matches");
+    navigate("/dashboard/matched-universities");
   };
 
   const confirmLogout = async () => {
