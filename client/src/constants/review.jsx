@@ -7,7 +7,42 @@ import {
   SubTitle,
 } from "../components/componentsLayout";
 import { deleteMyReview, getMyReview, submitReview } from "../services/review/reviewApi";
-import { getMyProfile } from "../services/profile/profileApi";
+import { PROFILE_CHANGED_EVENT, getProfile } from "../utils/profile";
+
+// Persisted locally once the user has a live review. Dashboard sections read
+// this synchronously (no API round trip) to decide whether to mount at all.
+const REVIEW_SUBMITTED_KEY = "abrovia-review-submitted";
+
+export const hasSubmittedReview = () => {
+  try {
+    return localStorage.getItem(REVIEW_SUBMITTED_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+const markSubmitted = () => {
+  try {
+    localStorage.setItem(REVIEW_SUBMITTED_KEY, "1");
+  } catch {
+    /* storage unavailable */
+  }
+};
+
+const clearSubmitted = () => {
+  try {
+    localStorage.removeItem(REVIEW_SUBMITTED_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+};
+
+// Basic-detail check done purely in JS from the local profile cache — no
+// profile API request. The server still validates on submit (400 fallback).
+const hasBasicInfoLocal = () => {
+  const p = getProfile();
+  return Boolean(p.fullName?.trim() && p.email?.trim());
+};
 
 const StarsInput = ({ value, hover, onPick, onHover }) => (
   <div className="flex items-center justify-center gap-0.5 pb-4 h-full">
@@ -34,33 +69,44 @@ const StarsInput = ({ value, hover, onPick, onHover }) => (
   </div>
 );
 
-const Review = () => {
+const Review = ({ allowManage = false }) => {
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [review, setReview] = useState("");
   const [loading, setLoading] = useState(true);
-  const [hasBasicInfo, setHasBasicInfo] = useState(false);
+  const [hasBasicInfo, setHasBasicInfo] = useState(hasBasicInfoLocal);
   const [myReview, setMyReview] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Non-settings sections never render anything once submitted.
+  const [hidden] = useState(() => !allowManage && hasSubmittedReview());
 
   useEffect(() => {
+    if (hidden) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     const load = async () => {
-      const [mine, profile] = await Promise.all([getMyReview(), getMyProfile()]);
+      const mine = await getMyReview();
       if (!active) return;
       if (mine.status === 200 && mine.data?.data) {
         setMyReview(mine.data.data);
+        markSubmitted();
       }
-      const basic = profile.data?.data?.basic;
-      setHasBasicInfo(Boolean(basic?.fullname?.trim() && basic?.email?.trim()));
+      setHasBasicInfo(hasBasicInfoLocal());
       setLoading(false);
     };
     load();
+    const syncBasic = () => setHasBasicInfo(hasBasicInfoLocal());
+    window.addEventListener(PROFILE_CHANGED_EVENT, syncBasic);
+    window.addEventListener("storage", syncBasic);
     return () => {
       active = false;
+      window.removeEventListener(PROFILE_CHANGED_EVENT, syncBasic);
+      window.removeEventListener("storage", syncBasic);
     };
-  }, []);
+  }, [hidden]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -70,12 +116,14 @@ const Review = () => {
     const { status } = await submitReview(rating, review.trim());
     setBusy(false);
     if (status === 201) {
+      markSubmitted();
       const mine = await getMyReview();
       if (mine.status === 200) setMyReview(mine.data.data);
       else setMyReview({ stars: rating, description: review.trim() });
       setReview("");
       setRating(5);
     } else if (status === 409) {
+      markSubmitted();
       const mine = await getMyReview();
       if (mine.status === 200) setMyReview(mine.data.data);
     } else if (status === 400) {
@@ -91,11 +139,16 @@ const Review = () => {
     setBusy(false);
     if (status === 200 || status === 404) {
       setMyReview(null);
+      clearSubmitted();
       setError("");
     } else {
       setError("Could not delete your review. Try again.");
     }
   };
+
+  // Submitted reviews are managed from Settings only — dashboard sections
+  // render nothing (and fired no API request thanks to the local flag).
+  if (hidden || (!allowManage && myReview)) return null;
 
   return (
     <section
