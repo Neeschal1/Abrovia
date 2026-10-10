@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   BadgeDollarSign,
   FlaskConical,
@@ -14,18 +15,25 @@ import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
 import {
   EMPTY_PROFILE,
   computeCompletion,
+  formToServerPayload,
   getProfile,
   getUserData,
   readProfilePhoto,
   saveProfile,
   saveUserData,
+  serverToForm,
 } from "../../../utils/profile";
+import {
+  createProfile,
+  deleteProfile,
+  getMyProfile,
+  updateProfile,
+} from "../../../services/profile/profileApi";
+import { ConfirmModal } from "../../../components/componentsLayout";
 import { usePrices } from "../../../utils/currency";
 import {
-  Description,
   SmallDescription,
   SubTitle,
-  Tags,
   Title,
 } from "../../../components/componentsLayout";
 
@@ -229,8 +237,15 @@ const CompletionRing = ({ percent }) => {
 };
 
 const ProfileHome = () => {
+  const navigate = useNavigate();
   const [profile, setProfile] = useState(getProfile);
   const [savedTick, setSavedTick] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [serverExists, setServerExists] = useState(false);
+  const [serverError, setServerError] = useState("");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [photo, setPhoto] = useState(() => getUserData().photoURL || "");
   const [photoError, setPhotoError] = useState("");
   const fileRef = useRef(null);
@@ -255,6 +270,30 @@ const ProfileHome = () => {
     setPhoto("");
     setPhotoError("");
   };
+
+  // Load the server profile on mount — server values win for shared
+  // fields, local-only extras (budget, intake, photo) stay untouched.
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const { status, data } = await getMyProfile();
+      if (!active) return;
+      if (status === 200 && data?.data) {
+        setProfile((prev) => serverToForm(data.data, prev));
+        setServerExists(true);
+      } else if (status === 401) {
+        navigate("/authentication");
+        return;
+      } else if (status === 0) {
+        setServerError("Server unreachable — showing your on-device draft.");
+      }
+      setLoading(false);
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
 
   const completion = useMemo(() => computeCompletion(profile), [profile]);
   const set = (key) => (value) =>
@@ -293,16 +332,75 @@ const ProfileHome = () => {
           : prev.tests.filter((t) => t.id !== id),
     }));
 
-  const handleSave = () => {
-    saveProfile({ ...EMPTY_PROFILE, ...profile });
-    setSavedTick(true);
-    setTimeout(() => setSavedTick(false), 2500);
+  const handleSave = async () => {
+    const merged = { ...EMPTY_PROFILE, ...profile };
+    saveProfile(merged);
+    setSaving(true);
+    setServerError("");
+    const payload = formToServerPayload(merged);
+    const { status } = serverExists
+      ? await updateProfile(payload)
+      : await createProfile(payload);
+    setSaving(false);
+    if (status === 200 || status === 201) {
+      setServerExists(true);
+      setSavedTick(true);
+      setTimeout(() => setSavedTick(false), 2500);
+    } else if (status === 401) {
+      navigate("/authentication");
+    } else if (status === 0) {
+      setServerError("Saved on this device — server sync failed (offline?).");
+      setSavedTick(true);
+      setTimeout(() => setSavedTick(false), 2500);
+    } else {
+      setServerError("Saved on this device — server rejected the data. Check required fields.");
+    }
+  };
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    const { status } = await deleteProfile();
+    setDeleting(false);
+    setShowDeleteConfirm(false);
+    if (status === 200 || status === 404) {
+      const fresh = { ...EMPTY_PROFILE };
+      saveProfile(fresh);
+      setProfile(fresh);
+      setServerExists(false);
+      setServerError("");
+      setSavedTick(true);
+      setTimeout(() => setSavedTick(false), 2500);
+    } else if (status === 401) {
+      navigate("/authentication");
+    } else {
+      setServerError("Could not delete the server profile. Try again.");
+    }
   };
 
   const budgetNPR =
     profile.budget && Number(profile.budget) > 0
       ? ` ≈ Rs ${Math.round(Number(profile.budget) * rate).toLocaleString("en-IN")} / year`
       : "";
+
+  if (loading) {
+    return (
+      <div className="mx-auto flex w-full flex-col gap-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <Title text="Your Study" />
+          <span className="text-2xl font-bold text-primary">Profile :)</span>
+        </div>
+        {[1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="h-44 animate-pulse rounded-2xl border border-border bg-surface"
+          />
+        ))}
+        <p className="text-center text-[12px] text-mutedtext">
+          Loading your profile from the server…
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto flex w-full flex-col gap-5">
@@ -670,13 +768,29 @@ const ProfileHome = () => {
       </SectionCard>
 
       <div className="flex flex-col items-center gap-2 pb-4">
-        <button
-          type="button"
-          onClick={handleSave}
-          className="h-12 w-full cursor-pointer rounded-[20px] bg-primary text-[13px] font-semibold text-white shadow-sm transition hover:bg-primarydark sm:w-72"
-        >
-          {savedTick ? "Saved ✓" : "Save Profile"}
-        </button>
+        {serverError && (
+          <p className="w-full rounded-xl bg-error/10 p-3 text-center text-[12px] font-medium text-error sm:w-72">
+            {serverError}
+          </p>
+        )}
+        <div className="flex w-full flex-col gap-2 sm:w-72 sm:flex-row">
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving}
+            className="h-12 flex-1 cursor-pointer rounded-[20px] bg-primary text-[13px] font-semibold text-white shadow-sm transition hover:bg-primarydark disabled:opacity-60"
+          >
+            {saving ? "Saving…" : savedTick ? "Saved ✓" : "Save Profile"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowDeleteConfirm(true)}
+            className="flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-[20px] border border-border px-5 text-[13px] font-medium text-mutedtext transition hover:border-error hover:text-error"
+          >
+            <Trash2 size={14} />
+            Delete
+          </button>
+        </div>
         {completion.percent < 100 ? (
           <p className="flex items-center gap-1.5 text-[12px] text-mutedtext">
             <BadgeDollarSign size={13} className="text-secondarydark" />
@@ -689,6 +803,16 @@ const ProfileHome = () => {
           </p>
         )}
       </div>
+      <ConfirmModal
+        open={showDeleteConfirm}
+        title="Delete profile?"
+        description="This removes your profile from the server and this device. This cannot be undone."
+        confirmLabel="Delete"
+        tone="danger"
+        busy={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setShowDeleteConfirm(false)}
+      />
     </div>
   );
 };
