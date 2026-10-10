@@ -324,12 +324,7 @@ const ProfileHome = () => {
   const removeTest = (id) =>
     setProfile((prev) => ({
       ...prev,
-      tests:
-        prev.tests.length <= 1
-          ? prev.tests.map((t) =>
-              t.id === id ? { ...t, type: "", score: "" } : t,
-            )
-          : prev.tests.filter((t) => t.id !== id),
+      tests: prev.tests.filter((t) => t.id !== id),
     }));
 
   const handleSave = async () => {
@@ -761,7 +756,7 @@ const ProfileHome = () => {
               className="flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-primary/40 text-[13px] font-semibold text-primary transition hover:bg-primarylight"
             >
               <Plus size={15} />
-              Add another test (optional)
+              {profile.tests.length === 0 ? "Add a test" : "Add another test (optional)"}
             </button>
           </div>
         </div>
