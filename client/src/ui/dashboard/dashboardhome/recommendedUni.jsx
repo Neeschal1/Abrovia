@@ -1,8 +1,6 @@
 import React from "react";
 import {
-  ArrowRight,
   BadgeCheck,
-  Lock,
   MapPin,
   Sparkles,
   Subtitles,
@@ -16,7 +14,7 @@ import {
   TextualButton,
 } from "../../../components/componentsLayout";
 
-const RecommendedUniversities = ({ isPaidUser = false }) => {
+const RecommendedUniversities = () => {
   const navigate = useNavigate();
 
   const recommendedUniversities = [
@@ -54,40 +52,6 @@ const RecommendedUniversities = ({ isPaidUser = false }) => {
       tuition: 42000,
     },
   ];
-  if (!isPaidUser) {
-    return (
-      <section className="overflow-hidden rounded-2xl w-full border border-purple-200 bg-purple-50 shadow-sm">
-        <div className="relative flex flex-col gap-4 overflow-hidden bg-linear-to-r from-purple-600 via-purple-500 to-primary p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-white/10 blur-2xl" />
-          <div className="absolute -bottom-10 left-1/3 h-24 w-24 rounded-full bg-white/10 blur-2xl" />
-          <div className="relative flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm">
-              <Lock size={16} />
-            </div>
-            <div>
-              <SubTitle color="white" text="Unlock Your University Matches" />
-              <div className="flex -mt-4">
-                <SmallDescription
-                  color="white"
-                  text="Our matching system analyzes your academic profile, preferred
-                destination, field of study, budget, and other preferences to
-                recommend universities that fit you best."
-                />
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate("/dashboard/matches")}
-            className="relative flex shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-button bg-white px-4 py-2.5 text-xs font-semibold text-purple-600 shadow-sm transition-all duration-200 hover:bg-purple-50 sm:self-center"
-          >
-            <span>Subscribe to Get Access</span>
-            <ArrowRight size={14} />
-          </button>
-        </div>
-      </section>
-    );
-  }
   return (
     <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
       <div className="flex items-start w-full justify-between gap-4">

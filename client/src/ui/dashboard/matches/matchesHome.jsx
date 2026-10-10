@@ -186,54 +186,11 @@ const MatchesHome = () => {
     );
   }
 
-  const profileReady =
-    profile.destination || profile.budget || profile.fieldOfStudy || profile.field;
-
+  // Subscribed users: unlocked via the sidebar. Placeholder content for now —
+  // full matching UI lands here later.
   return (
     <section className="w-full">
-      <div className="flex flex-col items-start gap-2">
-        <Tags tagText="Matches · Pro" />
-        <div className="flex flex-wrap items-center gap-2">
-          <Title text="Your Top" />
-          <span className="text-2xl font-bold text-primary">Matches :)</span>
-        </div>
-        <div className="w-full lg:w-[80%]">
-          <Description text="Scored from your destination, budget, GPA and field — tap any card for the full detail page." />
-        </div>
-        <div className="mt-1 flex flex-wrap gap-1.5">
-          <NormalTags tagText="12 picks" />
-          {profile.destination && <NormalTags tagText={profile.destination} />}
-          {profile.fieldOfStudy && <NormalTags tagText={profile.fieldOfStudy} />}
-        </div>
-      </div>
-
-      {!profileReady && (
-        <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-dashed border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-center gap-2 text-[13px] text-mutedtext">
-            <Sparkles size={15} className="shrink-0 text-purple-700" />
-            Your profile is empty — complete it for dramatically sharper matches.
-          </p>
-          <BorderedButton btnText="Complete Profile" navPath="/user-profile" />
-        </div>
-      )}
-
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {matches.map((university) => (
-          <LearningCornerUniversityCard
-            key={university.id}
-            university={{ ...university, matchScore: university.computedMatch }}
-            saved={savedIds.includes(university.id)}
-            onToggleSave={(id) => setSavedIds(toggleSaveUniversity(id))}
-            onOpen={() => navigate(`/dashboard/universities/${university.id}`)}
-            price={price}
-            priceText={priceText}
-          />
-        ))}
-      </div>
-
-      <div className="mt-6 flex justify-center">
-        <SmallDescription text="Scores blend destination fit, budget fit and field fit with your profile data." />
-      </div>
+      <p className="text-[15px] text-text">HI, subscriber :)</p>
     </section>
   );
 };
