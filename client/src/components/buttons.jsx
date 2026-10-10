@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth, googleProvider, fbProvider } from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
@@ -95,35 +96,47 @@ export const BorderedButton = ({ btnText, navPath, action }) => {
 
 export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
   const navigation = useNavigate();
+  const [busy, setBusy] = useState(false);
+
   const handleClick = async () => {
-    const response = await signInWithPopup(auth, googleProvider);
-    console.log("User's Data: ", response);
-    const responseEmail = response.user.email;
-    const responseFullName = response.user.displayName;
-    const responsePhotoURL = response.user.photoURL;
-    const VerifiedResponse = response.user.emailVerified;
+    if (busy) return;
+    setBusy(true);
+    try {
+      const response = await signInWithPopup(auth, googleProvider);
+      const responseEmail = response.user.email;
+      const responseFullName = response.user.displayName;
+      const responsePhotoURL = response.user.photoURL;
 
-    const UsersOauthData = {
-      email: responseEmail,
-      fullName: responseFullName,
-      photoURL: responsePhotoURL,
-    };
+      if (response.user.emailVerified !== true) {
+        alert("Please verify your Google email first.");
+        return;
+      }
 
-    localStorage.setItem("userData", JSON.stringify(UsersOauthData));
-    console.log(
-      "Users Data after saving in local storage: ",
-      localStorage.getItem("userData"),
-    );
+      const UsersOauthData = {
+        email: responseEmail,
+        fullName: responseFullName,
+        photoURL: responsePhotoURL,
+      };
 
-    const resp = await AuthUser(responseEmail, responseFullName)
-    if (resp === 200){
-      navigation("/dashboard")
-      return
-    } else if (resp === 201) {
-      navigation("/profile-setup")
-      return
-    } else {
-      alert("Failed to authenticate. Try again!")
+      localStorage.setItem("userData", JSON.stringify(UsersOauthData));
+
+      const resp = await AuthUser(responseEmail, responseFullName)
+      if (resp === 200){
+        navigation("/dashboard")
+        return
+      } else if (resp === 201) {
+        navigation("/profile-setup")
+        return
+      } else if (resp === 0) {
+        navigation(btnName === "login" ? "/dashboard" : "/profile-setup")
+        return
+      } else {
+        alert("Failed to authenticate. Try again!")
+      }
+    } catch (err) {
+      console.error("Google sign-in failed:", err);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -131,7 +144,8 @@ export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
     <button
       type="button"
       onClick={handleClick}
-      className="flex h-12 items-center w-full justify-center cursor-pointer rounded-[20px] border border-border bg-surface lg:w-full px-6 text-[14px] font-medium text-text transition-all duration-200 hover:shadow "
+      disabled={busy}
+      className="flex h-12 items-center w-full justify-center cursor-pointer rounded-[20px] border border-border bg-surface lg:w-full px-6 text-[14px] font-medium text-text transition-all duration-200 hover:shadow disabled:cursor-wait disabled:opacity-60 "
     >
       <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
         <path
@@ -155,7 +169,7 @@ export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
         />
       </svg>
 
-      <span>{btnText}</span>
+      <span>{busy ? "Connecting…" : btnText}</span>
     </button>
   );
 };
