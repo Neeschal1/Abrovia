@@ -46,6 +46,11 @@ class Config:
     
     CSV_DATA_URL=os.getenv('CSV_DATA_URL')
 
+    # Single-URL alternative to the split DB_* settings. Hosts like Render /
+    # Neon often inject DATABASE_URL directly (e.g. postgres://... or
+    # postgresql://...?sslmode=require). When set, it wins over DB_*.
+    DATABASE_URL=os.getenv('DATABASE_URL')
+
     # Rate limiting — override in .env while testing, e.g.
     # RATE_LIMIT_ENABLED=false, RATE_LIMIT_ANONYMOUS_DAILY=1000.
     RATE_LIMIT_ENABLED=_as_bool(os.getenv("RATE_LIMIT_ENABLED"), True)
