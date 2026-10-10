@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
 import { usePrices } from "../../../utils/currency";
+import { useTheme } from "../../../utils/theme";
 import {
   PREMIUM_PRICE_NPR,
   SUBSCRIPTION_CHANGED_EVENT,
@@ -51,6 +52,15 @@ import {
 
 const NOTES_KEY = "abrovia_notes";
 const NOTE_COLORS = ["#EAF0FF", "#F2F1FF", "#FFF4D6", "#DFF7E8", "#FFE9E9"];
+// Dark-mode twins of NOTE_COLORS (same order) so note text stays readable
+// when the theme flips to near-white text.
+const NOTE_COLORS_DARK = ["#1E2A4A", "#26224A", "#4A3D1A", "#1A3D2B", "#4A2222"];
+
+const displayNoteColor = (color, isDark) => {
+  if (!isDark) return color || "#EAF0FF";
+  const idx = NOTE_COLORS.indexOf(color);
+  return idx >= 0 ? NOTE_COLORS_DARK[idx] : "#262626";
+};
 
 const loadNotes = () => {
   try {
@@ -67,6 +77,8 @@ const FREE_NOTES_LIMIT = 3;
 
 const NotesSection = ({ notes, setNotes, isPro }) => {
   const navigate = useNavigate();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const [heading, setHeading] = useState("");
   const [description, setDescription] = useState("");
   const [editingId, setEditingId] = useState(null);
@@ -355,7 +367,7 @@ const NotesSection = ({ notes, setNotes, isPro }) => {
             {filtered.map((note) => (
               <article
                 key={note.id}
-                style={{ backgroundColor: note.color || "#EAF0FF" }}
+                style={{ backgroundColor: displayNoteColor(note.color, isDark) }}
                 className="flex h-full flex-col rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="flex items-start justify-between gap-2">
