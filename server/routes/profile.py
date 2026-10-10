@@ -50,10 +50,10 @@ def upsert_profile(db, user_id, profile_data: ProfileCreateSchema):
         db.add(profile)
         db.flush()
 
-    save_detail(BasicInfoDB, profile.id, profile_data.basic.model_dump())
-    save_detail(AcademicsDB, profile.id, profile_data.academics.model_dump())
-    save_detail(StudyGoalsDB, profile.id, profile_data.goals.model_dump())
-    save_detail(OthersDB, profile.id, profile_data.other.model_dump())
+    save_detail(db, BasicInfoDB, profile.id, profile_data.basic.model_dump())
+    save_detail(db, AcademicsDB, profile.id, profile_data.academics.model_dump())
+    save_detail(db, StudyGoalsDB, profile.id, profile_data.goals.model_dump())
+    save_detail(db, OthersDB, profile.id, profile_data.other.model_dump())
 
     db.commit()
     db.refresh(profile)
