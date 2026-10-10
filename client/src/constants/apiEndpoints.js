@@ -9,5 +9,10 @@ export const API = {
         MINE: "/profile/my-profile",
         UPDATE: "/profile/update-profile",
         DELETE: "/profile/delete-profile",
+    },
+    PAYMENTS: {
+        SUBMIT: "/payments/submit",
+        STATUS: "/payments/my-status",
+        MINE: "/payments/mine",
     }
 }
