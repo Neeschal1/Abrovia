@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Routes, Route, Navigate, NavLink, useNavigate } from "react-router-dom";
-import { adminLogin, adminLogout, setAdminToken } from "./api";
+import { adminLogin, adminLogout, setAdminToken, API_BASE } from "./api";
 import { useTheme } from "./theme.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Users from "./pages/Users.jsx";
@@ -44,6 +44,7 @@ export const ThemeToggle = ({ className = "" }) => {
 function Login({ onDone }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -57,6 +58,8 @@ function Login({ onDone }) {
     if (status === 200) {
       setAdminToken(data.data?.token);
       onDone(data.data);
+    } else if (status === 0) {
+      setError(`Cannot reach the API server at ${API_BASE}. Check your connection, then retry.`);
     } else if (status === 404) {
       setError("Backend too old: redeploy the server (latest main) on Render, then retry.");
     } else {
@@ -87,14 +90,23 @@ function Login({ onDone }) {
         </label>
         <label className="mt-3 block text-[12px] font-semibold text-text">
           Password
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-            className="mt-1.5 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
-          />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+              className="mt-1.5 h-12 w-full rounded-xl border border-border bg-background px-4 pr-16 text-sm text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[11px] font-bold text-mutedtext transition hover:text-primary"
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
         </label>
         <button
           disabled={busy}
@@ -102,6 +114,7 @@ function Login({ onDone }) {
         >
           {busy ? "Signing in…" : "Sign in"}
         </button>
+        <p className="mt-3 text-center font-mono text-[10px] text-mutedtext">{API_BASE}</p>
       </form>
     </div>
   );
