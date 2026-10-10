@@ -8,4 +8,5 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     fullname = Column(String(255))
     email = Column(String(50), unique=True)
+    is_admin = Column(Integer, default=0)
     createdat = Column(DateTime, server_default=func.now(), nullable=False)

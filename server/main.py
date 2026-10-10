@@ -1,9 +1,12 @@
 from fastapi import FastAPI, status
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+import os
 from middleware.cors import setup_cors
 from middleware.rate_limit import RateLimitMiddleware
 from routes.user import userrouter
 from routes.profile import userprofile
+from routes.payment import paymentrouter
 from routes.universities import university
 from core.database import Base, engine
 from env_config import Config
@@ -27,5 +30,9 @@ app.add_middleware(RateLimitMiddleware, get_user_id=get_user_id)
 app.include_router(university)
 app.include_router(userrouter)
 app.include_router(userprofile)
+app.include_router(paymentrouter)
+
+os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads", "receipts"), exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads")), name="uploads")
 
 Base.metadata.create_all(bind=engine)
