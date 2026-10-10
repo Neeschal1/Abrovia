@@ -116,17 +116,18 @@ const ProfileSetupHome = () => {
   const handleSubmit = async () => {
     const base = getProfile();
 
+    // Persist only what the user actually typed in this flow. Derived
+    // copies (e.g. priority1 from destination, degree from education) used
+    // to invent profile data the user never provided.
     saveProfile({
       ...base,
       fullName: formData.fullName.trim() || base.fullName,
       email: formData.email.trim() || base.email,
       phone: formData.phone.trim(),
       educationLevel: formData.education,
-      degree: formData.education,
       gpa: formData.gpa.trim(),
       gradYear: formData.graduationYear,
       destination: formData.destination || base.destination,
-      priority1: base.priority1 || formData.destination,
       degreeToStudy: formData.degree,
       field: formData.field.trim(),
       fieldOfStudy: formData.field.trim(),
