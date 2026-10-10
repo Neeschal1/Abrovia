@@ -29,7 +29,6 @@ import smoothScroll from "./utils/smoothScroll";
 import { Template } from "./ui/dashboard/dashboardLayout";
 import PublicRoute from "./utils/publicRoutes";
 import ProtectedRoute from "./utils/protectedRoutes";
-import { ErrorBoundary } from "./components/componentsLayout";
 
 const App = () => {
   useEffect(() => {
@@ -41,7 +40,6 @@ const App = () => {
 
   return (
     <BrowserRouter>
-      <ErrorBoundary>
       <Routes>
         {/* Always public: marketing and legal pages */}
         <Route path="/about" element={<About />} />
@@ -80,7 +78,6 @@ const App = () => {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      </ErrorBoundary>
     </BrowserRouter>
   );
 };

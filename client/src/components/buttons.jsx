@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { auth, googleProvider, fbProvider, isFirebaseReady } from "../utils/firebase";
+import { auth, googleProvider, fbProvider } from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
 import AuthUser from "../services/auth/authorize";
 import api from "../constants/api";
@@ -100,10 +100,6 @@ export const OauthButton = ({ btnText = "Continue with Google", btnName }) => {
 
   const handleClick = async () => {
     if (busy) return;
-    if (!isFirebaseReady()) {
-      alert("Google sign-in is not configured. Please use email sign-in or contact support.");
-      return;
-    }
     setBusy(true);
     try {
       const response = await signInWithPopup(auth, googleProvider);

@@ -22,7 +22,6 @@ import { Brand } from "./brand";
 import { Tags, NormalTags } from "./tags";
 import { ThemeToggle } from "./themeToggle";
 import { ConfirmModal } from "./confirmModal";
-import { ErrorBoundary } from "./errorBoundary";
 
 export {
   PrimaryButton,
@@ -46,6 +45,5 @@ export {
   SelectOption,
   NormalTags,
   ThemeToggle,
-  ConfirmModal,
-  ErrorBoundary
+  ConfirmModal
 };

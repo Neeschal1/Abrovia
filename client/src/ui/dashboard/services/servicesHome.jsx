@@ -18,10 +18,8 @@ import {
   getSubscription,
   isPendingUser,
   isProUser,
-  refreshSubscription,
   requestSubscription,
 } from "../../../utils/subscription";
-import { submitPayment } from "../../../services/payment/paymentApi";
 import { readProfilePhoto } from "../../../utils/profile";
 import paymentQR from "../../../assets/images/paymentQR.jpeg";
 import { usePrices } from "../../../utils/currency";
@@ -42,23 +40,19 @@ const PRO_FEATURES = [
 
 const FREE_FEATURES = [
   "Explore 300+ universities with USD · NPR pricing",
-  "Save favourites and up to 3 research notes",
+  "Save favourites and write research notes",
   "Application portal links and deadline tracking",
   "Community guides and blogs",
 ];
 
 const STEPS = ["Scan & pay", "Upload screenshot", "Message admin"];
 
-const formatNprDual = (npr, rate) =>
-  `Rs ${Number(npr).toLocaleString("en-IN")} (≈ $${(Number(npr) / rate).toFixed(2)})`;
-
 const CheckoutModal = ({ planId, onClose, onSuccess }) => {
-  const { rate } = usePrices();
+  const { price } = usePrices();
   const plan = PLANS[planId];
-  const [screenshot, setScreenshot] = useState(null); // { name, thumb, file }
+  const [screenshot, setScreenshot] = useState(null); // { name, thumb }
   const [error, setError] = useState("");
   const [phase, setPhase] = useState("form"); // form | submitted
-  const [submitting, setSubmitting] = useState(false);
   const fileRef = useRef(null);
 
   if (!plan || planId === "free") return null;
@@ -69,33 +63,22 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
     if (!file) return;
     try {
       const thumb = await readProfilePhoto(file, 800, 0.8);
-      setScreenshot({ name: file.name, thumb, file });
+      setScreenshot({ name: file.name, thumb });
       setError("");
     } catch (err) {
       setError(err.message || "Could not use that screenshot.");
     }
   };
 
-  const submit = async () => {
+  const submit = () => {
     if (!screenshot) {
       setError("Please upload your payment screenshot first.");
       return;
     }
     setError("");
-    setSubmitting(true);
-    const { status } = await submitPayment(planId, screenshot.file);
-    setSubmitting(false);
-    if (status === 201) {
-      const sub = await refreshSubscription();
-      setPhase("submitted");
-      onSuccess(sub);
-    } else if (status === 0) {
-      const sub = requestSubscription(planId, screenshot);
-      setPhase("submitted");
-      onSuccess(sub);
-    } else {
-      setError("Upload failed. Check the file and try again.");
-    }
+    const sub = requestSubscription(planId, screenshot);
+    setPhase("submitted");
+    onSuccess(sub);
   };
 
   return (
@@ -148,7 +131,8 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
             <div className="flex items-center justify-between rounded-2xl bg-background p-4">
               <span className="text-[13px] font-semibold text-text">{plan.label}</span>
               <span className="text-[15px] font-bold text-purple-700">
-                {formatNprDual(plan.priceNPR, rate)}
+                {price(plan.priceUSD)}
+                <span className="text-[12px] font-medium text-mutedtext">/{plan.interval}</span>
               </span>
             </div>
 
@@ -172,7 +156,7 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
 
             {/* 1 — Scan & pay */}
             <p className="mt-4 text-[13px] font-semibold text-text">
-              1. Scan the QR and pay {formatNprDual(plan.priceNPR, rate)}
+              1. Scan the QR and pay {price(plan.priceUSD)}
             </p>
             <div className="mt-2 overflow-hidden rounded-2xl border border-border bg-white p-3">
               <img
@@ -233,11 +217,10 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
             <button
               type="button"
               onClick={submit}
-              disabled={submitting}
-              className="mt-4 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] bg-gradient-to-r from-purple-600 to-purple-700 text-[13px] font-bold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60"
+              className="mt-4 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] bg-gradient-to-r from-purple-600 to-purple-700 text-[13px] font-bold text-white shadow-sm transition hover:opacity-90"
             >
               <BadgeCheck size={15} />
-              {submitting ? "Uploading…" : "I've Paid — Continue"}
+              I&apos;ve Paid — Continue
             </button>
             <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-mutedtext">
               <ShieldCheck size={12} className="text-success" />
@@ -251,6 +234,7 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
 };
 
 const ServicesHome = () => {
+  const { price } = usePrices();
   const [subscription, setSubscription] = useState(getSubscription);
   const [checkoutPlan, setCheckoutPlan] = useState(null);
 
@@ -258,7 +242,6 @@ const ServicesHome = () => {
     const sync = () => setSubscription(getSubscription());
     window.addEventListener("abrovia-subscription-changed", sync);
     window.addEventListener("storage", sync);
-    refreshSubscription();
     return () => {
       window.removeEventListener("abrovia-subscription-changed", sync);
       window.removeEventListener("storage", sync);
@@ -352,9 +335,9 @@ const ServicesHome = () => {
               )}
             </p>
             <p className="mt-0.5 text-[12px] text-mutedtext">
-              {isPro
-                ? "Premium active — lifetime access, no renewals."
-                : "Upgrade any time — one payment, yours forever."}
+              {isPro && subscription.renewsAt
+                ? `Renews ${new Date(subscription.renewsAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}${subscription.last4 ? ` · card •• ${subscription.last4}` : ""}`
+                : "Upgrade any time — cancel any time."}
             </p>
           </div>
         </div>
@@ -396,25 +379,26 @@ const ServicesHome = () => {
           </div>
         </div>
 
-        {["premium"].map((planId) => {
+        {["pro-monthly"].map((planId) => {
           const plan = PLANS[planId];
-          const current = isPro || subscription.plan === planId;
+          const popular = planId === "pro-yearly";
+          const current = subscription.plan === planId;
           return (
             <div
               key={planId}
-              className="relative flex flex-col rounded-2xl border border-purple-600/50 bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-6"
+              className={`relative flex flex-col rounded-2xl border p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-6 ${
+                popular ? "border-purple-600/50 bg-surface" : "border-border bg-surface"
+              }`}
             >
-              <span className="absolute -top-3 left-5 rounded-full bg-gradient-to-r from-purple-600 to-purple-700 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
-                One-time
-              </span>
               <SubTitle text={plan.label} />
               <div className="-mt-4">
                 <SmallDescription
-                  text="Single Rs 500 payment. Yours for a lifetime."
+                  text={popular ? "Two months free versus monthly." : "Flexible month-to-month Pro."}
                 />
               </div>
               <p className="mt-3 text-3xl font-bold text-text">
-                {formatNprDual(plan.priceNPR, rate)}
+                {price(plan.priceUSD)}
+                <span className="text-[13px] font-medium text-mutedtext">/{plan.interval}</span>
               </p>
               <ul className="mt-4 flex flex-1 flex-col gap-2">
                 {PRO_FEATURES.map((f) => (
@@ -442,7 +426,7 @@ const ServicesHome = () => {
                 ) : (
                   <>
                     <Crown size={15} />
-                    Get Premium
+                    Choose {planId === "pro-yearly" ? "Yearly" : "Monthly"}
                   </>
                 )}
               </button>

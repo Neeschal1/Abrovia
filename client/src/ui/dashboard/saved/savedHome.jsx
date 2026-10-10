@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   BookOpenText,
-  Crown,
   GraduationCap,
   Heart,
   MapPin,
@@ -16,23 +15,6 @@ import {
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
 import { usePrices } from "../../../utils/currency";
-import {
-  SUBSCRIPTION_CHANGED_EVENT,
-  getSubscription,
-  isProUser,
-  refreshSubscription,
-} from "../../../utils/subscription";
-import {
-  createNote,
-  deleteNote,
-  listNotes,
-  listSavedUniversities,
-  primeRowIdCache,
-  removeSavedUniversity,
-  resolveRowId,
-  saveUniversity,
-  updateNote,
-} from "../../../services/saved/savedApi";
 import {
   BorderedButton,
   Description,
@@ -62,10 +44,7 @@ const loadNotes = () => {
 };
 
 /* ---------------- Notes section (CRUD) ---------------- */
-const FREE_NOTES_LIMIT = 3;
-
-const NotesSection = ({ notes, setNotes, isPro }) => {
-  const navigate = useNavigate();
+const NotesSection = ({ notes, setNotes }) => {
   const [heading, setHeading] = useState("");
   const [description, setDescription] = useState("");
   const [editingId, setEditingId] = useState(null);
@@ -82,65 +61,35 @@ const NotesSection = ({ notes, setNotes, isPro }) => {
     setEditingId(null);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!heading.trim() || !description.trim()) return;
-    if (!editingId && !isPro && notes.length >= FREE_NOTES_LIMIT) {
-      return;
-    }
     const now = new Date().toISOString();
     if (editingId) {
-      const target = notes.find((n) => n.id === editingId);
-      const next = notes.map((n) =>
-        n.id === editingId
-          ? {
-              ...n,
-              heading: heading.trim(),
-              description: description.trim(),
-              updatedAt: now,
-            }
-          : n,
+      persist(
+        notes.map((n) =>
+          n.id === editingId
+            ? {
+                ...n,
+                heading: heading.trim(),
+                description: description.trim(),
+                updatedAt: now,
+              }
+            : n,
+        ),
       );
-      persist(next);
-      if (target?.serverId) {
-        await updateNote(target.serverId, {
+    } else {
+      persist([
+        {
+          id: Date.now(),
           heading: heading.trim(),
           description: description.trim(),
-        });
-      }
-    } else {
-      const { status, data } = await createNote({
-        heading: heading.trim(),
-        description: description.trim(),
-        color: NOTE_COLORS[notes.length % NOTE_COLORS.length],
-      });
-      const row = data?.data;
-      if (status === 201 && row) {
-        persist([
-          {
-            id: `srv-${row.id}`,
-            serverId: row.id,
-            heading: row.heading || "",
-            description: row.description || "",
-            color: row.color || NOTE_COLORS[notes.length % NOTE_COLORS.length],
-            createdAt: row.created_at || now,
-            updatedAt: row.updated_at || now,
-          },
-          ...notes,
-        ]);
-      } else {
-        persist([
-          {
-            id: Date.now(),
-            heading: heading.trim(),
-            description: description.trim(),
-            createdAt: now,
-            updatedAt: now,
-            color: NOTE_COLORS[notes.length % NOTE_COLORS.length],
-          },
-          ...notes,
-        ]);
-      }
+          createdAt: now,
+          updatedAt: now,
+          color: NOTE_COLORS[notes.length % NOTE_COLORS.length],
+        },
+        ...notes,
+      ]);
     }
     resetForm();
   };
@@ -154,43 +103,13 @@ const NotesSection = ({ notes, setNotes, isPro }) => {
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  const handleDelete = async (id) => {
-    const target = notes.find((n) => n.id === id);
+  const handleDelete = (id) => {
     persist(notes.filter((n) => n.id !== id));
     if (editingId === id) resetForm();
-    if (target?.serverId) {
-      await deleteNote(target.serverId);
-    }
   };
 
-  // Pull server notes once — server wins when it has rows, local stays
-  // as the offline cache otherwise.
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      const { status, data } = await listNotes();
-      if (!active || status !== 200) return;
-      const rows = data?.data || [];
-      if (rows.length === 0) return;
-      const mapped = rows.map((n, i) => ({
-        id: `srv-${n.id}`,
-        serverId: n.id,
-        heading: n.heading || "",
-        description: n.description || "",
-        color: n.color || NOTE_COLORS[i % NOTE_COLORS.length],
-        createdAt: n.created_at || new Date().toISOString(),
-        updatedAt: n.updated_at || n.created_at || new Date().toISOString(),
-      }));
-      persist(mapped);
-    };
-    load();
-    return () => {
-      active = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const filtered = useMemo(() => {    const q = query.trim().toLowerCase();
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
     if (!q) return notes;
     return notes.filter((n) =>
       `${n.heading} ${n.description}`.toLowerCase().includes(q),
@@ -211,21 +130,6 @@ const NotesSection = ({ notes, setNotes, isPro }) => {
 
   return (
     <div className="flex flex-col gap-5">
-      {!isPro && notes.length >= FREE_NOTES_LIMIT && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-purple-600/30 bg-gradient-to-r from-purple-600/10 via-surface to-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <p className="flex items-center gap-2 text-[13px] font-semibold text-text">
-            <Crown size={15} className="shrink-0 text-purple-700" />
-            Free plan includes {FREE_NOTES_LIMIT} notes — go Premium for unlimited.
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate("/dashboard/services")}
-            className="h-10 shrink-0 cursor-pointer rounded-[20px] bg-gradient-to-r from-purple-600 to-purple-700 px-5 text-[12px] font-bold text-white transition hover:opacity-90"
-          >
-            Go Premium · Rs 500
-          </button>
-        </div>
-      )}
       {/* Create / edit form */}
       <form
         id="note-form"
@@ -492,74 +396,20 @@ const SavedHome = () => {
   const [activeTab, setActiveTab] = useState("notes");
   const [notes, setNotes] = useState(loadNotes);
   const [savedIds, setSavedIds] = useState(getSavedUniversityIds());
-  const [subscription, setSubscription] = useState(getSubscription);
   const { price, priceText } = usePrices();
 
   useEffect(() => {
     const sync = () => setSavedIds(getSavedUniversityIds());
-    const syncSub = () => setSubscription(getSubscription());
     window.addEventListener("saved-universities-changed", sync);
     window.addEventListener("storage", sync);
-    window.addEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
-    window.addEventListener("storage", syncSub);
-    refreshSubscription();
-    // Merge server favourites once — union with local hearts.
-    const merge = async () => {
-      const { status, data } = await listSavedUniversities();
-      if (status !== 200) return;
-      const rows = data?.data || [];
-      primeRowIdCache(rows);
-      const serverIds = rows
-        .map((r) => Number(r.university_id))
-        .filter((n) => Number.isFinite(n) && n > 0);
-      if (serverIds.length === 0) return;
-      const local = getSavedUniversityIds();
-      const merged = [...new Set([...local, ...serverIds])];
-      if (merged.length !== local.length) {
-        try {
-          localStorage.setItem("savedUniversities", JSON.stringify(merged));
-        } catch { /* ignore */ }
-        setSavedIds(merged);
-      }
-    };
-    merge();
     return () => {
       window.removeEventListener("saved-universities-changed", sync);
       window.removeEventListener("storage", sync);
-      window.removeEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
-      window.removeEventListener("storage", syncSub);
     };
   }, []);
 
   const handleToggleSave = (id) => {
-    const next = toggleSaveUniversity(id);
-    setSavedIds(next);
-    if (next.includes(Number(id))) {
-      const u = UniversityDataStatic.find((item) => item.id === Number(id));
-      if (u) {
-        saveUniversity({
-          university_id: String(u.id),
-          name: u.name,
-          country: u.country,
-          city: u.city || "",
-          image: u.image,
-          tuition: u.tuitionFees,
-          payload: JSON.stringify({
-            programs: u.programs,
-            livingExpenses: u.livingExpenses,
-            rating: u.rating,
-            matchScore: u.matchScore,
-            website: u.website,
-          }),
-        }).then(({ data }) => {
-          if (data?.data) primeRowIdCache([{ university_id: String(u.id), id: data.data.id }]);
-        });
-      }
-    } else {
-      resolveRowId(id).then((rowId) => {
-        if (rowId) removeSavedUniversity(rowId);
-      });
-    }
+    setSavedIds(toggleSaveUniversity(id));
   };
 
   return (
@@ -613,7 +463,7 @@ const SavedHome = () => {
 
       <div className="mt-5">
         {activeTab === "notes" ? (
-          <NotesSection notes={notes} setNotes={setNotes} isPro={isProUser(subscription)} />
+          <NotesSection notes={notes} setNotes={setNotes} />
         ) : (
           <SavedUniversitiesSection
             savedIds={savedIds}

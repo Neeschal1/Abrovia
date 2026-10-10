@@ -1,20 +1,15 @@
-import api from "../constants/api";
-import { API } from "../constants/apiEndpoints";
-
 const SUBSCRIPTION_KEY = "abrovia-subscription";
 export const SUBSCRIPTION_CHANGED_EVENT = "abrovia-subscription-changed";
 
 // Admin WhatsApp for fast manual Pro activation.
 export const ADMIN_WHATSAPP_URL = "https://wa.me/qr/EFENJYNUTBYNO1";
 
-export const PREMIUM_PRICE_NPR = 500;
-
 export const PLANS = {
-  free: { id: "free", label: "Free", priceNPR: 0, interval: "" },
-  premium: { id: "premium", label: "Premium", priceNPR: PREMIUM_PRICE_NPR, interval: "lifetime" },
+  free: { id: "free", label: "Free", priceUSD: 0, interval: "" },
+  "pro-monthly": { id: "pro-monthly", label: "Pro Monthly", priceUSD: 2, interval: "month" }
 };
 
-const VALID_PLANS = ["free", "pending", "premium"];
+const VALID_PLANS = ["free", "pending", "pro-monthly", "pro-yearly"];
 
 const emptySubscription = () => ({
   plan: "free",
@@ -40,10 +35,7 @@ export const getSubscription = () => {
   }
 };
 
-export const isProUser = (sub) => {
-  const plan = sub?.plan || getSubscription().plan;
-  return plan === "premium" || plan.startsWith("pro-");
-};
+export const isProUser = (sub) => (sub?.plan || getSubscription().plan).startsWith("pro-");
 
 export const isPendingUser = (sub) => (sub?.plan || getSubscription().plan) === "pending";
 
@@ -59,7 +51,6 @@ const persist = (next) => {
 
 // Files a manual activation request: the user paid via QR and uploaded a
 // payment screenshot. The admin activates Pro after verifying on WhatsApp.
-// Kept as the offline fallback — prefer submitPremiumPayment below.
 export const requestSubscription = (planId, receipt = {}) => {
   if (!PLANS[planId] || planId === "free") return getSubscription();
   return persist({
@@ -70,22 +61,6 @@ export const requestSubscription = (planId, receipt = {}) => {
     receiptThumb: receipt.thumb || null,
     submittedAt: new Date().toISOString(),
   });
-};
-
-// Pulls the source-of-truth subscription state from the server
-// (approved payments → premium) and persists it locally.
-export const refreshSubscription = async () => {
-  try {
-    const res = await api.get(API.PAYMENTS.STATUS);
-    const { pro, pending } = res.data || {};
-    const next = persist({
-      ...emptySubscription(),
-      plan: pro ? "premium" : pending ? "pending" : "free",
-    });
-    return next;
-  } catch {
-    return getSubscription();
-  }
 };
 
 export const cancelSubscription = () => persist(emptySubscription());
