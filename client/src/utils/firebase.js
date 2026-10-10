@@ -1,4 +1,4 @@
-import { initializeApp } from "firebase/app";
+import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
 import {getAuth, GoogleAuthProvider, FacebookAuthProvider} from "firebase/auth";
 
@@ -10,21 +10,40 @@ const MESSAGINGSENDERID = import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID;
 const APPID = import.meta.env.VITE_FIREBASE_APP_ID;
 const MEASUREMENTID = import.meta.env.VITE_FIREBASE_MEASUREMENT_ID;
 
-const firebaseConfig = {
-  apiKey: APIKEY,
-  authDomain: AUTHDOMAIN,
-  projectId: PROJECTID,
-  storageBucket: STORAGEBUCKET,
-  messagingSenderId: MESSAGINGSENDERID,
-  appId: APPID,
-  measurementId: MEASUREMENTID
-};
+// Initialized lazily-safe: a missing Firebase config must never crash the
+// whole app at import time. When misconfigured, `auth` stays null and the
+// Google button explains instead of throwing.
+let auth = null;
+let googleProvider = null;
+let fbProvider = null;
+let firebaseError = null;
 
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+try {
+  if (!APIKEY || !AUTHDOMAIN || !PROJECTID) {
+    throw new Error("Missing Firebase configuration (check VITE_FIREBASE_* env vars).");
+  }
+  const app = getApps().length ? getApp() : initializeApp({
+    apiKey: APIKEY,
+    authDomain: AUTHDOMAIN,
+    projectId: PROJECTID,
+    storageBucket: STORAGEBUCKET,
+    messagingSenderId: MESSAGINGSENDERID,
+    appId: APPID,
+    measurementId: MEASUREMENTID
+  });
+  try {
+    getAnalytics(app);
+  } catch {
+    /* analytics unsupported here — auth still works */
+  }
+  auth = getAuth(app);
+  googleProvider = new GoogleAuthProvider();
+  fbProvider = new FacebookAuthProvider();
+} catch (err) {
+  firebaseError = err;
+  console.error("Firebase setup failed:", err?.message || err);
+}
 
-const auth = getAuth(app)
-const googleProvider = new GoogleAuthProvider();
-const fbProvider = new FacebookAuthProvider();
+export const isFirebaseReady = () => auth !== null && googleProvider !== null;
 
-export { auth, googleProvider, fbProvider }
+export { auth, googleProvider, fbProvider, firebaseError }
