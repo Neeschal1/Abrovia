@@ -1,7 +1,7 @@
 from fastapi import FastAPI, status
 from fastapi.responses import JSONResponse
 from middleware.cors import setup_cors
-from middleware.rate_limitting import RateLimitMiddleware
+from middleware.rate_limit import RateLimitMiddleware
 from routes.user import userrouter
 from routes.profile import userprofile
 from routes.universities import university
