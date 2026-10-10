@@ -20,3 +20,6 @@ export const submitPayment = (planId, file) => {
 export const getPaymentStatus = () => wrap(() => api.get(API.PAYMENTS.STATUS));
 
 export const getMyPayments = () => wrap(() => api.get(API.PAYMENTS.MINE));
+
+export const cancelSubscriptionPayment = () =>
+  wrap(() => api.post(API.PAYMENTS.CANCEL, {}, { timeout: 60000 }));

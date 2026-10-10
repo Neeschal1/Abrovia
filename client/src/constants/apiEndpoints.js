@@ -14,6 +14,7 @@ export const API = {
         SUBMIT: "/payments/submit",
         STATUS: "/payments/my-status",
         MINE: "/payments/mine",
+        CANCEL: "/payments/cancel",
     },
     REVIEWS: {
         CREATE: "/reviews",

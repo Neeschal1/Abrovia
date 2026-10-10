@@ -215,6 +215,35 @@ def all_payments(db: db_dependencies, request: Request, limit: int = Query(defau
         })
 
 
+@paymentrouter.post("/cancel", status_code=status.HTTP_200_OK)
+def cancel_my_subscription(db: db_dependencies, request: Request):
+    """Cancelling is server-side: all pending/approved rows become cancelled
+    so status checks (and every UI gate fed by them) fall back to free."""
+    try:
+        user_id = _current_user_id(request, db)
+        updated = (
+            db.query(PaymentDB)
+            .filter(
+                PaymentDB.user_id == user_id,
+                PaymentDB.status.in_(["pending", "approved"]),
+            )
+            .update({"status": "cancelled"}, synchronize_session=False)
+        )
+        db.commit()
+        return {"message": "Subscription cancelled.", "data": {"cancelled": updated}}
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={
+            "message": "Failed to cancel subscription.",
+
+        })
+
+
 @paymentrouter.put("/{payment_id}/review", status_code=status.HTTP_200_OK)
 def review_payment(payment_id: int, db: db_dependencies, request: Request, body: PaymentReviewSchema):
     try:

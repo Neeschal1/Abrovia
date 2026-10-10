@@ -14,14 +14,13 @@ import {
 import {
   ADMIN_WHATSAPP_URL,
   PLANS,
-  cancelSubscription,
   getSubscription,
   isPendingUser,
   isProUser,
   refreshSubscription,
   requestSubscription,
 } from "../../../utils/subscription";
-import { submitPayment } from "../../../services/payment/paymentApi";
+import { cancelSubscriptionPayment, submitPayment } from "../../../services/payment/paymentApi";
 import { readProfilePhoto } from "../../../utils/profile";
 import paymentQR from "../../../assets/images/paymentQR.jpeg";
 import { usePrices } from "../../../utils/currency";
@@ -290,9 +289,12 @@ const ServicesHome = () => {
   const currentPlan = PLANS[subscription.plan] || null;
   const wantedPlan = subscription.wantedPlan ? PLANS[subscription.wantedPlan] : null;
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
     if (!window.confirm(isPro ? "Cancel your Pro subscription? Matches will lock again." : "Withdraw your activation request?")) return;
-    setSubscription(cancelSubscription());
+    // Cancel on the server first: a local-only clear gets reverted by the
+    // next status sync while an approved payment still exists.
+    await cancelSubscriptionPayment();
+    setSubscription(await refreshSubscription({ force: true }));
   };
 
   return (
