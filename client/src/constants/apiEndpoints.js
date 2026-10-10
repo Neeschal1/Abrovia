@@ -9,5 +9,23 @@ export const API = {
         MINE: "/profile/my-profile",
         UPDATE: "/profile/update-profile",
         DELETE: "/profile/delete-profile",
-    }
+    },
+    PAYMENTS: {
+        SUBMIT: "/payments/submit",
+        STATUS: "/payments/my-status",
+        MINE: "/payments/mine",
+    },
+    REVIEWS: {
+        CREATE: "/reviews",
+        MINE: "/reviews/mine",
+    },
+    SAVED: {
+        NOTES: "/saved/notes",
+        UNIVERSITIES: "/saved/universities",
+    },
+    NOTIFICATIONS: {
+        MINE: "/notifications/mine",
+        UNREAD_COUNT: "/notifications/unread-count",
+        MARK_READ: (id) => `/notifications/${id}/read`,
+    },
 }
