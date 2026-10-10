@@ -12,7 +12,7 @@ import {
 import { ProfileButton, ThemeToggle } from "../../components/componentsLayout";
 import { usePreferences } from "../../utils/preferences";
 import { USER_CHANGED_EVENT, getUserData } from "../../utils/profile";
-import { SUBSCRIPTION_CHANGED_EVENT, getSubscription, isProUser } from "../../utils/subscription";
+import { SUBSCRIPTION_CHANGED_EVENT, getSubscription, isProUser, refreshSubscription } from "../../utils/subscription";
 
 const pageTitles = {
   "/dashboard": "Home",
@@ -51,6 +51,7 @@ const DashboardHeader = ({
     window.addEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
     window.addEventListener("storage", syncUser);
     window.addEventListener("storage", syncSub);
+    refreshSubscription();
     return () => {
       window.removeEventListener(USER_CHANGED_EVENT, syncUser);
       window.removeEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
