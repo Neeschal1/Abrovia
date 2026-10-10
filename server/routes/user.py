@@ -6,30 +6,25 @@ from schemas.user import User as UserSchema
 from core.database import db_dependencies
 from core.security import create_access_token, verify_access_token
 from core.token import get_access_token
-from env_config import Config
 
-# Browsers only send cookies cross-site (e.g. Vercel frontend talking to a
-# Render backend) when SameSite=None *and* Secure are set. Local HTTP dev
-# keeps the lax/insecure cookie. Detection is scheme-based (with
-# ProxyHeadersMiddleware applied in main.py, Render's forwarded https is
-# visible) so production works even if ENVIRONMENT_STATE is unset there;
-# the env flag remains as an explicit override.
-IS_PRODUCTION = (Config.ENVIRONMENT_STATE or "").lower() in ("production", "prod")
-
-
-def _cookie_flags(request: Request) -> dict:
-    https = (request.url.scheme or "").lower() == "https"
-    cross_site = IS_PRODUCTION or https
+# The session cookie must survive cross-site use (Vercel frontend talking to
+# the Render backend), which requires SameSite=None *and* Secure — set
+# unconditionally. `Secure` cookies are still accepted over plain HTTP on
+# localhost (a trustworthy origin), so local dev keeps working unchanged.
+# Deliberately NOT gated on ENVIRONMENT_STATE or request scheme: both proved
+# unreliable (unset env vars, proxies hiding the scheme), silently breaking
+# auth with a dropped cookie.
+def _cookie_flags() -> dict:
     return {
-        "secure": cross_site,
-        "samesite": "none" if cross_site else "lax",
+        "secure": True,
+        "samesite": "none",
     }
 
 userrouter = APIRouter(prefix="/user", tags=["Authentications"])
 
 # Continue
 @userrouter.post("/authenticate-user/", status_code=status.HTTP_201_CREATED)
-def create_user(db: db_dependencies, userSchema: UserSchema, response: Response, request: Request):
+def create_user(db: db_dependencies, userSchema: UserSchema, response: Response):
     try:
         existing_user = (db.query(UserDB).filter(UserDB.email == userSchema.email).first())
         if existing_user:
@@ -55,7 +50,7 @@ def create_user(db: db_dependencies, userSchema: UserSchema, response: Response,
             httponly=True,
             max_age=1800,
             path="/",
-            **_cookie_flags(request),
+            **_cookie_flags(),
         )
 
         return {
@@ -100,7 +95,7 @@ def logout(response: Response, request: Request):
         if access_token:
             # Deletion needs the same path + Secure/SameSite attributes,
             # otherwise browsers keep the cross-site cookie.
-            response.delete_cookie(key="access_token", path="/", **_cookie_flags(request))
+            response.delete_cookie(key="access_token", path="/", **_cookie_flags())
             return {"message": "Logged out successfully :)"}
         return {"message": "No active session found!"}
 
