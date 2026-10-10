@@ -10,6 +10,19 @@ export const API = {
         UPDATE: "/profile/update-profile",
         DELETE: "/profile/delete-profile",
     },
+    REVIEWS: {
+        CREATE: "/reviews",
+        MINE: "/reviews/mine",
+    },
+    SAVED: {
+        NOTES: "/saved/notes",
+        UNIVERSITIES: "/saved/universities",
+    },
+    NOTIFICATIONS: {
+        MINE: "/notifications/mine",
+        UNREAD_COUNT: "/notifications/unread-count",
+        MARK_READ: (id) => `/notifications/${id}/read`,
+    },
     PAYMENTS: {
         SUBMIT: "/payments/submit",
         STATUS: "/payments/my-status",
