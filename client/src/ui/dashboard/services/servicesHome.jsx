@@ -244,6 +244,18 @@ const CheckoutModal = ({ planId, onClose, onSuccess }) => {
               <ShieldCheck size={12} className="text-success" />
               The admin verifies every screenshot before activating Pro.
             </p>
+            <p className="mt-3 text-center text-[12px] font-semibold text-text">
+              Submit your payment screenshot
+            </p>
+            <a
+              href={ADMIN_WHATSAPP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] bg-[#25D366] text-[13px] font-bold text-white shadow-sm transition hover:opacity-90"
+            >
+              <MessageCircle size={16} />
+              Contact admin for faster activation
+            </a>
           </div>
         )}
       </div>
