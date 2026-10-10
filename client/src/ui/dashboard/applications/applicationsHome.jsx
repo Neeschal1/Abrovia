@@ -113,15 +113,17 @@ const ApplicationRow = ({ university, saved, applied, price, priceText, onToggle
 
       {/* Actions */}
       <div className="flex shrink-0 items-center gap-2 sm:flex-col sm:items-stretch">
-        <a
-          href={portal}
-          target="_blank"
-          rel="noreferrer"
-          className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-[12px] font-semibold text-white transition hover:bg-primarydark sm:flex-none sm:px-5"
-        >
-          Apply Now
-          <ArrowUpRight size={14} />
-        </a>
+        {!applied && (
+          <a
+            href={portal}
+            target="_blank"
+            rel="noreferrer"
+            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-[12px] font-semibold text-white transition hover:bg-primarydark sm:flex-none sm:px-5"
+          >
+            Apply Now
+            <ArrowUpRight size={14} />
+          </a>
+        )}
         <div className="flex gap-2">
           <button
             type="button"
@@ -157,7 +159,7 @@ const ApplicationRow = ({ university, saved, applied, price, priceText, onToggle
 const ApplicationsHome = () => {
   const navigate = useNavigate();
   const { price, priceText } = usePrices();
-  const [tab, setTab] = useState("all");
+  const [tab, setTab] = useState("saved");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const setQueryPage = (v) => {
@@ -224,7 +226,6 @@ const ApplicationsHome = () => {
       <div className="mt-6 flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex w-full gap-2 rounded-2xl border border-border bg-surface p-1.5 sm:w-fit">
           {[
-            { key: "all", label: `All (${UniversityDataStatic.length})` },
             { key: "saved", label: `Saved (${savedIds.length})` },
             { key: "applied", label: `Applied (${appliedIds.length})` },
           ].map((t) => (
@@ -260,21 +261,17 @@ const ApplicationsHome = () => {
 
       {pageItems.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface p-10 text-center">
-          <SubTitle text={tab === "all" ? "No matches" : `No ${tab} universities yet`} />
+          <SubTitle text={`No ${tab} universities yet`} />
           <SmallDescription
             text={
-              tab === "all"
-                ? "Try a different keyword."
-                : tab === "saved"
-                  ? "Tap the heart on any university card to save it here."
-                  : "Hit Mark Applied on any row to track it here."
+              tab === "saved"
+                ? "Tap the heart on any university card to save it here."
+                : "Hit Mark Applied on any row to track it here."
             }
           />
-          {tab !== "all" && (
-            <div className="mt-4 flex justify-center">
-              <BorderedButton btnText="Browse Universities" navPath="/dashboard/universities" />
-            </div>
-          )}
+          <div className="mt-4 flex justify-center">
+            <BorderedButton btnText="Browse Universities" navPath="/dashboard/universities" />
+          </div>
         </div>
       ) : (
         <div className="mt-5 flex flex-col gap-3">
