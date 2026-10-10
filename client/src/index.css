@@ -71,9 +71,9 @@
 }
 
 .dark {
-  --ab-bg: #0a0f1e;
+  --ab-bg: #000000;
   --ab-surface: #141c33;
-  --ab-text: #f1f5f9;
+  --ab-text: #fafbff;
   --ab-muted: #94a3b8;
   --ab-border: #26314d;
   --ab-primarylight: #1c2a55;

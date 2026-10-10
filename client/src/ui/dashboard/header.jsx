@@ -167,7 +167,7 @@ const DashboardHeader = ({
             <span className="hidden sm:inline">Go Premium</span>
           </button>
         )}
-        {/* <ThemeToggle /> */}
+        <ThemeToggle />
         <button
           type="button"
           aria-label="Notifications"

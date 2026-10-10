@@ -73,11 +73,12 @@ const Navbar = () => {
               </Link>
             );
           })}
+          <ThemeToggle />
         </div>
 
         {/* Mobile Menu Button */}
         <div className="flex items-center gap-2 lg:hidden">
-          {/* <ThemeToggle /> */}
+          <ThemeToggle />
 
           <button
             type="button"
