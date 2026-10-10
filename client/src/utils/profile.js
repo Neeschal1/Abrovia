@@ -139,18 +139,6 @@ export const getProfile = () => {
   if (!Array.isArray(profile.tests) || profile.tests.length === 0) {
     profile.tests = [{ id: Date.now(), type: "", score: "" }];
   }
-  // Seed name/email from the signed-in account when the profile lacks them.
-  try {
-    const user = JSON.parse(localStorage.getItem("userData") || "{}") || {};
-    if (!isFilled(profile.fullName) && isFilled(user.fullName)) {
-      profile.fullName = user.fullName;
-    }
-    if (!isFilled(profile.email) && isFilled(user.email)) {
-      profile.email = user.email;
-    }
-  } catch {
-    /* ignore */
-  }
   return profile;
 };
 
@@ -162,6 +150,79 @@ export const saveProfile = (profile) => {
   }
   window.dispatchEvent(new Event(PROFILE_CHANGED_EVENT));
   return profile;
+};
+
+// Server shape → form shape. Only overlapping fields are taken from the
+// server; local-only extras (budget, intake, passport, extra priorities,
+// photo) stay untouched in `base`.
+export const serverToForm = (serverData, base) => {
+  if (!serverData) return base;
+  const priorities = String(serverData.goals?.country_priorities || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const serverTests = [["test1", "score1"], ["test2", "score2"], ["test3", "score3"]]
+    .map(([t, s]) => ({
+      type: serverData.other?.[t] || "",
+      score: serverData.other?.[s] || "",
+    }))
+    .filter((t) => t.type || t.score)
+    .map((t, i) => ({ id: Date.now() + i, ...t }));
+  return {
+    ...base,
+    fullName: serverData.basic?.fullname || "",
+    email: serverData.basic?.email || "",
+    phone: serverData.basic?.phonenumber || "",
+    address: serverData.basic?.address || "",
+    educationLevel: serverData.academics?.education_level || "",
+    gpa: serverData.academics?.cgpa_or_percent || "",
+    gradYear: serverData.academics?.graduation_year || "",
+    destination: serverData.goals?.preferred_destination || "",
+    degreeToStudy: serverData.goals?.degree || "",
+    fieldOfStudy: serverData.goals?.field_of_study || "",
+    priority1: priorities[0] || "",
+    tests: serverTests.length > 0 ? serverTests : [{ id: Date.now(), type: "", score: "" }],
+    scholarshipPref: serverData.other?.scholarship_preference || "",
+    pswImportance: serverData.other?.post_study_work_preference || "",
+  };
+};
+
+// Form shape → server payload shape.
+export const formToServerPayload = (p) => {
+  const complete = (p.tests || []).filter((t) => t.type?.trim() && t.score?.trim());
+  const slot = (i) => complete[i] || { type: "", score: "" };
+  return {
+    basic: {
+      fullname: p.fullName?.trim() || "",
+      email: p.email?.trim() || "",
+      phonenumber: String(p.phone || "").trim(),
+      address: p.address?.trim() || "",
+    },
+    academics: {
+      education_level: p.educationLevel || "",
+      cgpa_or_percent: p.gpa?.trim() || "",
+      graduation_year: String(p.gradYear || ""),
+    },
+    goals: {
+      preferred_destination: p.destination || "",
+      degree: p.degreeToStudy || "",
+      field_of_study: p.fieldOfStudy?.trim() || p.field?.trim() || "",
+      country_priorities: [p.priority1, p.priority2, p.priority3]
+        .map((s) => s?.trim())
+        .filter(Boolean)
+        .join(", "),
+    },
+    other: {
+      test1: slot(0).type,
+      score1: slot(0).score,
+      test2: slot(1).type || null,
+      score2: slot(1).score || null,
+      test3: slot(2).type || null,
+      score3: slot(2).score || null,
+      scholarship_preference: p.scholarshipPref || null,
+      post_study_work_preference: p.pswImportance || null,
+    },
+  };
 };
 
 export const computeCompletion = (profile) => {
