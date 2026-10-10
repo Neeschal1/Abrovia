@@ -52,7 +52,11 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             user_type = "authenticated"
 
         else:
-            client_ip = request.client.host
+            # Behind Render/proxies request.client is the proxy IP, so prefer
+            # X-Forwarded-For (first entry = original client) to avoid lumping
+            # all anonymous traffic into one shared bucket.
+            forwarded = request.headers.get("x-forwarded-for")
+            client_ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "unknown")
             identifier = f"ip:{client_ip}"
             daily_limit = self.anonymous_daily_limit
             user_type = "anonymous"

@@ -17,6 +17,9 @@ from env_config import Config
 from middleware.auth import get_user_id
 
 document, redocument, openapiurl = None, None, None
+# Browsers only send cookies cross-site when SameSite=None + Secure are set,
+# which is also how we detect the production (main-branch) deployment.
+IS_PRODUCTION = (Config.ENVIRONMENT_STATE or "").lower() in ("production", "prod")
 if Config.ENVIRONMENT_STATE == "development":
     document, redocument, openapiurl = "/docs", "/redoc", "/openapi.json"
 
@@ -31,10 +34,10 @@ setup_cors(app)
 # Compress large JSON payloads (university dataset, lists) — big win for
 # response time on slow networks. No behavior change.
 app.add_middleware(GZipMiddleware, minimum_size=1000)
-# Re-enabled behind env flag (RATE_LIMIT_ENABLED, default true). Protects the
-# DB-backed API from burst abuse / accidental parallel-client storms.
-# if Config.RATE_LIMIT_ENABLED:
-#     app.add_middleware(RateLimitMiddleware, get_user_id=get_user_id)
+# Rate limiting is ON for production (main-branch) deployments and OFF for
+# local development. Override with RATE_LIMIT_ENABLED=false while testing.
+if IS_PRODUCTION and Config.RATE_LIMIT_ENABLED:
+    app.add_middleware(RateLimitMiddleware, get_user_id=get_user_id)
 
 
 @app.exception_handler(Exception)

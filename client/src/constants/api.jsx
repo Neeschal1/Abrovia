@@ -2,7 +2,7 @@ import axios from "axios";
 
 const baseURL = import.meta.env.DEV
   ? import.meta.env.VITE_DEVELOPMENT_SERVER_API_URL || "http://localhost:8000/"
-  : import.meta.env.VITE_PRODUCTION_SERVER_API_URL || "http://localhost:8000/";
+  : import.meta.env.VITE_PRODUCTION_SERVER_API_URL || "https://abrovia-f9fb.onrender.com/";
 
 const api = axios.create({
   baseURL,
