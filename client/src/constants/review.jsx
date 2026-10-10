@@ -73,19 +73,16 @@ const Review = ({ allowManage = false }) => {
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [review, setReview] = useState("");
-  const [loading, setLoading] = useState(true);
   const [hasBasicInfo, setHasBasicInfo] = useState(hasBasicInfoLocal);
   const [myReview, setMyReview] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   // Non-settings sections never render anything once submitted.
   const [hidden] = useState(() => !allowManage && hasSubmittedReview());
+  const [loading, setLoading] = useState(() => !(!allowManage && hasSubmittedReview()));
 
   useEffect(() => {
-    if (hidden) {
-      setLoading(false);
-      return;
-    }
+    if (hidden) return;
     let active = true;
     const load = async () => {
       const mine = await getMyReview();
