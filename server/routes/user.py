@@ -47,6 +47,7 @@ async def create_user(db: db_dependencies, userSchema: UserSchema, response: Res
                 "fullname": user.fullname,
                 "email": user.email,
             },
+            "token": access_token
         }
 
     except HTTPException:

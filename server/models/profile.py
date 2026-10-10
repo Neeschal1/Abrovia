@@ -1,7 +1,6 @@
 from sqlalchemy import String, Column, Integer, Boolean, DateTime, ForeignKey
 from sqlalchemy.sql import func
 from core.database import Base
-from sqlalchemy.orm import relationship
 
 
 class UserProfile(Base):
@@ -10,7 +9,6 @@ class UserProfile(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("Users.id"), unique=True, nullable=False)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
-    # user = relationship("User", back_populates="profile")
     
     
 class UsersBasicInfo(Base):
@@ -23,7 +21,6 @@ class UsersBasicInfo(Base):
     phonenumber = Column(Integer, nullable=False)
     address = Column(String(255), nullable=False, default="")
     createdat = Column(DateTime, server_default=func.now(), nullable=False)
-    # profile = relationship("UserProfile", back_populates="basic_info")
     
     
 class UserAcademics(Base):
@@ -35,7 +32,6 @@ class UserAcademics(Base):
     cgpa_or_percent = Column(String(10))
     graduation_year = Column(String(10))
     createdat = Column(DateTime, server_default=func.now(), nullable=False)
-    # profile = relationship("UserProfile", back_populates="academics_info")
     
 
 class UserStudyGoals(Base):
@@ -48,7 +44,6 @@ class UserStudyGoals(Base):
     field_of_study = Column(String(100), nullable=False)
     country_priorities = Column(String(255))
     createdat = Column(DateTime, server_default=func.now(), nullable=False)
-    # profile = relationship("UserProfile", back_populates="goals_info")
     
 
 class UserOthers(Base):
@@ -65,4 +60,3 @@ class UserOthers(Base):
     scholarship_preference = Column(String(50))
     post_study_work_preference = Column(String(50))
     createdat = Column(DateTime, server_default=func.now(), nullable=False)
-    # profile = relationship("UserProfile", back_populates="other_info")
