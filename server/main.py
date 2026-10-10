@@ -33,8 +33,8 @@ setup_cors(app)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 # Re-enabled behind env flag (RATE_LIMIT_ENABLED, default true). Protects the
 # DB-backed API from burst abuse / accidental parallel-client storms.
-# if Config.RATE_LIMIT_ENABLED:
-#     app.add_middleware(RateLimitMiddleware, get_user_id=get_user_id)
+if Config.RATE_LIMIT_ENABLED:
+    app.add_middleware(RateLimitMiddleware, get_user_id=get_user_id)
 
 
 @app.exception_handler(Exception)
