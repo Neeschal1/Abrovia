@@ -17,6 +17,7 @@ import {
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
 import { usePrices } from "../../../utils/currency";
 import {
+  PREMIUM_PRICE_NPR,
   SUBSCRIPTION_CHANGED_EVENT,
   getSubscription,
   isProUser,
@@ -227,7 +228,7 @@ const NotesSection = ({ notes, setNotes, isPro }) => {
             onClick={() => navigate("/dashboard/services")}
             className="h-10 shrink-0 cursor-pointer rounded-[20px] bg-gradient-to-r from-purple-600 to-purple-700 px-5 text-[12px] font-bold text-white transition hover:opacity-90"
           >
-            Go Premium · Rs 500
+            Go Premium · Rs {PREMIUM_PRICE_NPR}
           </button>
         </div>
       )}

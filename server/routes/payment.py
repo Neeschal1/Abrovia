@@ -14,7 +14,7 @@ from core.token import get_access_token
 
 paymentrouter = APIRouter(prefix="/payments", tags=["Payments"])
 
-PREMIUM_PRICE_NPR = 500
+PREMIUM_PRICE_NPR = 150
 PREMIUM_CURRENCY = "NPR"
 MAX_RECEIPT_BYTES = 5 * 1024 * 1024
 RECEIPT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "uploads", "receipts")

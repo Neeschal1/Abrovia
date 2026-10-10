@@ -7,7 +7,7 @@ export const SUBSCRIPTION_CHANGED_EVENT = "abrovia-subscription-changed";
 // Admin WhatsApp for fast manual Pro activation.
 export const ADMIN_WHATSAPP_URL = "https://wa.me/qr/EFENJYNUTBYNO1";
 
-export const PREMIUM_PRICE_NPR = 500;
+export const PREMIUM_PRICE_NPR = 150;
 
 export const PLANS = {
   free: { id: "free", label: "Free", priceNPR: 0, interval: "" },

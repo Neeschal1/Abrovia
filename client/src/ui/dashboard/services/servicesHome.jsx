@@ -430,7 +430,7 @@ const ServicesHome = () => {
               <SubTitle text={plan.label} />
               <div className="-mt-4">
                 <SmallDescription
-                  text="Single Rs 500 payment. Yours for a lifetime."
+                  text={`Single Rs ${plan.priceNPR} payment. Yours for a lifetime.`}
                 />
               </div>
               <p className="mt-3 text-3xl font-bold text-text">
