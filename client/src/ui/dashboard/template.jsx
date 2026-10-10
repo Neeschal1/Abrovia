@@ -43,7 +43,8 @@ const Template = () => {
   }, []);
 
   // Remember each dashboard screen's scroll position and restore it when the
-  // user comes back; fresh screens start at the top.
+  // user comes back; fresh screens start at the top. University detail pages
+  // always start at the top — never restore a remembered position there.
   useEffect(() => {
     const from = prevPath.current;
     if (from === pathname) return;
@@ -54,7 +55,8 @@ const Template = () => {
     } catch {
       /* storage unavailable */
     }
-    const y = readScrollStore()[pathname] || 0;
+    const isUniversityDetail = /^\/dashboard\/universities\/[^/]+\/?$/.test(pathname);
+    const y = isUniversityDetail ? 0 : readScrollStore()[pathname] || 0;
     requestAnimationFrame(() => window.scrollTo(0, y));
     prevPath.current = pathname;
   }, [pathname]);
