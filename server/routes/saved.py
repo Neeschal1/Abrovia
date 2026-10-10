@@ -3,6 +3,7 @@ from sqlalchemy import desc
 
 from models.saved import Saved as SavedDB, Note as NoteDB, University as UniversityDB
 from models.user import User as UserDB
+from models.payment import Payment as PaymentDB
 from schemas.saved import NoteCreateSchema, NoteUpdateSchema, UniversitySaveSchema
 from core.database import db_dependencies
 from core.security import verify_access_token
@@ -22,6 +23,18 @@ def _current_user_id(request: Request, db) -> int:
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found.")
     return user.id
+
+
+FREE_NOTES_LIMIT = 3
+
+
+def _is_pro(db, user_id: int) -> bool:
+    return (
+        db.query(PaymentDB)
+        .filter(PaymentDB.user_id == user_id, PaymentDB.status == "approved")
+        .first()
+        is not None
+    )
 
 
 def get_or_create_saved(db, user_id) -> SavedDB:
@@ -63,6 +76,16 @@ def create_note(db: db_dependencies, request: Request, body: NoteCreateSchema):
     try:
         user_id = _current_user_id(request, db)
         saved = get_or_create_saved(db, user_id)
+        # Free plan is capped; unlimited notes need an active subscription.
+        if not _is_pro(db, user_id):
+            existing = (
+                db.query(NoteDB).filter(NoteDB.noteid == saved.id).count()
+            )
+            if existing >= FREE_NOTES_LIMIT:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Free plan includes 3 notes. Subscribe to Premium for unlimited notes.",
+                )
         note = NoteDB(
             noteid=saved.id,
             heading=body.heading or "",

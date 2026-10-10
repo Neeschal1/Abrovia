@@ -71,6 +71,7 @@ const NotesSection = ({ notes, setNotes, isPro }) => {
   const [description, setDescription] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [query, setQuery] = useState("");
+  const [limitError, setLimitError] = useState("");
 
   const persist = (next) => {
     setNotes(next);
@@ -85,6 +86,7 @@ const NotesSection = ({ notes, setNotes, isPro }) => {
     setHeading("");
     setDescription("");
     setEditingId(null);
+    setLimitError("");
   };
 
   // Pull server notes once — server wins when it has rows, local stays
@@ -117,9 +119,15 @@ const NotesSection = ({ notes, setNotes, isPro }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!heading.trim() || !description.trim()) return;
+    // Free plan is capped at FREE_NOTES_LIMIT notes — unlimited notes need
+    // an active subscription. Editing existing notes is always allowed.
     if (!editingId && !isPro && notes.length >= FREE_NOTES_LIMIT) {
+      setLimitError(
+        `Free plan includes ${FREE_NOTES_LIMIT} notes. Subscribe to Premium for unlimited notes.`,
+      );
       return;
     }
+    setLimitError("");
     const now = new Date().toISOString();
     if (editingId) {
       const target = notes.find((n) => n.id === editingId);
@@ -225,7 +233,7 @@ const NotesSection = ({ notes, setNotes, isPro }) => {
           </p>
           <button
             type="button"
-            onClick={() => navigate("/dashboard/services")}
+            onClick={() => navigate("/dashboard/matched-universities")}
             className="h-10 shrink-0 cursor-pointer rounded-[20px] bg-gradient-to-r from-purple-600 to-purple-700 px-5 text-[12px] font-bold text-white transition hover:opacity-90"
           >
             Go Premium · Rs {PREMIUM_PRICE_NPR}
@@ -288,6 +296,9 @@ const NotesSection = ({ notes, setNotes, isPro }) => {
         </div>
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+          {limitError && (
+            <p className="text-[12px] font-medium text-error sm:mr-auto">{limitError}</p>
+          )}
           <div className="flex items-center gap-2">
             <NormalTags tagText={`${notes.length} notes`} />
             <button
