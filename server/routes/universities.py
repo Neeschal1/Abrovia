@@ -6,6 +6,7 @@ from core.matching import (
     STORE,
     build_university_description,
     init_university_vectors,
+    precompute_university_atoms,
 )
 import json
 import math
@@ -72,6 +73,20 @@ def _parse_json(value, default=None):
         return default if default is not None else []
 
 
+def _json_or_raw(value):
+    """Parse JSON arrays/objects in a cell; leave plain text untouched."""
+    text = _str(value)
+    if not text:
+        return ""
+    stripped = text.strip()
+    if stripped.startswith("[") or stripped.startswith("{"):
+        try:
+            return json.loads(stripped)
+        except (ValueError, TypeError):
+            pass
+    return text
+
+
 def _clean_record(row) -> dict:
     uid = _num(row.get("id"))
     return {
@@ -92,10 +107,10 @@ def _clean_record(row) -> dict:
         "tuitionUSD": _num(row.get("tuitionUSD")),
         "livingUSD": _num(row.get("livingUSD")),
         "appFeeUSD": _num(row.get("appFeeUSD")),
-        "tuitionFees": _str(row.get("tuitionFees")),
-        "livingExpenses": _str(row.get("livingExpenses")),
-        "applicationFee": _str(row.get("applicationFee")),
-        "totalCost": _str(row.get("totalCost")),
+        "tuitionFees": _json_or_raw(row.get("tuitionFees")),
+        "livingExpenses": _json_or_raw(row.get("livingExpenses")),
+        "applicationFee": _json_or_raw(row.get("applicationFee")),
+        "totalCost": _json_or_raw(row.get("totalCost")),
         "admissionRequirements": _split_list(row.get("admissionRequirements")),
         "gpaRequirements": _str(row.get("gpaRequirements")),
         "englishRequirements": _parse_json(row.get("englishRequirements")),
@@ -142,6 +157,8 @@ _UNIVERSITY_BY_ID = {r["id"]: r for r in _UNIVERSITY_DATA}
 # Embed every university description once at startup (TF-IDF vectors held in
 # the matching module's single STORE variable).
 init_university_vectors([build_university_description(r) for r in _UNIVERSITY_DATA])
+# Parse every record's match atoms once too, so per-request scoring is cheap.
+precompute_university_atoms(_UNIVERSITY_DATA)
 
 
 @university.get("/usa-uni/", status_code=status.HTTP_200_OK)
@@ -232,9 +249,11 @@ def match_universities(db: db_dependencies, request: Request):
             "data": [],
         }
     vec = profile_vector(profile.id, text)
+    atoms = STORE.get("atoms") or []
     scored = []
     for pos, record in enumerate(_UNIVERSITY_DATA):
-        fit = compute_fit(prof.get("academics") or {}, prof.get("goals") or {}, prof.get("other") or {}, record)
+        pre = atoms[pos] if pos < len(atoms) else None
+        fit = compute_fit(prof.get("academics") or {}, prof.get("goals") or {}, prof.get("other") or {}, record, pre)
         sem = 0.0
         try:
             sem = cosine(vec, STORE["universities"][pos])

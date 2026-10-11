@@ -56,7 +56,7 @@ const navItems = [
     icon: BookOpen,
   },
   {
-    label: "Matches (12)",
+    label: "Matches",
     path: "/dashboard/matches",
     icon: Handshake,
     premium: true,

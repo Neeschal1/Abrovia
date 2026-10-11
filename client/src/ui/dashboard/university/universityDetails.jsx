@@ -20,8 +20,6 @@ import {
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
 import { getUniversityGallery } from "../../../constants/UniversityDataExtra";
-import { fetchUniversityById, isCsvId, csvIdOf } from "../../../services/universities/universityCatalog";
-import CsvUniversityDetails from "./csvUniversityDetails";
 import Testimonials from "./testimonials";
 import {
   BorderedButton,
@@ -135,22 +133,6 @@ const UniversityDetails = () => {
   const [savedIds, setSavedIds] = useState(getSavedUniversityIds());
   const { price, priceText, unit } = usePrices();
   const gallery = getUniversityGallery(university, 9);
-  // Server-catalog entries (csv-N) render the shared CSV detail view.
-  const [csvRecord, setCsvRecord] = useState(null);
-  const [csvMissing, setCsvMissing] = useState(false);
-
-  useEffect(() => {
-    if (university || !isCsvId(id)) return;
-    let active = true;
-    fetchUniversityById(csvIdOf(id)).then((record) => {
-      if (!active) return;
-      if (record) setCsvRecord(record);
-      else setCsvMissing(true);
-    });
-    return () => {
-      active = false;
-    };
-  }, [id, university]);
 
   useEffect(() => {
     const sync = () => setSavedIds(getSavedUniversityIds());
@@ -159,45 +141,6 @@ const UniversityDetails = () => {
   }, []);
 
   if (!university) {
-    // Server-catalog entry: same arena detail, fed by the CSV record.
-    if (isCsvId(id)) {
-      if (csvMissing) {
-        return (
-          <section className="flex min-h-[60vh] items-center justify-center">
-            <div className="text-center">
-              <Title text="University not found" />
-              <SmallDescription text="The university you are looking for does not exist." />
-              <div className="mt-4 flex justify-center">
-                <BorderedButton btnText="Back to Universities" navPath="/dashboard/universities" />
-              </div>
-            </div>
-          </section>
-        );
-      }
-      if (!csvRecord) {
-        return (
-          <div className="flex flex-col gap-5">
-            <div className="h-72 animate-pulse rounded-3xl border border-border bg-surface" />
-            <div className="h-44 animate-pulse rounded-2xl border border-border bg-surface" />
-          </div>
-        );
-      }
-      const csvId = String(id);
-      const csvSaved = savedIds.includes(csvId);
-      return (
-        <CsvUniversityDetails
-          record={csvRecord}
-          imageIndex={csvIdOf(id)}
-          backTo="/dashboard/universities"
-          backLabel="Back to Universities"
-          saved={csvSaved}
-          onToggleSave={() => {
-            const next = toggleSaveUniversity(csvId);
-            setSavedIds(next);
-          }}
-        />
-      );
-    }
     return (
       <section className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">

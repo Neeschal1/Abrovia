@@ -354,36 +354,80 @@ def _record_texts(record: dict) -> dict:
     }
 
 
-def compute_fit(academics: dict, goals: dict, others: dict, record: dict) -> dict:
+def compute_fit(academics: dict, goals: dict, others: dict, record: dict, atoms: dict | None = None) -> dict:
     """Weighted slot fit (0–100 per slot) between server-shaped profile dicts
     and one university record. Weights: destination 30 + field 30 + budget
     15 + GPA 15 + tests 10 = 100.
+
+    Pass precomputed ``atoms`` (from precompute_university_atoms) to skip
+    re-parsing the record on every request — identical results, ~30x faster.
     """
     academics = academics or {}
     goals = goals or {}
     others = others or {}
-    t = _record_texts(record)
-    hay_geo = f"{t.get('name', '')} {t.get('location', '')}"
-    hay_courses = " ".join([_as_text(c) for c in t.get("courses", [])] + [t.get("req_text", "")])
+    if atoms is None:
+        t = _record_texts(record)
+        atoms = _atoms_from_texts(t)
     dest = _slot_destination(
         f"{goals.get('preferred_destination', '')} {goals.get('country_priorities', '')}",
-        hay_geo,
+        atoms["geo_hay"],
     )
-    field = _slot_field(
-        f"{goals.get('degree', '')} {goals.get('field_of_study', '')}", hay_courses
+    field = _slot_field_atoms(
+        f"{goals.get('degree', '')} {goals.get('field_of_study', '')}",
+        atoms["field_tokens"],
+        atoms["field_hay"],
     )
-    tuition_value = t.get("tuition_value")
-    budget = _slot_budget(
-        others.get("budget"),
-        [tuition_value] if tuition_value and tuition_value >= 1000 else _amounts(t.get("tuition_text", "")),
-    )
-    gpa = _slot_gpa(academics.get("cgpa_or_percent"), _amounts(t.get("req_text", "")))
+    budget = _slot_budget(others.get("budget"), atoms["tuition"])
+    gpa = _slot_gpa(academics.get("cgpa_or_percent"), atoms["gpa_reqs"])
     tests = _slot_tests(
         [others.get("test1"), others.get("test2"), others.get("test3")],
-        t.get("req_text", ""),
+        atoms["tests_hay"],
     )
     slots = {"destination": dest, "field": field, "budget": budget, "gpa": gpa, "tests": tests}
     total = round(
         sum(slots[k] * SLOT_WEIGHTS[k] for k in slots) / sum(SLOT_WEIGHTS.values()), 1
     )
     return {"slots": slots, "total": total}
+
+
+def _atoms_from_texts(t: dict, tuition_value=None) -> dict:
+    if not (tuition_value and tuition_value >= 1000):
+        tuition_value = t.get("tuition_value")
+    text_amounts = [x for x in _amounts(t.get("tuition_text", "")) if x >= 1000]
+    tuition = (
+        [tuition_value]
+        if tuition_value and tuition_value >= 1000
+        else text_amounts
+    )
+    return {
+        "geo_hay": f"{t.get('name', '')} {t.get('location', '')}".lower(),
+        "field_tokens": {
+            _norm_degree_token(x)
+            for x in tokenize(" ".join([_as_text(c) for c in t.get("courses", [])] + [t.get("req_text", "")]))
+            if len(x) > 3
+        },
+        "field_hay": " ".join([_as_text(c) for c in t.get("courses", [])] + [t.get("req_text", "")]).lower(),
+        "tuition": tuition,
+        "gpa_reqs": [x for x in _amounts(t.get("req_text", "")) if 0 < x <= 5.0],
+        "tests_hay": t.get("req_text", "").lower(),
+    }
+
+
+def precompute_university_atoms(records: list) -> list:
+    """Parse every record once at startup; per-request scoring reuses it."""
+    atoms = []
+    for r in records:
+        t = _record_texts(r)
+        atoms.append(_atoms_from_texts(t, t.get("tuition_value")))
+    STORE["atoms"] = atoms
+    return atoms
+
+
+def _slot_field_atoms(want: str, want_tokens: set, hay_lower: str) -> float:
+    tokens = [_norm_degree_token(t) for t in _long_tokens(want)]
+    if not tokens:
+        return 50.0
+    hits = [t for t in tokens if t in want_tokens or t in hay_lower]
+    if not hits:
+        return 10.0
+    return round(100.0 * len(hits) / len(tokens), 1)

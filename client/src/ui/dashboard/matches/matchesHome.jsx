@@ -14,6 +14,7 @@ import { matchImageFor, MatchImage, readMatchRecord } from "./matchShared";
 import {
   BorderedButton,
   Description,
+  SmallDescription,
   SubTitle,
   Tags,
   Title,
@@ -22,8 +23,13 @@ import {
 const MatchCard = ({ item }) => {
   const navigate = useNavigate();
   const uni = readMatchRecord(item.university);
-  const tuition = Array.isArray(uni.tuition) ? uni.tuition.slice(0, 2).join(" · ") : uni.tuition || "";
-  const open = () => navigate(`/dashboard/matches/${item.id ?? 0}`);
+  const tuition = Array.isArray(uni.tuition)
+    ? uni.tuition.slice(0, 2).join(" · ")
+    : uni.tuition || "";
+  const open = () =>
+    navigate(`/dashboard/matches/${item.id ?? item.index ?? 0}`, {
+      state: { similarity: item.similarity_percent ?? null },
+    });
   return (
     <article
       onClick={open}
@@ -40,9 +46,13 @@ const MatchCard = ({ item }) => {
         </span>
       </div>
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="truncate text-[15px] font-bold text-text transition group-hover:text-primary">{uni.name}</h3>
+        <h3 className="truncate text-[15px] font-bold text-text transition group-hover:text-primary">
+          {uni.name}
+        </h3>
         {uni.location && (
-          <p className="mt-0.5 truncate text-[12px] text-mutedtext">{uni.location}</p>
+          <p className="mt-0.5 truncate text-[12px] text-mutedtext">
+            {uni.location}
+          </p>
         )}
         {uni.courses.length > 0 && (
           <p className="mt-2 line-clamp-2 text-[12px] leading-5 text-mutedtext">
@@ -50,7 +60,9 @@ const MatchCard = ({ item }) => {
           </p>
         )}
         {tuition ? (
-          <p className="mt-1.5 truncate text-[12px] font-semibold text-text">{tuition}</p>
+          <p className="mt-1.5 truncate text-[12px] font-semibold text-text">
+            {tuition}
+          </p>
         ) : null}
         <div className="mt-3 flex gap-2">
           <button
@@ -109,7 +121,10 @@ const UpgradeWall = () => {
           <LockKeyhole size={15} />
           Unlock with Pro
         </button>
-        <BorderedButton btnText="Back to Universities" navPath="/dashboard/universities" />
+        <BorderedButton
+          btnText="Back to Universities"
+          navPath="/dashboard/universities"
+        />
       </div>
     </section>
   );
@@ -209,13 +224,12 @@ const MatchesHome = () => {
   return (
     <section className="w-full">
       <div className="flex flex-col items-start gap-2">
-        <Tags tagText="Matches · Pro" />
         <div className="flex flex-wrap items-center gap-2">
           <Title text="Your Top" />
           <span className="text-2xl font-bold text-primary">Matches :)</span>
         </div>
-        <div className="w-full lg:w-[80%]">
-          <Description text="Ranked by profile-to-university similarity — complete details included." />
+        <div className="w-full lg:w-full -mt-6">
+          <SmallDescription text="Ranked by profile-to-university similarity — complete details included." />
         </div>
       </div>
 
@@ -241,13 +255,19 @@ const MatchesHome = () => {
             <Description text="No university clears the similarity bar for your current profile. Complete more of your profile — GPA, field, tests and goals sharpen the match." />
           </div>
           <div className="mt-4 flex justify-center">
-            <BorderedButton btnText="Complete Profile" navPath="/dashboard/profile" />
+            <BorderedButton
+              btnText="Complete Profile"
+              navPath="/dashboard/profile"
+            />
           </div>
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {results.map((item) => (
-            <MatchCard key={item.id ?? item.similarity_percent} item={item} />
+            <MatchCard
+              key={item.id ?? item.index ?? item.similarity_percent}
+              item={item}
+            />
           ))}
         </div>
       )}

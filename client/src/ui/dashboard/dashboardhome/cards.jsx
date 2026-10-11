@@ -46,7 +46,7 @@ const Cards = () => {
     {
       id: 3,
       key: "Matched",
-      value: "12",
+      value: "0",
       color: "#A3F3D2",
       navigateTo: "/dashboard/matches",
     },

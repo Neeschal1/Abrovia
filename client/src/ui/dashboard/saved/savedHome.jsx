@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
 import { usePrices } from "../../../utils/currency";
-import { fetchUniversities } from "../../../services/universities/universityCatalog";
 import { useTheme } from "../../../utils/theme";
 import {
   PREMIUM_PRICE_NPR,
@@ -421,45 +420,7 @@ const SavedUniversitiesSection = ({
   priceText,
 }) => {
   const navigate = useNavigate();
-  const [catalog, setCatalog] = useState([]);
-  const [catalogReady, setCatalogReady] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    fetchUniversities().then((rows) => {
-      if (active) {
-        setCatalog(rows);
-        setCatalogReady(true);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Server catalog first (csv-N ids), static array only for legacy numeric saves.
-  const byId = useMemo(() => {
-    const map = new Map();
-    catalog.forEach((u) => map.set(String(u.id), u));
-    UniversityDataStatic.forEach((u) => {
-      if (!map.has(String(u.id))) map.set(String(u.id), u);
-    });
-    return map;
-  }, [catalog]);
-  const saved = savedIds.map((id) => byId.get(String(id))).filter(Boolean);
-
-  if (!catalogReady && savedIds.length > 0) {
-    return (
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {[1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className="h-72 animate-pulse rounded-2xl border border-border bg-surface"
-          />
-        ))}
-      </div>
-    );
-  }
+  const saved = UniversityDataStatic.filter((u) => savedIds.includes(String(u.id)));
 
   if (saved.length === 0) {
     return (
@@ -600,14 +561,11 @@ const SavedHome = () => {
     };
   }, []);
 
-  const handleToggleSave = async (id) => {
+  const handleToggleSave = (id) => {
     const next = toggleSaveUniversity(id);
     setSavedIds(next);
     if (next.includes(String(id))) {
-      const rows = await fetchUniversities();
-      const u =
-        rows.find((item) => String(item.id) === String(id)) ||
-        UniversityDataStatic.find((item) => String(item.id) === String(id));
+      const u = UniversityDataStatic.find((item) => String(item.id) === String(id));
       if (u) {
         saveUniversity({
           university_id: String(u.id),

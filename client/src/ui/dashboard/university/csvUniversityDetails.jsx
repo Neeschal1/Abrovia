@@ -93,13 +93,19 @@ const CsvUniversityDetails = ({
         </div>
 
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div className="flex flex-wrap gap-1.5">
-            {uni.duration.slice(0, 3).map((d, i) => (
-              <NormalTags key={i} tagText={d} />
-            ))}
-            {uni.tuition.slice(0, 2).map((t, i) => (
-              <NormalTags key={`t-${i}`} tagText={t} />
-            ))}
+          <div className="w-full lg:w-[80%]">
+            <div className="flex flex-wrap items-center gap-2">
+              {uni.country && <NormalTags tagText={uni.country} />}
+              {uni.rating !== null && uni.rating !== undefined && (
+                <NormalTags tagText={`★ ${uni.rating}`} />
+              )}
+              {uni.duration.slice(0, 2).map((d, i) => (
+                <NormalTags key={i} tagText={d} />
+              ))}
+            </div>
+            {uni.tagline && (
+              <p className="mt-2 text-[13px] leading-6 text-mutedtext">{uni.tagline}</p>
+            )}
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             {onToggleSave && (
@@ -139,6 +145,13 @@ const CsvUniversityDetails = ({
             ))}
             {uni.living && <KV label="Living expenses" value={uni.living} />}
           </div>
+        </section>
+      )}
+
+      {uni.description && (
+        <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+          <SubTitle text="Overview" />
+          <p className="mt-2 text-sm leading-7 text-text/80">{uni.description}</p>
         </section>
       )}
 
