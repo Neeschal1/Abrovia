@@ -20,6 +20,8 @@ import {
   Globe,
   Globe2,
   BookOpen,
+  Video,
+  Award,
 } from "lucide-react";
 
 import PNGlogo from "../../assets/images/logo/pngLogo.png";
@@ -48,6 +50,27 @@ const navItems = [
     path: "/dashboard/matches",
     icon: Handshake,
     premium: true
+  },
+  {
+    label: "Interview Practice",
+    path: "/dashboard/interview-practice",
+    icon: Video,
+    premium: true,
+    soon: true,
+  },
+  {
+    label: "Scholarship Updates",
+    path: "/dashboard/scholarship-updates",
+    icon: Award,
+    premium: true,
+    soon: true,
+  },
+  {
+    label: "Consult Experts",
+    path: "/dashboard/consult-experts",
+    icon: BriefcaseBusiness,
+    premium: true,
+    soon: true,
   },
   // {
   //   label: "Research",
@@ -231,12 +254,12 @@ const Sidebar = ({
               MAIN NAVIGATION
           ========================= */}
           <nav className="sidebar-scroll flex-1 space-y-1.5 overflow-y-auto">
-            {navItems.map(({ label, path, icon: Icon, premium }) =>
-  (premium && !isPro) ? (
+            {navItems.map(({ label, path, icon: Icon, premium, soon }) =>
+  ((premium && !isPro) || soon) ? (
     <button
       key={path}
       type="button"
-      title={collapsed ? `${label} — Premium` : undefined}
+      title={collapsed ? `${label} — Premium${soon ? " · Coming soon" : ""}` : undefined}
       onClick={goPremium}
       className={`
         group relative flex h-11 w-full items-center rounded-xl
@@ -276,6 +299,18 @@ const Sidebar = ({
             >
               PRO
             </span>
+
+            {soon && (
+              <span
+                className="
+                  rounded-md bg-secondary px-1.5 py-0.5
+                  text-[9px] font-semibold uppercase
+                  tracking-wide text-white
+                "
+              >
+                Soon
+              </span>
+            )}
 
             <LockKeyhole
               size={14}
