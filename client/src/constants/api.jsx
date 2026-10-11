@@ -18,30 +18,46 @@ const api = axios.create({
 const inflight = new Map();
 
 // Sliding session: one shared refresh flight for concurrent 401s.
+// Retries ride out cold starts / blips; tokens are wiped ONLY on an
+// explicit 401 (dead session) — never on timeouts or network errors.
 let refreshFlight = null;
+let refreshDead = false;
 const refreshAccessToken = (oldAccessToken = null) => {
   if (!refreshFlight) {
+    refreshDead = false;
     refreshFlight = (async () => {
       try {
-        const res = await axios.post(
-          `${baseURL.replace(/\/+$/, "")}/user/refresh/`,
-          {
-            refresh_token: getRefreshToken() || undefined,
-            // Handed to the server so the previous access token is blacklisted.
-            access_token: oldAccessToken || undefined,
-          },
-          {
-            timeout: 60000,
-            withCredentials: getNotice() !== "rejected",
-            headers: { "Content-Type": "application/json" },
-          },
-        );
-        if (res.data?.token) {
-          saveToken(res.data.token);
-          return true;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const res = await axios.post(
+              `${baseURL.replace(/\/+$/, "")}/user/refresh/`,
+              {
+                refresh_token: getRefreshToken() || undefined,
+                // Handed to the server so the previous access token is blacklisted.
+                access_token: oldAccessToken || undefined,
+              },
+              {
+                timeout: 60000,
+                withCredentials: getNotice() !== "rejected",
+                headers: { "Content-Type": "application/json" },
+              },
+            );
+            if (res.data?.token) {
+              saveToken(res.data.token);
+              return true;
+            }
+            break;
+          } catch (err) {
+            if (err.response) {
+              // Explicit rejection (or server error): retrying won't help.
+              if (err.response.status === 401) refreshDead = true;
+              break;
+            }
+            // Timeout / offline: retry unless this was the last attempt.
+            // Tokens stay untouched so the session survives the outage.
+            if (attempt === 2) break;
+          }
         }
-        return false;
-      } catch {
         return false;
       } finally {
         refreshFlight = null;
@@ -49,7 +65,7 @@ const refreshAccessToken = (oldAccessToken = null) => {
     })();
   }
   return refreshFlight.then((ok) => {
-    if (!ok) {
+    if (!ok && refreshDead) {
       clearToken();
       clearRefreshToken();
     }
