@@ -1,5 +1,5 @@
 import axios from "axios";
-import { getToken } from "../utils/authToken";
+import { getToken, getRefreshToken, saveToken, clearToken, clearRefreshToken } from "../utils/authToken";
 import { getNotice } from "../utils/notice";
 
 const baseURL = import.meta.env.DEV
@@ -16,6 +16,42 @@ const api = axios.create({
 // same endpoint on mount, e.g. subscription status). One network request,
 // N waiters — halves burst load without changing data semantics.
 const inflight = new Map();
+
+// Sliding session: one shared refresh flight for concurrent 401s.
+let refreshFlight = null;
+const refreshAccessToken = () => {
+  if (!refreshFlight) {
+    refreshFlight = (async () => {
+      try {
+        const res = await axios.post(
+          `${baseURL.replace(/\/+$/, "")}/user/refresh/`,
+          { refresh_token: getRefreshToken() || undefined },
+          {
+            timeout: 60000,
+            withCredentials: getNotice() !== "rejected",
+            headers: { "Content-Type": "application/json" },
+          },
+        );
+        if (res.data?.token) {
+          saveToken(res.data.token);
+          return true;
+        }
+        return false;
+      } catch {
+        return false;
+      } finally {
+        refreshFlight = null;
+      }
+    })();
+  }
+  return refreshFlight.then((ok) => {
+    if (!ok) {
+      clearToken();
+      clearRefreshToken();
+    }
+    return ok;
+  });
+};
 
 const inflightKey = (url, params) =>
   `get::${url}::${JSON.stringify(params || {})}`;
@@ -52,7 +88,24 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use((response) => {
     return response;
   },
-  (error) => {
+  async (error) => {
+    const { config, response } = error;
+    const url = config?.url || "";
+    const isAuthCall =
+      url.includes("/user/refresh") || url.includes("/user/authenticate-user");
+    // Expired access token: slide the session with the refresh token once,
+    // then replay the original request. Skipped for the auth calls
+    // themselves to avoid loops.
+    if (response?.status === 401 && config && !config._retry && !isAuthCall) {
+      config._retry = true;
+      const ok = await refreshAccessToken();
+      if (ok) {
+        const token = getToken();
+        config.headers = config.headers || {};
+        if (token) config.headers.Authorization = `Bearer ${token}`;
+        return api(config);
+      }
+    }
     if (error.response) {
       if (error.response.status === 401) {
         console.log("Authentication required.");

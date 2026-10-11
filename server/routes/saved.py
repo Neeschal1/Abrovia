@@ -3,7 +3,7 @@ from sqlalchemy import desc
 
 from models.saved import Saved as SavedDB, Note as NoteDB, University as UniversityDB
 from models.user import User as UserDB
-from models.payment import Payment as PaymentDB
+from models.payment import Payment as PaymentDB, payment_is_active
 from schemas.saved import NoteCreateSchema, NoteUpdateSchema, UniversitySaveSchema
 from core.database import db_dependencies
 from core.security import verify_access_token
@@ -29,12 +29,13 @@ FREE_NOTES_LIMIT = 3
 
 
 def _is_pro(db, user_id: int) -> bool:
-    return (
+    latest = (
         db.query(PaymentDB)
         .filter(PaymentDB.user_id == user_id, PaymentDB.status == "approved")
+        .order_by(desc(PaymentDB.id))
         .first()
-        is not None
     )
+    return payment_is_active(latest)
 
 
 def get_or_create_saved(db, user_id) -> SavedDB:

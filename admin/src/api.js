@@ -45,8 +45,8 @@ export const fetchUserDetail = (id) => wrap(() => api.get(`/admin/users/${id}`))
 export const toggleUserAdmin = (id, is_admin) =>
   wrap(() => api.put(`/admin/users/${id}/admin`, { is_admin }));
 export const fetchPayments = (params = {}) => wrap(() => api.get("/admin/payments", { params }));
-export const reviewPayment = (id, decision) =>
-  wrap(() => api.put(`/admin/payments/${id}/review`, { status: decision }));
+export const reviewPayment = (id, decision, plan) =>
+  wrap(() => api.put(`/admin/payments/${id}/review`, { status: decision, plan }));
 export const fetchReviews = (params = {}) => wrap(() => api.get("/admin/reviews", { params }));
 export const deleteReview = (id) => wrap(() => api.delete(`/admin/reviews/${id}`));
 export const fetchNotifications = (params = {}) =>

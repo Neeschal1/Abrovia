@@ -377,14 +377,28 @@ def admin_payment_review(payment_id: int, db: db_dependencies, request: Request,
     _require_panel_admin(request, db)
     if body.status not in ("approved", "rejected"):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Status must be approved or rejected.")
+    from routes.payment import PLAN_PRICES_NPR, PREMIUM_DURATION_DAYS
+    from datetime import timedelta as _td
     payment = db.query(PaymentDB).filter(PaymentDB.id == payment_id).first()
     if not payment:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payment not found.")
+    chosen_plan = (body.plan or payment.plan or "premium").strip().lower()
+    if chosen_plan not in PLAN_PRICES_NPR:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Plan must be premium or vip.")
     payment.status = body.status
+    payment.plan = chosen_plan
+    if body.status == "approved":
+        payment.expires_at = (
+            None
+            if chosen_plan == "vip"
+            else datetime.now(timezone.utc) + _td(days=PREMIUM_DURATION_DAYS)
+        )
+    else:
+        payment.expires_at = None
     payment.reviewed_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(payment)
-    return {"message": f"Payment {body.status}.", "data": serialize_payment(payment)}
+    return {"message": f"Payment {body.status} ({chosen_plan}).", "data": serialize_payment(payment)}
 
 
 # ---------- reviews ----------

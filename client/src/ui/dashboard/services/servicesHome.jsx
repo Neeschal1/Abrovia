@@ -17,6 +17,7 @@ import {
   getSubscription,
   isPendingUser,
   isProUser,
+  isVipUser,
   refreshSubscription,
   requestSubscription,
 } from "../../../utils/subscription";
@@ -36,8 +37,37 @@ const PRO_FEATURES = [
   "Smart matching from your GPA, budget and destination",
   "Unlimited saved universities and research notes",
   "Priority deadline and scholarship alerts",
-  "Early access to new destinations and tools",
+  "Renews monthly — cancel anytime",
 ];
+
+const VIP_FEATURES = [
+  "Everything in Premium, forever",
+  "Lifetime access — never renews or expires",
+  "Gold VIP status across Abrovia",
+  "Priority admin activation",
+  "All future Pro features included",
+];
+
+const PLAN_STYLE = {
+  premium: {
+    card: "border-purple-600/50",
+    badge: "bg-gradient-to-r from-purple-600 to-purple-700",
+    check: "text-purple-700",
+    button: "bg-linear-to-r from-purple-600 to-purple-700 text-white shadow-sm hover:opacity-90",
+    badgeLabel: "Monthly",
+    cta: "Get Premium",
+    blurb: (priceNPR) => `Rs ${priceNPR} every month. Cancel anytime.`,
+  },
+  vip: {
+    card: "border-amber-500/60",
+    badge: "bg-gradient-to-r from-amber-500 to-yellow-600",
+    check: "text-amber-600",
+    button: "bg-linear-to-r from-amber-500 to-yellow-600 text-white shadow-sm hover:opacity-90",
+    badgeLabel: "Lifetime",
+    cta: "Get VIP",
+    blurb: (priceNPR) => `Single Rs ${priceNPR} payment. Yours for a lifetime.`,
+  },
+};
 
 const FREE_FEATURES = [
   "Explore 300+ universities with USD · NPR pricing",
@@ -288,6 +318,7 @@ const ServicesHome = () => {
   }, []);
 
   const isPro = isProUser(subscription);
+  const isVip = isVipUser(subscription);
   const isPending = isPendingUser(subscription);
   const currentPlan = PLANS[subscription.plan] || null;
   const wantedPlan = subscription.wantedPlan ? PLANS[subscription.wantedPlan] : null;
@@ -347,15 +378,21 @@ const ServicesHome = () => {
       ) : (
       <div
         className={`flex flex-col gap-3 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 ${
-          isPro
-            ? "border-purple-600/40 bg-gradient-to-r from-purple-600/15 via-surface to-surface"
-            : "border-border bg-surface"
+          isVip
+            ? "border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-surface to-surface"
+            : isPro
+              ? "border-purple-600/40 bg-gradient-to-r from-purple-600/15 via-surface to-surface"
+              : "border-border bg-surface"
         }`}
       >
         <div className="flex items-center gap-3">
           <span
             className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
-              isPro ? "bg-gradient-to-r from-purple-600 to-purple-700 text-white" : "bg-primarylight text-primary"
+              isVip
+                ? "bg-gradient-to-r from-amber-500 to-yellow-600 text-white"
+                : isPro
+                  ? "bg-gradient-to-r from-purple-600 to-purple-700 text-white"
+                  : "bg-primarylight text-primary"
             }`}
           >
             <Crown size={22} />
@@ -363,16 +400,23 @@ const ServicesHome = () => {
           <div>
             <p className="flex items-center gap-2 text-[15px] font-bold text-text">
               {isPro ? currentPlan.label : "Free plan"}
-              {isPro && (
+              {isVip && (
+                <span className="rounded-md bg-gradient-to-r from-amber-500 to-yellow-600 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
+                  VIP
+                </span>
+              )}
+              {!isVip && isPro && (
                 <span className="rounded-md bg-purple-600 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
                   PRO
                 </span>
               )}
             </p>
             <p className="mt-0.5 text-[12px] text-mutedtext">
-              {isPro
-                ? "Premium active — lifetime access, no renewals."
-                : "Upgrade any time — one payment, yours forever."}
+              {isVip
+                ? "VIP active — lifetime access, never expires."
+                : isPro
+                  ? "Premium active — renews every month."
+                  : "Upgrade any time — premium monthly, VIP forever."}
             </p>
           </div>
         </div>
@@ -410,26 +454,28 @@ const ServicesHome = () => {
             ))}
           </ul>
           <div className="mt-5">
-            <NormalTags tagText={isPro ? "Included in Pro" : "Current plan"} />
+            <NormalTags tagText={isPro ? "Included in paid plans" : "Current plan"} />
           </div>
         </div>
 
-        {["premium"].map((planId) => {
+        {["premium", "vip"].map((planId) => {
           const plan = PLANS[planId];
-          const current = isPro || subscription.plan === planId;
+          const style = PLAN_STYLE[planId];
+          const features = planId === "vip" ? VIP_FEATURES : PRO_FEATURES;
+          const current =
+            subscription.plan === planId ||
+            (planId === "premium" && isVipUser(subscription));
           return (
             <div
               key={planId}
-              className="relative flex flex-col rounded-2xl border border-purple-600/50 bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-6"
+              className={`relative flex flex-col rounded-2xl border bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-6 ${style.card}`}
             >
-              <span className="absolute -top-3 left-5 rounded-full bg-gradient-to-r from-purple-600 to-purple-700 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
-                One-time
+              <span className={`absolute -top-3 left-5 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-white ${style.badge}`}>
+                {style.badgeLabel}
               </span>
               <SubTitle text={plan.label} />
               <div className="-mt-4">
-                <SmallDescription
-                  text={`Single Rs ${plan.priceNPR} payment. Yours for a lifetime.`}
-                />
+                <SmallDescription text={style.blurb(plan.priceNPR)} />
               </div>
               <p className="mt-3 text-3xl font-bold text-text">
                 {formatNprDual(plan.priceNPR, rate)}
@@ -438,9 +484,9 @@ const ServicesHome = () => {
                 Payment can&apos;t be refunded.
               </p>
               <ul className="mt-4 flex flex-1 flex-col gap-2">
-                {PRO_FEATURES.map((f) => (
+                {features.map((f) => (
                   <li key={f} className="flex items-start gap-2 text-[13px] text-text/85">
-                    <Check size={15} className="mt-0.5 shrink-0 text-purple-700" />
+                    <Check size={15} className={`mt-0.5 shrink-0 ${style.check}`} />
                     {f}
                   </li>
                 ))}
@@ -452,7 +498,7 @@ const ServicesHome = () => {
                 className={`mt-5 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] text-[13px] font-bold transition ${
                   current
                     ? "cursor-default bg-success/10 text-success"
-                    : "bg-linear-to-r from-purple-600 to-purple-700 text-white shadow-sm hover:opacity-90"
+                    : style.button
                 }`}
               >
                 {current ? (
@@ -463,7 +509,7 @@ const ServicesHome = () => {
                 ) : (
                   <>
                     <Crown size={15} />
-                    Get Premium
+                    {style.cta}
                   </>
                 )}
               </button>

@@ -12,7 +12,7 @@ import {
 import { ProfileButton, ThemeToggle } from "../../components/componentsLayout";
 import { usePreferences } from "../../utils/preferences";
 import { USER_CHANGED_EVENT, getUserData } from "../../utils/profile";
-import { SUBSCRIPTION_CHANGED_EVENT, getSubscription, isProUser, refreshSubscription } from "../../utils/subscription";
+import { SUBSCRIPTION_CHANGED_EVENT, getSubscription, isProUser, isVipUser, refreshSubscription } from "../../utils/subscription";
 import { getUnreadCount } from "../../services/notification/notificationApi";
 
 const pageTitles = {
@@ -102,6 +102,7 @@ const DashboardHeader = ({
   }
 
   const isPro = isProUser(subscription);
+  const isVip = isVipUser(subscription);
   const isPending = subscription.plan === "pending";
 
   return (
@@ -134,7 +135,18 @@ const DashboardHeader = ({
         </h1>
       </div>
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-        {isPro ? (
+        {isVip ? (
+          <button
+            type="button"
+            onClick={goPremium}
+            title="VIP member — manage subscription"
+            aria-label="VIP member — manage subscription"
+            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 text-[12px] font-bold text-amber-700 transition hover:bg-amber-500/20 sm:h-10"
+          >
+            <Crown size={15} />
+            <span className="hidden sm:inline">VIP</span>
+          </button>
+        ) : isPro ? (
           <button
             type="button"
             onClick={goPremium}
@@ -162,7 +174,7 @@ const DashboardHeader = ({
             onClick={goPremium}
             title="Go Premium — unlock Pro features"
             aria-label="Go Premium — unlock Pro features"
-            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-linear-to-r from-purple-600 to-purple-700 px-3 text-[12px] font-bold text-white shadow-sm transition hover:opacity-90 sm:h-10 sm:px-4"
+            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3 text-[12px] font-bold text-white shadow-sm transition hover:bg-primarydark sm:h-10 sm:px-4"
           >
             <Crown size={15} />
             <span className="hidden sm:inline">Go Premium</span>

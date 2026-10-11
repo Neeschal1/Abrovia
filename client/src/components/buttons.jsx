@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { auth, googleProvider, fbProvider } from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
 import AuthUser from "../services/auth/authorize";
-import { saveToken } from "../utils/authToken";
+import { saveToken, saveRefreshToken } from "../utils/authToken";
 import { getNotice, NOTICE_CHANGED_EVENT } from "../utils/notice";
 import api from "../constants/api";
 
@@ -143,8 +143,9 @@ export const OauthButton = ({ btnText = "Continue with Google" }) => {
 
       localStorage.setItem("userData", JSON.stringify(UsersOauthData));
 
-      const { status, token } = await AuthUser(responseEmail, responseFullName)
+      const { status, token, refreshToken } = await AuthUser(responseEmail, responseFullName)
       if (token) saveToken(token);
+      if (refreshToken) saveRefreshToken(refreshToken);
       if (status === 200){
         navigation("/dashboard")
         return

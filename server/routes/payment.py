@@ -1,11 +1,11 @@
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import status, APIRouter, HTTPException, Request, UploadFile, File, Form, Query
 from sqlalchemy import desc
 
-from models.payment import Payment as PaymentDB
+from models.payment import Payment as PaymentDB, payment_is_active
 from models.user import User as UserDB
 from schemas.payment import PaymentReviewSchema
 from core.database import db_dependencies
@@ -14,7 +14,9 @@ from core.token import get_access_token
 
 paymentrouter = APIRouter(prefix="/payments", tags=["Payments"])
 
-PREMIUM_PRICE_NPR = 150
+# Package catalog: premium lasts 1 month from approval, VIP lasts forever.
+PLAN_PRICES_NPR = {"premium": 299, "vip": 399}
+PREMIUM_DURATION_DAYS = 30
 PREMIUM_CURRENCY = "NPR"
 MAX_RECEIPT_BYTES = 5 * 1024 * 1024
 RECEIPT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "uploads", "receipts")
@@ -81,6 +83,10 @@ async def submit_payment(
     try:
         user_id = _current_user_id(request, db)
 
+        chosen_plan = (plan or "premium").strip().lower()
+        if chosen_plan not in PLAN_PRICES_NPR:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Plan must be premium or vip.")
+
         if screenshot.content_type not in ALLOWED_IMAGE_TYPES:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Screenshot must be a JPG, PNG or WebP image.")
 
@@ -98,8 +104,8 @@ async def submit_payment(
 
         payment = PaymentDB(
             user_id=user_id,
-            plan="premium",
-            amount=PREMIUM_PRICE_NPR,
+            plan=chosen_plan,
+            amount=PLAN_PRICES_NPR[chosen_plan],
             currency=PREMIUM_CURRENCY,
             receipt_path=f"uploads/receipts/{filename}",
             receipt_data=contents,
@@ -137,8 +143,8 @@ def my_status(db: db_dependencies, request: Request):
             .order_by(desc(PaymentDB.id))
             .first()
         )
-        if approved:
-            return {"pro": True, "pending": False, "plan": "premium"}
+        if approved and payment_is_active(approved):
+            return {"pro": True, "pending": False, "plan": approved.plan or "premium", "expired": False}
 
         pending = (
             db.query(PaymentDB)
@@ -154,7 +160,7 @@ def my_status(db: db_dependencies, request: Request):
                 "submitted_at": pending.created_at.isoformat() if pending.created_at else None,
             }
 
-        return {"pro": False, "pending": False, "plan": "free"}
+        return {"pro": False, "pending": False, "plan": "free", "expired": bool(approved)}
 
     except HTTPException:
         raise
@@ -257,12 +263,26 @@ def review_payment(payment_id: int, db: db_dependencies, request: Request, body:
         if not payment:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payment not found.")
 
+        chosen_plan = (body.plan or payment.plan or "premium").strip().lower()
+        if chosen_plan not in PLAN_PRICES_NPR:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Plan must be premium or vip.")
+
         payment.status = body.status
+        payment.plan = chosen_plan
+        if body.status == "approved":
+            # Premium runs 30 days from approval; VIP never expires.
+            payment.expires_at = (
+                None
+                if chosen_plan == "vip"
+                else datetime.now(timezone.utc) + timedelta(days=PREMIUM_DURATION_DAYS)
+            )
+        else:
+            payment.expires_at = None
         payment.reviewed_at = datetime.now(timezone.utc)
         db.commit()
         db.refresh(payment)
 
-        return {"message": f"Payment {body.status}.", "data": serialize(payment)}
+        return {"message": f"Payment {body.status} ({chosen_plan}).", "data": serialize(payment)}
 
     except HTTPException:
         db.rollback()

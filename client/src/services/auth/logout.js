@@ -3,7 +3,7 @@ import { auth } from "../../utils/firebase";
 import api from "../../constants/api";
 import { API } from "../../constants/apiEndpoints";
 import { invalidateAuthCache } from "./checkAuth";
-import { clearToken } from "../../utils/authToken";
+import { clearToken, clearRefreshToken } from "../../utils/authToken";
 
 // Clears the server HttpOnly cookie session, the Firebase session,
 // the stored bearer token, and the local profile cache.
@@ -24,6 +24,7 @@ const Logout = async () => {
     /* storage unavailable */
   }
   clearToken();
+  clearRefreshToken();
   invalidateAuthCache();
   return true;
 };

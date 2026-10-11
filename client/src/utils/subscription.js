@@ -7,14 +7,16 @@ export const SUBSCRIPTION_CHANGED_EVENT = "abrovia-subscription-changed";
 // Admin WhatsApp for fast manual Pro activation.
 export const ADMIN_WHATSAPP_URL = "https://wa.me/qr/EFENJYNUTBYNO1";
 
-export const PREMIUM_PRICE_NPR = 150;
+export const PREMIUM_PRICE_NPR = 299;
+export const VIP_PRICE_NPR = 399;
 
 export const PLANS = {
   free: { id: "free", label: "Free", priceNPR: 0, interval: "" },
-  premium: { id: "premium", label: "Premium", priceNPR: PREMIUM_PRICE_NPR, interval: "lifetime" },
+  premium: { id: "premium", label: "Premium", priceNPR: PREMIUM_PRICE_NPR, interval: "1 month" },
+  vip: { id: "vip", label: "VIP", priceNPR: VIP_PRICE_NPR, interval: "lifetime" },
 };
 
-const VALID_PLANS = ["free", "pending", "premium"];
+const VALID_PLANS = ["free", "pending", "premium", "vip"];
 
 const emptySubscription = () => ({
   plan: "free",
@@ -42,7 +44,12 @@ export const getSubscription = () => {
 
 export const isProUser = (sub) => {
   const plan = sub?.plan || getSubscription().plan;
-  return plan === "premium" || plan.startsWith("pro-");
+  return plan === "premium" || plan === "vip" || plan.startsWith("pro-");
+};
+
+export const isVipUser = (sub) => {
+  const plan = sub?.plan || getSubscription().plan;
+  return plan === "vip";
 };
 
 export const isPendingUser = (sub) => (sub?.plan || getSubscription().plan) === "pending";
@@ -87,10 +94,10 @@ export const refreshSubscription = async (options = {}) => {
   refreshPending = (async () => {
     try {
       const res = await api.get(API.PAYMENTS.STATUS, { timeout: 60000 });
-      const { pro, pending } = res.data || {};
+      const { pro, pending, plan } = res.data || {};
       const next = persist({
         ...emptySubscription(),
-        plan: pro ? "premium" : pending ? "pending" : "free",
+        plan: pro ? (plan === "vip" ? "vip" : "premium") : pending ? "pending" : "free",
       });
       refreshAt = Date.now();
       return next;

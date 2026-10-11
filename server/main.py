@@ -79,6 +79,7 @@ try:
         _conn.execute(_sa_text('ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS last_login TIMESTAMP'))
         _conn.execute(_sa_text('ALTER TABLE "Payments" ADD COLUMN IF NOT EXISTS receipt_data BYTEA'))
         _conn.execute(_sa_text('ALTER TABLE "Payments" ADD COLUMN IF NOT EXISTS receipt_mime VARCHAR(50)'))
+        _conn.execute(_sa_text('ALTER TABLE "Payments" ADD COLUMN IF NOT EXISTS expires_at TIMESTAMP'))
 except Exception:
     pass
 

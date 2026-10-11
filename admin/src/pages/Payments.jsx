@@ -84,11 +84,12 @@ export default function Payments() {
     load();
   }, []);
 
-  const decide = async (id, decision) => {
-    if (!window.confirm(`${decision} payment #${id}?`)) return;
-    const { status } = await reviewPayment(id, decision);
+  const decide = async (id, decision, plan) => {
+    const label = decision === "approved" ? `approve as ${plan}` : decision;
+    if (!window.confirm(`${label} payment #${id}?`)) return;
+    const { status } = await reviewPayment(id, decision, plan);
     if (status === 200) {
-      setMsg(`Payment ${decision}.`);
+      setMsg(`Payment ${decision}${decision === "approved" ? ` (${plan})` : ""}.`);
       setView(null);
       load(filter);
     } else {
@@ -116,7 +117,7 @@ export default function Payments() {
       <Panel>
         <TableWrap>
           <thead>
-            <tr><Th>ID</Th><Th>User</Th><Th>Receipt</Th><Th>Amount</Th><Th>Status</Th><Th>Submitted</Th><Th></Th></tr>
+            <tr><Th>ID</Th><Th>User</Th><Th>Receipt</Th><Th>Amount</Th><Th>Plan</Th><Th>Status</Th><Th>Submitted</Th><Th></Th></tr>
           </thead>
           <tbody>
             {rows.map((p) => (
@@ -127,6 +128,7 @@ export default function Payments() {
                   <ReceiptThumb payment={p} onOpen={setView} />
                 </Td>
                 <Td>{p.currency} {p.amount}</Td>
+                <Td><Pill tone={p.plan === "vip" ? "amber" : "blue"}>{p.plan || "premium"}</Pill></Td>
                 <Td><Pill tone={statusTone(p.status)}>{p.status}</Pill></Td>
                 <Td className="text-mutedtext">{p.created_at ? new Date(p.created_at).toLocaleString() : "—"}</Td>
                 <Td>
@@ -134,7 +136,8 @@ export default function Payments() {
                     {p.has_receipt && <SmallBtn onClick={() => setView(p)}>Screenshot</SmallBtn>}
                     {p.status === "pending" && (
                       <>
-                        <SmallBtn tone="ok" onClick={() => decide(p.id, "approved")}>Approve</SmallBtn>
+                        <SmallBtn tone="ok" onClick={() => decide(p.id, "approved", p.plan || "premium")}>Premium</SmallBtn>
+                        <SmallBtn tone="ok" onClick={() => decide(p.id, "approved", "vip")}>VIP</SmallBtn>
                         <SmallBtn tone="bad" onClick={() => decide(p.id, "rejected")}>Reject</SmallBtn>
                       </>
                     )}
@@ -158,7 +161,8 @@ export default function Payments() {
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               {view.status === "pending" && (
                 <>
-                  <SmallBtn tone="ok" onClick={() => decide(view.id, "approved")}>Approve</SmallBtn>
+                  <SmallBtn tone="ok" onClick={() => decide(view.id, "approved", view.plan || "premium")}>Premium</SmallBtn>
+                  <SmallBtn tone="ok" onClick={() => decide(view.id, "approved", "vip")}>VIP</SmallBtn>
                   <SmallBtn tone="bad" onClick={() => decide(view.id, "rejected")}>Reject</SmallBtn>
                 </>
               )}
