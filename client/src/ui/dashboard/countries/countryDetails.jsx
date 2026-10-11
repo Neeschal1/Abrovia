@@ -182,6 +182,58 @@ const CountryDetails = () => {
           <BorderedButton btnText="Browse Universities" navPath="/dashboard/universities" />
         </div>
       </div>
+
+      {/* Popular courses */}
+      <div className="mt-5 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+        <SubTitle text="Popular courses" />
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {country.popularCourses.map((course) => (
+            <NormalTags key={course} tagText={course} />
+          ))}
+        </div>
+      </div>
+
+      {/* Scholarships */}
+      <div className="mt-5 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+        <SubTitle text="Scholarships" />
+        <div className="mt-3 flex flex-col gap-2.5">
+          {country.scholarships.map((s) => (
+            <div
+              key={s.name}
+              className="flex flex-col gap-0.5 rounded-xl bg-background p-3.5 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <p className="text-[13px] font-semibold text-text">{s.name}</p>
+              <p className="text-[12px] font-bold text-success">{s.amount}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Monthly budget + visa */}
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+          <SubTitle text="Monthly budget (USD)" />
+          <div className="mt-3 flex flex-col gap-2">
+            {country.monthlyBudget.map((row) => (
+              <div key={row.label} className="flex items-center justify-between text-[13px]">
+                <span className="text-mutedtext">{row.label}</span>
+                <strong className="text-text">${row.usd.toLocaleString()}</strong>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+          <SubTitle text="Student visa" />
+          <div className="mt-3 flex flex-col gap-2 text-[13px]">
+            <p className="text-mutedtext">
+              Funds proof: <strong className="text-text">{country.visa.fundsProof}</strong>
+            </p>
+            <p className="text-mutedtext">
+              Processing: <strong className="text-text">{country.visa.processingTime}</strong>
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
   );
 };
