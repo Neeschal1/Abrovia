@@ -12,7 +12,7 @@ export const API = {
     },
     UNI: {
         ALL: "/uni-details/usa-uni/",
-        ONE: (index) => `/uni-details/usa-uni/${index}`,
+        ONE: (id) => `/uni-details/usa-uni/${id}`,
         MATCHES: "/uni-details/matches",
     },
     PAYMENTS: {

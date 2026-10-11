@@ -1,32 +1,10 @@
-// Shared helpers for the Matches section: server CSV records carry
-// placeholder example.com images, so cards and details use the verified
-// high-quality pool (by university index) with an onError safety net.
+// Shared helpers for CSV-record universities (server research dataset).
+// Images ship with the records; the onError net covers the odd dead link.
 export { MATCH_IMAGES, FALLBACK_MATCH_IMAGE, matchImageFor } from "../../../constants/universityImages";
 import { FALLBACK_MATCH_IMAGE } from "../../../constants/universityImages";
 
-export const MatchImage = ({ src, alt, className }) => (
-  <img
-    src={src}
-    alt={alt}
-    loading="lazy"
-    onError={(e) => {
-      if (e.currentTarget.dataset.fbk) return;
-      e.currentTarget.dataset.fbk = "1";
-      e.currentTarget.src = FALLBACK_MATCH_IMAGE;
-    }}
-    className={className}
-  />
-);
-
-const asText = (v) => {
-  if (v === null || v === undefined) return "";
-  if (Array.isArray(v)) return v.map((x) => (typeof x === "object" ? JSON.stringify(x) : String(x))).join(" · ");
-  if (typeof v === "object") return JSON.stringify(v);
-  return String(v);
-};
-
-// Recursively flatten the CSV's mixed dict/list/string cells into plain
-// readable lines, so no [object Object] ever reaches the screen.
+// Recursively flatten mixed dict/list/string cells into plain readable
+// lines, so no [object Object] ever reaches the screen.
 export const flatLines = (v) => {
   if (v === null || v === undefined) return [];
   if (Array.isArray(v)) return v.flatMap((x) => flatLines(x));
@@ -42,39 +20,49 @@ export const flatLines = (v) => {
   return s ? [s] : [];
 };
 
-// Server record shape: { USA: [[{university_courses_details}, {expenses_details},
-// {enrollment_requirements}, {additional_info}]] }
+export const MatchImage = ({ src, alt, className }) => (
+  <img
+    src={src}
+    alt={alt}
+    loading="lazy"
+    onError={(e) => {
+      if (e.currentTarget.dataset.fbk) return;
+      e.currentTarget.dataset.fbk = "1";
+      e.currentTarget.src = FALLBACK_MATCH_IMAGE;
+    }}
+    className={className}
+  />
+);
+
+// Flat server record -> display fields for cards and detail views.
 export const readMatchRecord = (rec) => {
-  const blocks = rec?.USA?.[0] || [];
-  const sections = {};
-  blocks.forEach((b) => {
-    if (b && typeof b === "object") {
-      Object.entries(b).forEach(([k, v]) => {
-        if (v && typeof v === "object") sections[k] = v;
-      });
-    }
-  });
-  const courses = sections.university_courses_details || {};
-  const expenses = sections.expenses_details || {};
-  const enroll = sections.enrollment_requirements || {};
-  const info = sections.additional_info || {};
+  if (!rec || typeof rec !== "object") {
+    return {
+      name: "University", location: "", courses: [], duration: [], tuition: [],
+      living: "", admission: [], gpa: [], language: [], tests: [], documents: [],
+      deadlines: [], fees: [], scholarships: [], opportunities: [], housing: [],
+      link: "", website: "",
+    };
+  }
   return {
-    name: courses.university_name || "University",
-    location: courses.location || "",
-    courses: flatLines(courses.available_courses),
-    duration: flatLines(courses.program_duration),
-    tuition: flatLines(courses.tuition_fees),
-    living: asText(expenses.estimated_living_expenses),
-    admission: flatLines(enroll.admission_requirements),
-    gpa: flatLines(enroll.academic_or_gpa_requirements),
-    language: flatLines(enroll.language_requirements),
-    tests: flatLines(enroll.required_tests),
-    documents: flatLines(enroll.application_requirements_and_documents),
-    deadlines: flatLines(enroll.application_deadlines_and_intakes),
-    fees: flatLines(enroll.application_fees),
-    scholarships: flatLines(info.scholarships_and_aids),
-    opportunities: flatLines(info.opportunities),
-    housing: flatLines(info.housing_and_accomodation),
-    link: info.redirect_link || "",
+    name: rec.name || "University",
+    image: rec.image || "",
+    location: [rec.location, rec.city, rec.country].filter(Boolean).join(" · ") || rec.location || "",
+    courses: flatLines(rec.programs),
+    duration: [...flatLines(rec.durationUndergraduate), ...flatLines(rec.durationGraduate)],
+    tuition: [...flatLines(rec.tuitionFees), ...flatLines(rec.totalCost)].slice(0, 4),
+    living: flatLines(rec.livingExpenses).slice(0, 2).join(" · "),
+    admission: flatLines(rec.admissionRequirements),
+    gpa: flatLines(rec.gpaRequirements),
+    language: flatLines(rec.englishRequirements),
+    tests: flatLines(rec.requiredTests),
+    documents: flatLines(rec.applicationDocs),
+    deadlines: flatLines(rec.deadlines),
+    fees: flatLines(rec.applicationFee),
+    scholarships: flatLines(rec.scholarships),
+    opportunities: flatLines(rec.internships),
+    housing: flatLines(rec.housing),
+    link: rec.applyLink || rec.website || "",
+    website: rec.website || "",
   };
 };

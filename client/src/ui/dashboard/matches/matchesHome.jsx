@@ -23,7 +23,7 @@ const MatchCard = ({ item }) => {
   const navigate = useNavigate();
   const uni = readMatchRecord(item.university);
   const tuition = Array.isArray(uni.tuition) ? uni.tuition.slice(0, 2).join(" · ") : uni.tuition || "";
-  const open = () => navigate(`/dashboard/matches/${item.index ?? 0}`);
+  const open = () => navigate(`/dashboard/matches/${item.id ?? 0}`);
   return (
     <article
       onClick={open}
@@ -31,7 +31,7 @@ const MatchCard = ({ item }) => {
     >
       <div className="relative h-36 shrink-0 overflow-hidden bg-primarylight">
         <MatchImage
-          src={matchImageFor(item.index)}
+          src={uni.image || matchImageFor(item.id)}
           alt={uni.name}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
@@ -246,8 +246,8 @@ const MatchesHome = () => {
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {results.map((item, i) => (
-            <MatchCard key={i} item={item} />
+          {results.map((item) => (
+            <MatchCard key={item.id ?? item.similarity_percent} item={item} />
           ))}
         </div>
       )}

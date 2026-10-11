@@ -9,7 +9,7 @@ import {
 } from "../../../components/componentsLayout";
 
 const MatchDetails = () => {
-  const { idx } = useParams();
+  const { id } = useParams();
   const [item, setItem] = useState(null);
   const [failed, setFailed] = useState(false);
 
@@ -18,14 +18,14 @@ const MatchDetails = () => {
     getMatches().then(({ status, data }) => {
       if (!active) return;
       const found = status === 200 ? (data?.data || []) : [];
-      const pick = found.find((m) => String(m.index) === String(idx));
+      const pick = found.find((m) => String(m.id) === String(id));
       if (pick) setItem(pick);
       else setFailed(true);
     });
     return () => {
       active = false;
     };
-  }, [idx]);
+  }, [id]);
 
   if (failed) {
     return (
@@ -53,7 +53,7 @@ const MatchDetails = () => {
   return (
     <CsvUniversityDetails
       record={item.university}
-      imageIndex={item.index}
+      imageIndex={item.id}
       badge={`${item.similarity_percent}% Match`}
       backTo="/dashboard/matches"
       backLabel="Back to Matches"

@@ -83,7 +83,7 @@ const App = () => {
               <Route path="universities/:id" element={<UniversityDetailPage />} />
               <Route path="subjects" element={<Subjects />} />
               <Route path="matches" element={<Matches />} />
-              <Route path="matches/:idx" element={<MatchDetailsPage />} />
+              <Route path="matches/:id" element={<MatchDetailsPage />} />
               <Route path="matched-universities" element={<MatchedUniversities />} />
               <Route path="applications" element={<Applications />} />
               <Route path="documents" element={<Documents />} />

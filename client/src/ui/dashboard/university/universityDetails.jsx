@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
 import { getUniversityGallery } from "../../../constants/UniversityDataExtra";
-import { fetchUniversityByIndex, isCsvId, csvIndexOf } from "../../../services/universities/universityCatalog";
+import { fetchUniversityById, isCsvId, csvIdOf } from "../../../services/universities/universityCatalog";
 import CsvUniversityDetails from "./csvUniversityDetails";
 import Testimonials from "./testimonials";
 import {
@@ -142,7 +142,7 @@ const UniversityDetails = () => {
   useEffect(() => {
     if (university || !isCsvId(id)) return;
     let active = true;
-    fetchUniversityByIndex(csvIndexOf(id)).then((record) => {
+    fetchUniversityById(csvIdOf(id)).then((record) => {
       if (!active) return;
       if (record) setCsvRecord(record);
       else setCsvMissing(true);
@@ -187,7 +187,7 @@ const UniversityDetails = () => {
       return (
         <CsvUniversityDetails
           record={csvRecord}
-          imageIndex={csvIndexOf(id)}
+          imageIndex={csvIdOf(id)}
           backTo="/dashboard/universities"
           backLabel="Back to Universities"
           saved={csvSaved}

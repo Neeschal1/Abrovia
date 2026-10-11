@@ -66,7 +66,7 @@ const CsvUniversityDetails = ({
       <div className="overflow-hidden rounded-3xl rounded-tr-[90px] bg-surface shadow-sm">
         <div className="relative h-60 w-full overflow-hidden rounded-tr-[90px] sm:h-80">
           <MatchImage
-            src={matchImageFor(imageIndex)}
+            src={uni.image || matchImageFor(imageIndex)}
             alt={uni.name}
             className="h-full w-full object-cover"
           />

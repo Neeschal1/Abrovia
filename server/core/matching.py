@@ -96,33 +96,35 @@ def build_profile_description(academics: dict, goals: dict, others: dict) -> str
 
 def build_university_description(record: dict) -> str:
     """Template text holding a university's admission-requirements data."""
-    try:
-        blocks = (record.get("USA") or [[]])[0]
-    except (AttributeError, IndexError, TypeError):
+    if not isinstance(record, dict):
         return ""
-    merged = {}
-    for block in blocks:
-        if isinstance(block, dict):
-            for section in block.values():
-                if isinstance(section, dict):
-                    merged.update(section)
-    courses = merged.get("university_courses_details") or {}
-    if isinstance(courses, dict):
-        head = " ".join(
-            [
-                _as_text(courses.get("university_name")),
-                _as_text(courses.get("location")),
-                _as_text(courses.get("available_courses")),
-                _as_text(courses.get("program_duration")),
-                _as_text(courses.get("tuition_fees")),
-                _as_text(courses.get("cost_of_attendance")),
-            ]
-        )
-        merged.pop("university_courses_details", None)
-    else:
-        head = _as_text(courses)
-    tail = " ".join(_as_text(v) for v in merged.values())
-    return f"{head} {tail}"
+    return " ".join(
+        [
+            _as_text(record.get("name")),
+            _as_text(record.get("country")),
+            _as_text(record.get("city")),
+            _as_text(record.get("location")),
+            _as_text(record.get("description")),
+            _as_text(record.get("tagline")),
+            _as_text(record.get("programs")),
+            _as_text(record.get("domains")),
+            _as_text(record.get("teachingLanguages")),
+            _as_text(record.get("tuitionFees")),
+            _as_text(record.get("livingExpenses")),
+            _as_text(record.get("totalCost")),
+            _as_text(record.get("admissionRequirements")),
+            _as_text(record.get("gpaRequirements")),
+            _as_text(record.get("englishRequirements")),
+            _as_text(record.get("requiredTests")),
+            _as_text(record.get("applicationDocs")),
+            _as_text(record.get("deadlines")),
+            _as_text(record.get("scholarships")),
+            _as_text(record.get("internships")),
+            _as_text(record.get("housing")),
+            _as_text(record.get("healthInsurance")),
+            _as_text(record.get("internationalInfo")),
+        ]
+    )
 
 
 def _tf(tokens: list) -> dict:
@@ -322,49 +324,33 @@ def _slot_tests(profile_tests: list, hay: str) -> float:
 
 
 def _record_texts(record: dict) -> dict:
-    """Pull the structured bits a fit needs out of a USA record."""
-    try:
-        blocks = (record.get("USA") or [[]])[0]
-    except (AttributeError, IndexError, TypeError):
+    """Pull the structured bits a fit needs out of a flat catalog record."""
+    if not isinstance(record, dict):
         return {}
-    sections = {}
-    for block in blocks:
-        if isinstance(block, dict):
-            for key, section in block.items():
-                if isinstance(section, dict):
-                    sections[key] = section
-    courses = sections.get("university_courses_details") or {}
-    if not isinstance(courses, dict):
-        courses = {}
-    enroll = sections.get("enrollment_requirements") or {}
-    if not isinstance(enroll, dict):
-        enroll = {}
-    info = sections.get("additional_info") or {}
-    if not isinstance(info, dict):
-        info = {}
-    expenses = sections.get("expenses_details") or {}
-    if not isinstance(expenses, dict):
-        expenses = {}
-    course_list = courses.get("available_courses") or []
-    if not isinstance(course_list, list):
-        course_list = [course_list]
-    tuition_text = _as_text(courses.get("tuition_fees")) or _as_text(courses.get("cost_of_attendance"))
-    req_text = " ".join(
-        [
-            _as_text(enroll.get("admission_requirements")),
-            _as_text(enroll.get("academic_or_gpa_requirements")),
-            _as_text(enroll.get("language_requirements")),
-            _as_text(enroll.get("required_tests")),
-            _as_text(enroll.get("application_requirements_and_documents")),
-        ]
-    )
+    courses = record.get("programs") or []
+    if not isinstance(courses, list):
+        courses = [courses]
     return {
-        "name": _as_text(courses.get("university_name")),
-        "location": _as_text(courses.get("location")),
-        "courses": course_list,
-        "tuition_text": tuition_text,
-        "req_text": req_text,
-        "scholarship_text": _as_text(info.get("scholarships_and_aids")),
+        "name": _as_text(record.get("name")),
+        "location": " ".join(
+            [_as_text(record.get("location")), _as_text(record.get("city")), _as_text(record.get("country"))]
+        ),
+        "country": _as_text(record.get("country")),
+        "courses": [str(c) for c in courses if str(c or "").strip()],
+        "tuition_text": " ".join(
+            [_as_text(record.get("tuitionUSD")), _as_text(record.get("tuitionFees")), _as_text(record.get("totalCost"))]
+        ),
+        "tuition_value": _num(record.get("tuitionUSD")),
+        "req_text": " ".join(
+            [
+                _as_text(record.get("admissionRequirements")),
+                _as_text(record.get("gpaRequirements")),
+                _as_text(record.get("englishRequirements")),
+                _as_text(record.get("requiredTests")),
+                _as_text(record.get("applicationDocs")),
+            ]
+        ),
+        "scholarship_text": _as_text(record.get("scholarships")),
     }
 
 
@@ -377,8 +363,7 @@ def compute_fit(academics: dict, goals: dict, others: dict, record: dict) -> dic
     goals = goals or {}
     others = others or {}
     t = _record_texts(record)
-    # All rows in this dataset are US universities; make the country matchable.
-    hay_geo = f"{t.get('name', '')} {t.get('location', '')} united states of america usa"
+    hay_geo = f"{t.get('name', '')} {t.get('location', '')}"
     hay_courses = " ".join([_as_text(c) for c in t.get("courses", [])] + [t.get("req_text", "")])
     dest = _slot_destination(
         f"{goals.get('preferred_destination', '')} {goals.get('country_priorities', '')}",
@@ -387,7 +372,11 @@ def compute_fit(academics: dict, goals: dict, others: dict, record: dict) -> dic
     field = _slot_field(
         f"{goals.get('degree', '')} {goals.get('field_of_study', '')}", hay_courses
     )
-    budget = _slot_budget(others.get("budget"), _amounts(t.get("tuition_text", "")))
+    tuition_value = t.get("tuition_value")
+    budget = _slot_budget(
+        others.get("budget"),
+        [tuition_value] if tuition_value and tuition_value >= 1000 else _amounts(t.get("tuition_text", "")),
+    )
     gpa = _slot_gpa(academics.get("cgpa_or_percent"), _amounts(t.get("req_text", "")))
     tests = _slot_tests(
         [others.get("test1"), others.get("test2"), others.get("test3")],

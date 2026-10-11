@@ -7,26 +7,112 @@ from core.matching import (
     build_university_description,
     init_university_vectors,
 )
-import ast
+import json
+import math
 
 university = APIRouter(prefix="/uni-details", tags=["University"])
 
-# Pre-parse the CSV once at startup instead of re-running iloc +
-# ast.literal_eval over every row on every request. The parsed payload is
-# immutable and shared read-only across threads/workers.
+# Live catalog: the research CSV (flat schema, stable integer ids).
+# Falls back to the bundled URL when CSV_DATA_URL is unset so fresh hosts
+# work with zero config; override CSV_DATA_URL to point at a new file and
+# the section + matching follow with no code changes.
+DEFAULT_CSV_URL = "https://raw.githubusercontent.com/Neeschal1/Pandas/refs/heads/main/universityDetails/research.csv"
+
+# Pre-parsed once at startup; immutable and shared read-only across
+# threads/workers.
 _UNIVERSITY_DATA: list = []
+_UNIVERSITY_BY_ID: dict = {}
 _LOAD_ERROR: str | None = None
 
 
-def _safe_eval(value, default=None):
+def _str(value) -> str:
     if value is None:
-        return default
-    if isinstance(value, (list, dict)):
-        return value
+        return ""
     try:
-        return ast.literal_eval(value)
-    except (ValueError, SyntaxError, TypeError, MemoryError):
-        return default
+        if isinstance(value, float) and math.isnan(value):
+            return ""
+    except (TypeError, ValueError):
+        pass
+    return str(value).strip()
+
+
+def _num(value):
+    try:
+        if value is None:
+            return None
+        if isinstance(value, float) and math.isnan(value):
+            return None
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _split_list(value) -> list:
+    text = _str(value)
+    if not text:
+        return []
+    if text.startswith("["):
+        try:
+            parsed = json.loads(text)
+            if isinstance(parsed, list):
+                return parsed
+        except (ValueError, TypeError):
+            pass
+    return [part.strip() for part in text.split("|") if part.strip()]
+
+
+def _parse_json(value, default=None):
+    text = _str(value)
+    if not text:
+        return default if default is not None else []
+    try:
+        parsed = json.loads(text)
+        return parsed
+    except (ValueError, TypeError):
+        return default if default is not None else []
+
+
+def _clean_record(row) -> dict:
+    uid = _num(row.get("id"))
+    return {
+        "id": int(uid) if uid is not None else 0,
+        "name": _str(row.get("name")),
+        "country": _str(row.get("country")),
+        "countryFlag": _str(row.get("countryFlag")),
+        "city": _str(row.get("city")),
+        "location": _str(row.get("location")),
+        "image": _str(row.get("image")),
+        "tagline": _str(row.get("tagline")),
+        "description": _str(row.get("description")),
+        "programs": _split_list(row.get("programs")),
+        "domains": _split_list(row.get("domains")),
+        "teachingLanguages": _split_list(row.get("teachingLanguages")) or ["English"],
+        "durationUndergraduate": _str(row.get("durationUndergraduate")),
+        "durationGraduate": _str(row.get("durationGraduate")),
+        "tuitionUSD": _num(row.get("tuitionUSD")),
+        "livingUSD": _num(row.get("livingUSD")),
+        "appFeeUSD": _num(row.get("appFeeUSD")),
+        "tuitionFees": _str(row.get("tuitionFees")),
+        "livingExpenses": _str(row.get("livingExpenses")),
+        "applicationFee": _str(row.get("applicationFee")),
+        "totalCost": _str(row.get("totalCost")),
+        "admissionRequirements": _split_list(row.get("admissionRequirements")),
+        "gpaRequirements": _str(row.get("gpaRequirements")),
+        "englishRequirements": _parse_json(row.get("englishRequirements")),
+        "requiredTests": _str(row.get("requiredTests")),
+        "applicationDocs": _split_list(row.get("applicationDocs")),
+        "deadlines": _parse_json(row.get("deadlines")),
+        "scholarships": _parse_json(row.get("scholarships")),
+        "internships": _str(row.get("internships")),
+        "housing": _str(row.get("housing")),
+        "healthInsurance": _str(row.get("healthInsurance")),
+        "internationalInfo": _str(row.get("internationalInfo")),
+        "i20Info": _str(row.get("i20Info")),
+        "website": _str(row.get("website")),
+        "applyLink": _str(row.get("applyLink")),
+        "matchScore": _num(row.get("matchScore")),
+        "rating": _num(row.get("rating")),
+    }
 
 
 def _load_university_data() -> list:
@@ -34,78 +120,24 @@ def _load_university_data() -> list:
     try:
         import pandas as pd
 
-        df = pd.read_csv(Config.CSV_DATA_URL)
+        df = pd.read_csv((Config.CSV_DATA_URL or "").strip() or DEFAULT_CSV_URL)
     except Exception as e:  # missing CSV / network / bad config
         _LOAD_ERROR = str(e)
         return []
     data = []
-    # NOTE: keep original loop bound (len - 1) to preserve response shape.
-    for i in range(0, len(df) - 1):
+    for _, row in df.iterrows():
         try:
-            row = df.iloc[i]
+            record = _clean_record(row.to_dict())
         except Exception:
             continue
-        record = {
-            "USA": [
-                [
-                    {
-                        "university_courses_details": {
-                            "university_name": row.iloc[1],
-                            "location": row.iloc[2],
-                            "university_images": [_safe_eval(row.iloc[21], [])],
-                            "available_courses": _safe_eval(row.iloc[3], []),
-                            "program_duration": _safe_eval(row.iloc[4], []),
-                            "tuition_fees": _safe_eval(row.iloc[5], []),
-                            "cost_of_attendance": _safe_eval(row.iloc[6], []),
-                        }
-                    },
-                    {
-                        "expenses_details": {
-                            "estimated_living_expenses": row.iloc[7],
-                        }
-                    },
-                    {
-                        "enrollment_requirements": {
-                            "admission_requirements": _safe_eval(row.iloc[8], []),
-                            "academic_or_gpa_requirements": _safe_eval(
-                                row.iloc[9], []
-                            ),
-                            "language_requirements": _safe_eval(row.iloc[10], []),
-                            "required_tests": _safe_eval(row.iloc[11], []),
-                            "application_requirements_and_documents": _safe_eval(
-                                row.iloc[12], []
-                            ),
-                            "application_deadlines_and_intakes": _safe_eval(
-                                row.iloc[13], []
-                            ),
-                            "application_fees": _safe_eval(row.iloc[14], []),
-                            "proof_of_financial_support": _safe_eval(
-                                row.iloc[20], []
-                            ),
-                        }
-                    },
-                    {
-                        "additional_info": {
-                            "scholarships_and_aids": _safe_eval(row.iloc[15], []),
-                            "opportunities": _safe_eval(row.iloc[16], []),
-                            "housing_and_accomodation": _safe_eval(
-                                row.iloc[17], []
-                            ),
-                            "insurances": row.iloc[18],
-                            "acceptable_international_students": _safe_eval(
-                                row.iloc[19], []
-                            ),
-                            "redirect_link": row.iloc[22],
-                        }
-                    },
-                ]
-            ]
-        }
+        if not record["id"] or not record["name"]:
+            continue
         data.append(record)
     return data
 
 
 _UNIVERSITY_DATA = _load_university_data()
+_UNIVERSITY_BY_ID = {r["id"]: r for r in _UNIVERSITY_DATA}
 
 # Embed every university description once at startup (TF-IDF vectors held in
 # the matching module's single STORE variable).
@@ -135,14 +167,15 @@ def get_usa_universities(
     )
 
 
-@university.get("/usa-uni/{index}", status_code=status.HTTP_200_OK)
-def get_usa_university(index: int):
-    # Stable-enough detail address: the CSV position. Clients use "csv-{index}".
-    if index < 0 or index >= len(_UNIVERSITY_DATA):
+@university.get("/usa-uni/{uni_id}", status_code=status.HTTP_200_OK)
+def get_usa_university(uni_id: int):
+    # Stable detail address from the CSV's own id column.
+    record = _UNIVERSITY_BY_ID.get(uni_id)
+    if not record:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="University not found.")
     return JSONResponse(
         status_code=status.HTTP_200_OK,
-        content={"message": "University retrieved.", "data": _UNIVERSITY_DATA[index], "index": index, "total": len(_UNIVERSITY_DATA)},
+        content={"message": "University retrieved.", "data": record, "total": len(_UNIVERSITY_DATA)},
         headers={"Cache-Control": "public, max-age=86400"},
     )
 
@@ -200,23 +233,23 @@ def match_universities(db: db_dependencies, request: Request):
         }
     vec = profile_vector(profile.id, text)
     scored = []
-    for idx, record in enumerate(_UNIVERSITY_DATA):
+    for pos, record in enumerate(_UNIVERSITY_DATA):
         fit = compute_fit(prof.get("academics") or {}, prof.get("goals") or {}, prof.get("other") or {}, record)
         sem = 0.0
         try:
-            sem = cosine(vec, STORE["universities"][idx])
+            sem = cosine(vec, STORE["universities"][pos])
         except (IndexError, KeyError):
             pass
-        scored.append((idx, fit, sem))
+        scored.append((record["id"], fit, sem))
     scored.sort(key=lambda kv: (kv[1]["total"], kv[2]), reverse=True)
 
     strong = [s for s in scored if s[1]["total"] >= SLOT_THRESHOLD]
     if strong:
         picked, stretched, message = strong, False, "Matches retrieved."
     else:
-        # Honest fallback: nothing clears the 80 bar (e.g. a non-USA goal
-        # against this USA-only catalog), so show the closest fits above 50
-        # and say so — instead of an empty screen hiding real scores.
+        # Honest fallback: nothing clears the 80 bar, so show the closest
+        # fits above 50 and say so — instead of an empty screen hiding
+        # real scores.
         picked = [s for s in scored if s[1]["total"] >= 50]
         stretched = True
         message = (
@@ -233,9 +266,9 @@ def match_universities(db: db_dependencies, request: Request):
                 "similarity_percent": fit["total"],
                 "scores": fit["slots"],
                 "semantic_score": round(sem * 100, 1),
-                "index": idx,
-                "university": _UNIVERSITY_DATA[idx],
+                "id": uid,
+                "university": _UNIVERSITY_BY_ID[uid],
             }
-            for idx, fit, sem in picked
+            for uid, fit, sem in picked
         ],
     }
