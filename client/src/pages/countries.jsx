@@ -1,8 +1,11 @@
 import React from 'react'
+import CountriesHome from '../ui/dashboard/countries/countriesHome'
 
 const Countries = () => {
   return (
-    <div>Countries</div>
+    <div className="flex flex-col gap-10">
+      <CountriesHome />
+    </div>
   )
 }
 
