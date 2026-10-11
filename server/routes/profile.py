@@ -57,7 +57,34 @@ def upsert_profile(db, user_id, profile_data: ProfileCreateSchema):
 
     db.commit()
     db.refresh(profile)
+    refresh_profile_description(db, profile.id)
     return profile
+
+
+def refresh_profile_description(db, profile_id: int):
+    """(Re)build the templated description row + refresh its cached vector."""
+    from models.profiledesc import ProfileDescription as ProfileDescriptionDB
+    from core.matching import build_profile_description, invalidate_profile, profile_vector
+
+    def one(model):
+        record = db.query(model).filter(model.profile_id == profile_id).first()
+        if not record:
+            return {}
+        return {column.name: getattr(record, column.name) for column in record.__table__.columns}
+
+    text = build_profile_description(
+        one(AcademicsDB), one(StudyGoalsDB), one(OthersDB)
+    )
+    row = db.query(ProfileDescriptionDB).filter(ProfileDescriptionDB.profile_id == profile_id).first()
+    if row is None:
+        row = ProfileDescriptionDB(profile_id=profile_id, profile_description=text)
+        db.add(row)
+    else:
+        row.profile_description = text
+    db.commit()
+    invalidate_profile(profile_id)
+    profile_vector(profile_id, text)
+    return text
 
 
 def serialize_profile(db, profile):
@@ -171,6 +198,10 @@ def delete_profile(db: db_dependencies, request: Request):
 
         for model in (BasicInfoDB, AcademicsDB, StudyGoalsDB, OthersDB):
             db.query(model).filter(model.profile_id == profile.id).delete()
+        from models.profiledesc import ProfileDescription as ProfileDescriptionDB
+        from core.matching import invalidate_profile
+        db.query(ProfileDescriptionDB).filter(ProfileDescriptionDB.profile_id == profile.id).delete()
+        invalidate_profile(profile.id)
         db.delete(profile)
         db.commit()
 

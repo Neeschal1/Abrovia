@@ -1,6 +1,12 @@
-from fastapi import APIRouter, status, Query
+from fastapi import APIRouter, status, Query, Request, HTTPException
 from fastapi.responses import JSONResponse
 from env_config import Config
+from core.database import db_dependencies
+from core.matching import (
+    STORE,
+    build_university_description,
+    init_university_vectors,
+)
 import ast
 
 university = APIRouter(prefix="/uni-details", tags=["University"])
@@ -101,6 +107,10 @@ def _load_university_data() -> list:
 
 _UNIVERSITY_DATA = _load_university_data()
 
+# Embed every university description once at startup (TF-IDF vectors held in
+# the matching module's single STORE variable).
+init_university_vectors([build_university_description(r) for r in _UNIVERSITY_DATA])
+
 
 @university.get("/usa-uni/", status_code=status.HTTP_200_OK)
 def get_usa_universities(
@@ -123,3 +133,59 @@ def get_usa_universities(
         content=body,
         headers={"Cache-Control": "public, max-age=86400"},
     )
+
+
+@university.get("/matches", status_code=status.HTTP_200_OK)
+def match_universities(db: db_dependencies, request: Request):
+    """Profile-to-university similarity for the Matches section.
+
+    Each university is scored 0–100 across five transparent slots
+    (destination 30, field 30, budget 15, GPA 15, tests 10); only
+    universities at or above SLOT_THRESHOLD (80) are sent, best first, with
+    the similarity percent plus the complete university record. The stored
+    TF-IDF embedding cosine breaks ties.
+    """
+    from routes.profile import get_current_user_id, refresh_profile_description, serialize_profile
+    from models.profile import UserProfile as UserProfileDB
+    from models.profiledesc import ProfileDescription as ProfileDescriptionDB
+    from core.matching import compute_fit, cosine, profile_vector, SLOT_THRESHOLD
+
+    user_id = get_current_user_id(request, db)
+    profile = db.query(UserProfileDB).filter(UserProfileDB.user_id == user_id).first()
+    if not profile:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Profile not found. Create one first.")
+
+    row = db.query(ProfileDescriptionDB).filter(ProfileDescriptionDB.profile_id == profile.id).first()
+    text = row.profile_description if row else refresh_profile_description(db, profile.id)
+    if not (text or "").strip():
+        return {"message": "Complete your profile for matches.", "data": [], "count": 0}
+
+    prof = serialize_profile(db, profile)
+    vec = profile_vector(profile.id, text)
+    scored = []
+    for idx, record in enumerate(_UNIVERSITY_DATA):
+        fit = compute_fit(prof.get("academics") or {}, prof.get("goals") or {}, prof.get("other") or {}, record)
+        if fit["total"] < SLOT_THRESHOLD:
+            continue
+        sem = 0.0
+        try:
+            sem = cosine(vec, STORE["universities"][idx])
+        except (IndexError, KeyError):
+            pass
+        scored.append((idx, fit, sem))
+    scored.sort(key=lambda kv: (kv[1]["total"], kv[2]), reverse=True)
+    return {
+        "message": "Matches retrieved.",
+        "threshold": SLOT_THRESHOLD,
+        "count": len(scored),
+        "data": [
+            {
+                "similarity_percent": fit["total"],
+                "scores": fit["slots"],
+                "semantic_score": round(sem * 100, 1),
+                "index": idx,
+                "university": _UNIVERSITY_DATA[idx],
+            }
+            for idx, fit, sem in scored
+        ],
+    }

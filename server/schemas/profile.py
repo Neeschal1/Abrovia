@@ -32,6 +32,7 @@ class OthersSchema(BaseModel):
     score3: Optional[str] = None
     scholarship_preference: Optional[str] = None
     post_study_work_preference: Optional[str] = None
+    budget: Optional[str] = None
 
 
 class ProfileCreateSchema(BaseModel):

@@ -59,4 +59,5 @@ class UserOthers(Base):
     score3 = Column(String(10))
     scholarship_preference = Column(String(50))
     post_study_work_preference = Column(String(50))
+    budget = Column(String(20), nullable=True)
     createdat = Column(DateTime, server_default=func.now(), nullable=False)

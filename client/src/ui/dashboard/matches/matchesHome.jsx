@@ -1,9 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Clock, Crown, LockKeyhole, MessageCircle, Sparkles } from "lucide-react";
-import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
-import { LearningCornerUniversityCard } from "../university/universityCard";
-import { getProfile } from "../../../utils/profile";
+import { Clock, Crown, LockKeyhole, MessageCircle } from "lucide-react";
 import {
   ADMIN_WHATSAPP_URL,
   SUBSCRIPTION_CHANGED_EVENT,
@@ -12,54 +9,76 @@ import {
   isProUser,
   refreshSubscription,
 } from "../../../utils/subscription";
-import {
-  getSavedUniversityIds,
-  toggleSaveUniversity,
-} from "../../../utils/savedUniversities";
-import { usePrices } from "../../../utils/currency";
+import { getMatches } from "../../../services/matches/matchesApi";
+import { matchImageFor, MatchImage, readMatchRecord } from "./matchShared";
 import {
   BorderedButton,
   Description,
-  NormalTags,
-  SmallDescription,
   SubTitle,
   Tags,
   Title,
 } from "../../../components/componentsLayout";
 
-const scoreUniversity = (u, profile) => {
-  let score = 0;
-  const priorities = [profile.priority1, profile.priority2, profile.priority3].filter(Boolean);
-
-  // Destination fit — 40 max
-  if (profile.destination && u.country === profile.destination) score += 40;
-  else if (priorities.includes(u.country)) score += 25;
-  else score += 10;
-
-  // Budget fit — 30 max
-  const budget = Number(profile.budget);
-  if (Number.isFinite(budget) && budget > 0 && Number.isFinite(u.tuitionUSD)) {
-    if (u.tuitionUSD <= budget) score += 30;
-    else if (u.tuitionUSD <= budget * 1.2) score += 15;
-    else score += 5;
-  } else {
-    score += 15;
-  }
-
-  // Field fit — 30 max
-  const tokens = `${profile.fieldOfStudy || ""} ${profile.field || ""} ${profile.degreeToStudy || ""}`
-    .toLowerCase()
-    .split(/[^a-z]+/)
-    .filter((t) => t.length > 3);
-  if (tokens.length === 0) {
-    score += 10;
-  } else {
-    const haystack = [...(u.programs || []), ...(u.domains || [])].join(" ").toLowerCase();
-    const hits = tokens.filter((t) => haystack.includes(t)).length;
-    score += Math.min(30, 10 + hits * 10);
-  }
-
-  return Math.min(100, Math.round(score));
+const MatchCard = ({ item }) => {
+  const navigate = useNavigate();
+  const uni = readMatchRecord(item.university);
+  const tuition = Array.isArray(uni.tuition) ? uni.tuition.slice(0, 2).join(" · ") : uni.tuition || "";
+  const open = () => navigate(`/dashboard/matches/${item.index ?? 0}`);
+  return (
+    <article
+      onClick={open}
+      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-surface text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+    >
+      <div className="relative h-36 shrink-0 overflow-hidden bg-primarylight">
+        <MatchImage
+          src={matchImageFor(item.index)}
+          alt={uni.name}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <span className="absolute right-2.5 top-2.5 rounded-full bg-success px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+          {item.similarity_percent}% match
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="truncate text-[15px] font-bold text-text transition group-hover:text-primary">{uni.name}</h3>
+        {uni.location && (
+          <p className="mt-0.5 truncate text-[12px] text-mutedtext">{uni.location}</p>
+        )}
+        {uni.courses.length > 0 && (
+          <p className="mt-2 line-clamp-2 text-[12px] leading-5 text-mutedtext">
+            {uni.courses.slice(0, 3).join(" · ")}
+          </p>
+        )}
+        {tuition ? (
+          <p className="mt-1.5 truncate text-[12px] font-semibold text-text">{tuition}</p>
+        ) : null}
+        <div className="mt-3 flex gap-2">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              open();
+            }}
+            className="flex h-10 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-[12px] font-semibold text-white transition hover:bg-primarydark"
+          >
+            View details
+          </button>
+          {uni.link ? (
+            <a
+              href={uni.link}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              aria-label="Official page"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border text-mutedtext transition hover:border-primary hover:text-primary"
+            >
+              ↗
+            </a>
+          ) : null}
+        </div>
+      </div>
+    </article>
+  );
 };
 
 const UpgradeWall = () => {
@@ -97,41 +116,33 @@ const UpgradeWall = () => {
 };
 
 const MatchesHome = () => {
-  const navigate = useNavigate();
-  const { price, priceText } = usePrices();
   const [subscription, setSubscription] = useState(getSubscription);
-  const [savedIds, setSavedIds] = useState(getSavedUniversityIds());
-  const [profile] = useState(getProfile);
+  const [results, setResults] = useState(null);
 
   useEffect(() => {
     const syncSub = () => setSubscription(getSubscription());
-    const syncSaved = () => setSavedIds(getSavedUniversityIds());
     window.addEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
-    window.addEventListener("saved-universities-changed", syncSaved);
     window.addEventListener("storage", syncSub);
-    window.addEventListener("storage", syncSaved);
     refreshSubscription();
     return () => {
       window.removeEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
-      window.removeEventListener("saved-universities-changed", syncSaved);
       window.removeEventListener("storage", syncSub);
-      window.removeEventListener("storage", syncSaved);
     };
   }, []);
 
-  const matches = useMemo(() => {
-    if (!isProUser(subscription)) return [];
-    return UniversityDataStatic.map((u) => ({
-      ...u,
-      computedMatch: scoreUniversity(u, profile),
-    }))
-      .sort(
-        (a, b) =>
-          b.computedMatch - a.computedMatch ||
-          (b.rating ?? 0) - (a.rating ?? 0)
-      )
-      .slice(0, 12);
-  }, [subscription.plan, profile]);
+  // Vector matches from the server (cosine similarity between the profile
+  // description and every university description, above the bar).
+  useEffect(() => {
+    if (!isProUser(subscription)) return;
+    let active = true;
+    setResults(null);
+    getMatches().then(({ status, data }) => {
+      if (active) setResults(status === 200 ? data?.data || [] : []);
+    });
+    return () => {
+      active = false;
+    };
+  }, [subscription.plan]);
 
   if (isPendingUser(subscription)) {
     return (
@@ -186,11 +197,45 @@ const MatchesHome = () => {
     );
   }
 
-  // Subscribed users: unlocked via the sidebar. Placeholder content for now —
-  // full matching UI lands here later.
   return (
     <section className="w-full">
-      <p className="text-[15px] text-text">HI, subscriber :)</p>
+      <div className="flex flex-col items-start gap-2">
+        <Tags tagText="Matches · Pro" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Title text="Your Top" />
+          <span className="text-2xl font-bold text-primary">Matches :)</span>
+        </div>
+        <div className="w-full lg:w-[80%]">
+          <Description text="Ranked by profile-to-university similarity — complete details included." />
+        </div>
+      </div>
+
+      {results === null ? (
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-64 animate-pulse rounded-2xl border border-border bg-surface"
+            />
+          ))}
+        </div>
+      ) : results.length === 0 ? (
+        <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface p-10 text-center">
+          <SubTitle text="No strong matches yet" />
+          <div className="mx-auto mt-1 max-w-md">
+            <Description text="No university clears the similarity bar for your current profile. Complete more of your profile — GPA, field, tests and goals sharpen the match." />
+          </div>
+          <div className="mt-4 flex justify-center">
+            <BorderedButton btnText="Complete Profile" navPath="/dashboard/profile" />
+          </div>
+        </div>
+      ) : (
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {results.map((item, i) => (
+            <MatchCard key={i} item={item} />
+          ))}
+        </div>
+      )}
     </section>
   );
 };

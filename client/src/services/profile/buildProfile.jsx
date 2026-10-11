@@ -9,11 +9,10 @@ const ProfileData = async (formData) => {
   const email = formData.email.trim() || base.email;
   const phone = formData.phone.trim();
   const educationLevel = formData.education;
-  const degree = formData.education;
   const gpa = formData.gpa.trim();
   const gradYear = formData.graduationYear;
   const destination = formData.destination || base.destination;
-  const priority1 = formData.destination || base.priority1;
+  const priority1 = base.priority1 || "";
   const degreeToStudy = formData.degree;
   const field = formData.field.trim();
   const fieldOfStudy = formData.field.trim();

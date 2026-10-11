@@ -196,6 +196,7 @@ export const serverToForm = (serverData, base) => {
     tests: serverTests,
     scholarshipPref: pick(serverData.other?.scholarship_preference, base.scholarshipPref),
     pswImportance: pick(serverData.other?.post_study_work_preference, base.pswImportance),
+    budget: pick(serverData.other?.budget, base.budget),
   };
 };
 
@@ -233,6 +234,7 @@ export const formToServerPayload = (p) => {
       score3: slot(2).score || null,
       scholarship_preference: p.scholarshipPref || null,
       post_study_work_preference: p.pswImportance || null,
+      budget: String(p.budget || "").trim() || null,
     },
   };
 };
