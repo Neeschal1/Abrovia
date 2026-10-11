@@ -96,13 +96,35 @@ def create_user(db: db_dependencies, userSchema: UserSchema, response: Response)
 
 
 # Mint a fresh access token from a valid refresh token (cookie or body).
-# This is what keeps users logged in until they log out manually.
+# The previous access token is blacklisted so it cannot be reused — this is
+# what keeps sessions sliding until the user logs out manually.
 @userrouter.post("/refresh/", status_code=status.HTTP_200_OK)
 def refresh_session(request: Request, response: Response, body: dict = {}):
+    from core.revocation import revoke_token, prune_expired, is_revoked, unverified_claims
+    from core.database import SessionLocal
     presented = (body.get("refresh_token") if isinstance(body, dict) else None) or request.cookies.get("refresh_token")
     user_id = verify_access_token(presented, expected_typ="refresh") if presented else None
     if not user_id:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail={"message": "Invalid or expired refresh token"})
+    db = SessionLocal()
+    try:
+        if is_revoked(db, unverified_claims(presented).get("jti")):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail={"message": "Session revoked. Please sign in again."})
+        old_access = (body.get("access_token") if isinstance(body, dict) else None)
+        if old_access:
+            try:
+                revoke_token(db, old_access, kind="access")
+            except Exception:
+                pass
+        try:
+            prune_expired(db)
+        except Exception:
+            pass
+    finally:
+        try:
+            db.close()
+        except Exception:
+            pass
     access_token = create_access_token(int(user_id))
     response.set_cookie(
         key="access_token",
@@ -130,13 +152,38 @@ def get_current_user(request: Request):
 
 # logout an existing account
 @userrouter.post("/logout/")
-def logout(response: Response, request: Request):
+def logout(response: Response, request: Request, body: dict = {}):
     try:
+        from core.revocation import revoke_token, prune_expired
+        from core.database import SessionLocal
+        # Blacklist both live tokens so neither can be reused afterwards.
+        # The refresh token comes from the body or the cookie: Bearer-only
+        # clients (blocked third-party cookies) may have no cookies at all.
+        try:
+            presented_access = get_access_token(request)
+        except HTTPException:
+            presented_access = None
+        presented_refresh = (
+            (body.get("refresh_token") if isinstance(body, dict) else None)
+            or request.cookies.get("refresh_token")
+        )
+        db = SessionLocal()
+        try:
+            if presented_access:
+                revoke_token(db, presented_access, kind="access")
+            if presented_refresh:
+                revoke_token(db, presented_refresh, kind="refresh")
+            prune_expired(db)
+        finally:
+            try:
+                db.close()
+            except Exception:
+                pass
         # Deletion needs the same path + Secure/SameSite attributes,
         # otherwise browsers keep the cross-site cookie.
         response.delete_cookie(key="access_token", path="/", **_cookie_flags())
         response.delete_cookie(key="refresh_token", path="/", **_cookie_flags())
-        if request.cookies.get("access_token") or request.cookies.get("refresh_token"):
+        if request.cookies.get("access_token") or request.cookies.get("refresh_token") or presented_access:
             return {"message": "Logged out successfully :)"}
         return {"message": "No active session found!"}
 

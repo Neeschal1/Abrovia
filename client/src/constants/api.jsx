@@ -19,13 +19,17 @@ const inflight = new Map();
 
 // Sliding session: one shared refresh flight for concurrent 401s.
 let refreshFlight = null;
-const refreshAccessToken = () => {
+const refreshAccessToken = (oldAccessToken = null) => {
   if (!refreshFlight) {
     refreshFlight = (async () => {
       try {
         const res = await axios.post(
           `${baseURL.replace(/\/+$/, "")}/user/refresh/`,
-          { refresh_token: getRefreshToken() || undefined },
+          {
+            refresh_token: getRefreshToken() || undefined,
+            // Handed to the server so the previous access token is blacklisted.
+            access_token: oldAccessToken || undefined,
+          },
           {
             timeout: 60000,
             withCredentials: getNotice() !== "rejected",
@@ -53,6 +57,21 @@ const refreshAccessToken = () => {
   });
 };
 
+// Seconds of access-token life left, or Infinity when unknown.
+const accessLifetimeLeftMs = () => {
+  try {
+    const token = getToken();
+    if (!token) return Infinity;
+    const payload = token.split(".")[1] || "";
+    const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const exp = JSON.parse(atob(normalized))?.exp;
+    if (!exp) return Infinity;
+    return exp * 1000 - Date.now();
+  } catch {
+    return Infinity;
+  }
+};
+
 const inflightKey = (url, params) =>
   `get::${url}::${JSON.stringify(params || {})}`;
 
@@ -70,11 +89,23 @@ api.get = (url, config = {}) => {
   return promise;
 };
 
-api.interceptors.request.use((config) => {
+api.interceptors.request.use(async (config) => {
   // Rejected cookies => no credentialed requests and no persisted session:
   // the server still sets its cookie, but the browser won't store/send it.
   if (getNotice() === "rejected") {
     config.withCredentials = false;
+  }
+  // Proactive slide: refresh up to a minute before expiry so requests never
+  // hit a dead token in the first place. Skipped for the auth calls.
+  const url = config?.url || "";
+  if (
+    getToken() &&
+    getRefreshToken() &&
+    !url.includes("/user/refresh") &&
+    !url.includes("/user/authenticate-user") &&
+    accessLifetimeLeftMs() < 60000
+  ) {
+    await refreshAccessToken(getToken());
   }
   // Bearer header authenticates even where the cross-site cookie is dropped.
   const token = getToken();
@@ -98,7 +129,7 @@ api.interceptors.response.use((response) => {
     // themselves to avoid loops.
     if (response?.status === 401 && config && !config._retry && !isAuthCall) {
       config._retry = true;
-      const ok = await refreshAccessToken();
+      const ok = await refreshAccessToken(getToken());
       if (ok) {
         const token = getToken();
         config.headers = config.headers || {};

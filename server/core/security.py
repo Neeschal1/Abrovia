@@ -1,4 +1,5 @@
 import os
+import uuid
 from datetime import datetime, timedelta, timezone
 from jose import JWTError, jwt
 from env_config import Config
@@ -22,12 +23,12 @@ REFRESH_TOKEN_EXPIRE_MINUTES = _minutes(Config.REFRESH_TOKEN_EXPIRY, 43200)
 
 def create_access_token(user_id: int):
     expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    payload = {"sub": str(user_id), "typ": "access", "exp": expire,}
+    payload = {"sub": str(user_id), "typ": "access", "jti": uuid.uuid4().hex, "exp": expire,}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 def create_refresh_token(user_id: int):
     expire = datetime.now(timezone.utc) + timedelta(minutes=REFRESH_TOKEN_EXPIRE_MINUTES)
-    payload = {"sub": str(user_id), "typ": "refresh", "exp": expire,}
+    payload = {"sub": str(user_id), "typ": "refresh", "jti": uuid.uuid4().hex, "exp": expire,}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 def verify_access_token(token: str, expected_typ: str | None = None):

@@ -20,6 +20,7 @@ from env_config import Config
 from middleware.auth import get_user_id
 # Imported for side effect: registers the table so create_all creates it.
 from models.profiledesc import ProfileDescription  # noqa: F401
+from models.revocation import RevokedToken  # noqa: F401
 
 document, redocument, openapiurl = None, None, None
 # Browsers only send cookies cross-site when SameSite=None + Secure are set,
@@ -48,6 +49,10 @@ if IS_PRODUCTION and Config.RATE_LIMIT_ENABLED:
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts="*")
 # Request analytics for the admin panel (lightweight, in-process).
 app.add_middleware(AnalyticsMiddleware)
+# Rejects revoked session tokens before any route runs. Added last so it
+# runs first.
+from middleware.blacklist import BlacklistMiddleware
+app.add_middleware(BlacklistMiddleware)
 
 
 @app.exception_handler(Exception)
