@@ -55,21 +55,21 @@ const navItems = [
     label: "Interview Practice",
     path: "/dashboard/interview-practice",
     icon: Video,
-    premium: true,
+    // premium: true,
     soon: true,
   },
   {
     label: "Scholarship Updates",
     path: "/dashboard/scholarship-updates",
     icon: Award,
-    premium: true,
+    // premium: true,
     soon: true,
   },
   {
-    label: "Consult Experts",
+    label: "Services",
     path: "/dashboard/consult-experts",
     icon: BriefcaseBusiness,
-    premium: true,
+    // premium: true,
     soon: true,
   },
   // {
@@ -285,37 +285,37 @@ const Sidebar = ({
 
       {!collapsed && (
         <>
-          <span className="truncate">
+          <span className="min-w-0 flex-1 truncate">
             {label}
           </span>
 
-          <span className="ml-auto flex items-center gap-1.5">
-            <span
-              className="
-                rounded-md bg-purple-600 px-1.5 py-0.5
-                text-[9px] font-semibold uppercase
-                tracking-wide text-background
-              "
-            >
-              PRO
-            </span>
-
-            {soon && (
+          <span className="ml-auto flex shrink-0 items-center gap-1">
+            {soon ? (
               <span
                 className="
-                  rounded-md bg-secondary px-1.5 py-0.5
-                  text-[9px] font-semibold uppercase
-                  tracking-wide text-white
+                  rounded-md bg-purple-600 px-1.5 py-0.5
+                  text-[8px] font-semibold uppercase
+                  tracking-wide text-background
                 "
               >
-                Soon
+                PRO · Soon
+              </span>
+            ) : (
+              <span
+                className="
+                  rounded-md bg-purple-600 px-1.5 py-0.5
+                  text-[9px] font-semibold uppercase
+                  tracking-wide text-background
+                "
+              >
+                PRO
               </span>
             )}
 
             <LockKeyhole
               size={14}
               strokeWidth={2}
-              className="text-purple-600"
+              className="shrink-0 text-purple-600"
             />
           </span>
         </>
