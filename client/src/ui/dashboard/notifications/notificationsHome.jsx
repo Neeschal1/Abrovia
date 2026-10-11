@@ -120,7 +120,7 @@ const NotificationsHome = () => {
       tone: "bg-primarylight text-primary",
       title: `Profile ${completion.percent}% complete`,
       description: `${completion.totalCount - completion.filledCount} fields left — sharper matches await.`,
-      action: { label: "Complete Profile", to: "/user-profile" },
+      action: { label: "Complete Profile", to: "/dashboard/profile" },
     });
   }
   if (prefs.deadlineReminders) {

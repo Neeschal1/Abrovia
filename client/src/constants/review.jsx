@@ -199,7 +199,7 @@ const Review = ({ allowManage = false }) => {
             Reviews need a name behind them. Complete at least your name and email in your profile, then come back.
           </p>
           <div className="mt-4 flex justify-center">
-            <PrimaryButton btnText="Complete Basic Info" navPath="/user-profile" />
+            <PrimaryButton btnText="Complete Basic Info" navPath="/dashboard/profile" />
           </div>
         </div>
       ) : (

@@ -90,8 +90,9 @@ const App = () => {
               <Route path="communities" element={<Community />} />
               <Route path="blogs" element={<Blogs />} />
               <Route path="settings" element={<Settings />} />
+              <Route path="profile" element={<Profile />} />
               <Route path="blogs/:id" element={<BlogDetails />} />
-            <Route path="user-profile" element={<Profile />} />
+            <Route path="user-profile" element={<Navigate to="/dashboard/profile" replace />} />
             </Route>
           </Route>
 

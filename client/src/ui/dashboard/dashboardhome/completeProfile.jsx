@@ -128,7 +128,7 @@ const CompleteProfile = () => {
         </div>
         <div>
           <PrimaryButton
-            navPath="/user-profile"
+            navPath="/dashboard/profile"
             btnText={complete ? "View Profile" : "Complete Profile"}
           />
         </div>

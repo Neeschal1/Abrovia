@@ -225,7 +225,7 @@ export const SmallTextualButton = ({ btnText, reference }) => {
 export const ProfileButton = ({ data }) => {
   const navigation = useNavigate();
   const handleClick = () => {
-    navigation("/dashboard/user-profile");
+    navigation("/dashboard/profile");
   };
   // Google OAuth stores the photo under `photoURL` (see OauthButton).
   const photo = data?.photoURL || data?.imageURL;

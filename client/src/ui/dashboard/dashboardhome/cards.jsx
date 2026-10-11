@@ -55,7 +55,7 @@ const Cards = () => {
       key: "Profile Completion",
       value: `${stats.profile}%`,
       color: "var(--ab-primarylight)",
-      navigateTo: "/user-profile",
+      navigateTo: "/dashboard/profile",
     },
   ];
 

@@ -282,7 +282,7 @@ const SettingsHome = () => {
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <BorderedButton btnText="View Full Profile" navPath="/user-profile" />
+          <BorderedButton btnText="View Full Profile" navPath="/dashboard/profile" />
           <button
             type="button"
             onClick={() => setShowSignOutConfirm(true)}
@@ -309,7 +309,7 @@ const SettingsHome = () => {
             </p>
             <button
               type="button"
-              onClick={() => navigate("/user-profile")}
+              onClick={() => navigate("/dashboard/profile")}
               className="shrink-0 cursor-pointer text-[12px] font-semibold text-primary transition hover:text-primarydark"
             >
               {profileStrength.percent === 100 ? "View profile" : "Complete profile"}

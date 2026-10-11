@@ -1,26 +1,10 @@
 import React from 'react'
-import { ArrowLeft } from "lucide-react";
-import { useNavigate } from 'react-router-dom';
-import { Description } from '../components/texts'
 import ProfileHome from '../ui/dashboard/profile/profileHome';
 
+// Rendered inside the dashboard Template, so this section shares the exact
+// content width of Home, Countries and every other dashboard screen.
 const Profile = () => {
-  const navigate = useNavigate()
-  return (
-    <div className="min-h-screen w-full bg-background px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full">
-        {/* <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="mb-5 flex cursor-pointer items-center gap-1.5 text-xs font-medium text-mutedtext transition hover:text-primary"
-        >
-          <ArrowLeft size={15} />
-          <Description text="Back to Dashboard" />
-        </button> */}
-        <ProfileHome />
-      </div>
-    </div>
-  )
+  return <ProfileHome />
 }
 
 export default Profile
