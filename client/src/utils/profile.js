@@ -154,36 +154,48 @@ export const saveProfile = (profile) => {
 
 // Server shape → form shape. Only overlapping fields are taken from the
 // server; local-only extras (budget, intake, passport, extra priorities,
-// photo) stay untouched in `base`.
+// photo) stay untouched in `base`. Crucially, an empty/missing server value
+// NEVER wipes a provided local one — that used to blank freshly typed
+// signup data whenever the server row (or sub-row) was still empty.
+const pick = (serverVal, baseVal) =>
+  String(serverVal ?? "").trim() ? String(serverVal).trim() : baseVal;
+
 export const serverToForm = (serverData, base) => {
   if (!serverData) return base;
   const priorities = String(serverData.goals?.country_priorities || "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  const serverTests = [["test1", "score1"], ["test2", "score2"], ["test3", "score3"]]
-    .map(([t, s]) => ({
-      type: serverData.other?.[t] || "",
-      score: serverData.other?.[s] || "",
-    }))
-    .filter((t) => t.type || t.score)
-    .map((t, i) => ({ id: Date.now() + i, ...t }));
+  const hasServerTests = ["test1", "test2", "test3"].some(
+    (t) => String(serverData.other?.[t] || "").trim() || String(serverData.other?.[`score${t.slice(4)}`] || "").trim()
+  );
+  const serverTests = hasServerTests
+    ? [["test1", "score1"], ["test2", "score2"], ["test3", "score3"]]
+        .map(([t, s]) => ({
+          type: serverData.other?.[t] || "",
+          score: serverData.other?.[s] || "",
+        }))
+        .filter((t) => t.type || t.score)
+        .map((t, i) => ({ id: Date.now() + i, ...t }))
+    : base.tests;
   return {
     ...base,
-    fullName: serverData.basic?.fullname || "",
-    email: serverData.basic?.email || "",
-    phone: serverData.basic?.phonenumber || "",
-    address: serverData.basic?.address || "",
-    educationLevel: serverData.academics?.education_level || "",
-    gpa: serverData.academics?.cgpa_or_percent || "",
-    gradYear: serverData.academics?.graduation_year || "",
-    destination: serverData.goals?.preferred_destination || "",
-    degreeToStudy: serverData.goals?.degree || "",
-    fieldOfStudy: serverData.goals?.field_of_study || "",
-    priority1: priorities[0] || "",
+    fullName: pick(serverData.basic?.fullname, base.fullName),
+    email: pick(serverData.basic?.email, base.email),
+    phone: pick(serverData.basic?.phonenumber, base.phone),
+    address: pick(serverData.basic?.address, base.address),
+    educationLevel: pick(serverData.academics?.education_level, base.educationLevel),
+    gpa: pick(serverData.academics?.cgpa_or_percent, base.gpa),
+    gradYear: pick(serverData.academics?.graduation_year, base.gradYear),
+    destination: pick(serverData.goals?.preferred_destination, base.destination),
+    degreeToStudy: pick(serverData.goals?.degree, base.degreeToStudy),
+    fieldOfStudy: pick(serverData.goals?.field_of_study, base.fieldOfStudy),
+    priority1: priorities[0] || base.priority1,
+    priority2: priorities[1] || base.priority2,
+    priority3: priorities[2] || base.priority3,
     tests: serverTests,
-    scholarshipPref: serverData.other?.scholarship_preference || "",
-    pswImportance: serverData.other?.post_study_work_preference || "",
+    scholarshipPref: pick(serverData.other?.scholarship_preference, base.scholarshipPref),
+    pswImportance: pick(serverData.other?.post_study_work_preference, base.pswImportance),
   };
 };
 

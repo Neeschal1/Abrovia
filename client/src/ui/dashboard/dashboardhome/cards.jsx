@@ -61,7 +61,7 @@ const Cards = () => {
 
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {CardDetails.map((card) => (
+      {CardDetails.filter((card) => card.id !== 4 || stats.profile < 100).map((card) => (
         <button
           key={card.id}
           onClick={() => navigation(`${card.navigateTo}`)}

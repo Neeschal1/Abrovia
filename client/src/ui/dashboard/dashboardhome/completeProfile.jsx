@@ -59,6 +59,9 @@ const CompleteProfile = () => {
   const progress = completion.percent;
   const complete = progress === 100;
 
+  // Fully complete profiles don't need the nudge at all.
+  if (complete) return null;
+
   return (
     <section className="w-full rounded-2xl border border-border bg-surface p-5 shadow-sm">
       <div className="flex items-start justify-between gap-4">
