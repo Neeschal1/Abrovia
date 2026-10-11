@@ -130,6 +130,16 @@ section,
   display: none;
 }
 
+/* Dashboard sidebar manual resize (desktop only): the width comes from
+   --sbw set on the layout wrapper. Min 80px, max half the viewport. */
+@media (min-width: 1024px) {
+  .sb-resizable {
+    width: var(--sbw, 16rem);
+  }
+  .sb-content {
+    margin-left: var(--sbw, 16rem);
+  }
+}
 /* Trending countries marquee */
 @keyframes abrovia-marquee {
   from {

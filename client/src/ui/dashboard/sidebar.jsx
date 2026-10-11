@@ -126,12 +126,14 @@ const Sidebar = ({
   collapsed = false,
   mobileOpen = false,
   onClose = () => {},
+  onWidthChange = () => {},
 }) => {
   const navigate = useNavigate();
   const [subscription, setSubscription] = useState(getSubscription);
   const isPro = isProUser(subscription);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
     const sync = () => setSubscription(getSubscription());
@@ -157,6 +159,32 @@ const Sidebar = ({
     navigate("/authentication");
   };
 
+  // Manual resize via the right-edge handle (desktop only). Live-updates
+  // while dragging; persists on release. Double-click resets to default.
+  const startDrag = (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const aside = e.currentTarget.parentElement;
+    const startX = e.clientX;
+    const startW = aside ? aside.getBoundingClientRect().width : 256;
+    setDragging(true);
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "ew-resize";
+    const onMove = (ev) => {
+      onWidthChange(startW + ev.clientX - startX, false);
+    };
+    const onUp = (ev) => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
+      setDragging(false);
+      onWidthChange(startW + ev.clientX - startX, true);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
+
   return (
     <>
       {/* =========================
@@ -176,22 +204,18 @@ const Sidebar = ({
       ========================= */}
       <aside
         className={`
+          sb-resizable
           fixed left-0 top-0 z-50 h-screen
           border-r border-border
           bg-surface
           shadow-xl
-          transition-all duration-200
+          ${dragging ? "" : "transition-all duration-200"}
 
           w-72
 
           lg:z-40
           lg:block
           lg:shadow-none
-          ${
-            collapsed
-              ? "lg:w-20"
-              : "lg:w-64"
-          }
 
           ${
             mobileOpen
@@ -200,6 +224,18 @@ const Sidebar = ({
           }
         `}
       >
+        {/* Drag handle — desktop only */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize sidebar"
+          title="Drag to resize (double-click to reset)"
+          onMouseDown={startDrag}
+          onDoubleClick={() => onWidthChange(256, true)}
+          className="absolute right-0 top-0 z-10 hidden h-full w-3 translate-x-1/2 cursor-ew-resize items-center justify-center lg:flex"
+        >
+          <span className="h-10 w-1 rounded-full bg-border transition-colors hover:bg-primary" />
+        </div>
         <div className="flex h-full flex-col px-4 py-5 sm:py-6">
 
           {/* =========================
