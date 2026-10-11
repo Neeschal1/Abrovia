@@ -34,7 +34,7 @@ const ServiceCard = ({ service }) => (
   <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
     <div className="relative h-40 shrink-0 overflow-hidden">
       <ServiceImage src={service.image_url} alt={service.provider_name} />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-t from-black/35 via-transparent to-transparent" />
       {service.service_tag && (
         <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold text-primary backdrop-blur-sm">
           {service.service_tag}
@@ -50,9 +50,11 @@ const ServiceCard = ({ service }) => (
     <div className="flex flex-1 flex-col p-4">
       <SubTitle text={service.provider_name} />
       {service.address && (
-        <div className="-mt-4 flex items-start gap-1">
-          <MapPin size={13} className="mt-0.5 shrink-0 text-mutedtext" />
-          <SmallDescription text={service.address} />
+        <div className="-mt-2 flex items-center gap-1">
+          <MapPin size={13} className="mt-3 shrink-0 text-mutedtext" />
+          <div className="flex -mt-2">
+            <SmallDescription text={service.address} />
+          </div>
         </div>
       )}
       {service.whatsapp_url ? (
