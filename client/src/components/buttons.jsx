@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth, googleProvider, fbProvider } from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
 import AuthUser from "../services/auth/authorize";
 import { saveToken } from "../utils/authToken";
+import { getConsent, CONSENT_CHANGED_EVENT } from "../utils/consent";
 import api from "../constants/api";
 
 export const PrimaryButton = ({ btnText, navPath, action, busy = false, disabled = false }) => {
@@ -104,9 +105,24 @@ export const BorderedButton = ({ btnText, navPath, action }) => {
 export const OauthButton = ({ btnText = "Continue with Google" }) => {
   const navigation = useNavigate();
   const [busy, setBusy] = useState(false);
+  const [consent, setConsentState] = useState(getConsent);
+
+  useEffect(() => {
+    const sync = () => setConsentState(getConsent());
+    window.addEventListener(CONSENT_CHANGED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(CONSENT_CHANGED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   const handleClick = async () => {
     if (busy) return;
+    if (!consent) {
+      alert("Please accept or reject cookies below to continue.");
+      return;
+    }
     setBusy(true);
     try {
       const response = await signInWithPopup(auth, googleProvider);

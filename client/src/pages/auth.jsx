@@ -1,5 +1,6 @@
 import ImageDetails from "../ui/auth/imageDetails";
 import Oauth from "../ui/auth/oauth";
+import CookieConsent from "../ui/auth/cookieConsent";
 
 const Continue = () => {
   return (
@@ -8,6 +9,7 @@ const Continue = () => {
         <Oauth />
         <ImageDetails />
       </div>
+      <CookieConsent />
     </main>
   );
 };
