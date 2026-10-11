@@ -3,9 +3,10 @@ import { auth } from "../../utils/firebase";
 import api from "../../constants/api";
 import { API } from "../../constants/apiEndpoints";
 import { invalidateAuthCache } from "./checkAuth";
+import { clearToken } from "../../utils/authToken";
 
 // Clears the server HttpOnly cookie session, the Firebase session,
-// and the local profile cache.
+// the stored bearer token, and the local profile cache.
 const Logout = async () => {
   try {
     await api.post(API.ACCOUNTS.LOGOUT, {}, { timeout: 60000 });
@@ -22,6 +23,7 @@ const Logout = async () => {
   } catch {
     /* storage unavailable */
   }
+  clearToken();
   invalidateAuthCache();
   return true;
 };

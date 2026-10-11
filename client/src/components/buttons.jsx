@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { auth, googleProvider, fbProvider } from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
 import AuthUser from "../services/auth/authorize";
+import { saveToken } from "../utils/authToken";
 import api from "../constants/api";
 
 export const PrimaryButton = ({ btnText, navPath, action, busy = false, disabled = false }) => {
@@ -126,14 +127,15 @@ export const OauthButton = ({ btnText = "Continue with Google" }) => {
 
       localStorage.setItem("userData", JSON.stringify(UsersOauthData));
 
-      const resp = await AuthUser(responseEmail, responseFullName)
-      if (resp === 200){
+      const { status, token } = await AuthUser(responseEmail, responseFullName)
+      if (token) saveToken(token);
+      if (status === 200){
         navigation("/dashboard")
         return
-      } else if (resp === 201) {
+      } else if (status === 201) {
         navigation("/profile-setup")
         return
-      } else if (resp === 0) {
+      } else if (status === 0) {
         alert(
           "Cannot reach the Abrovia server. Start the backend, then try again."
         );

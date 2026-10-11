@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getToken } from "../utils/authToken";
 
 const baseURL = import.meta.env.DEV
   ? import.meta.env.VITE_DEVELOPMENT_SERVER_API_URL || "http://localhost:8000/"
@@ -31,6 +32,16 @@ api.get = (url, config = {}) => {
   promise.then(settle, settle);
   return promise;
 };
+
+api.interceptors.request.use((config) => {
+  // Bearer header authenticates even where the cross-site cookie is dropped.
+  const token = getToken();
+  if (token) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
 
 api.interceptors.response.use((response) => {
     return response;

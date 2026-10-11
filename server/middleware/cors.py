@@ -26,5 +26,8 @@ def setup_cors(app):
         allow_origin_regex=r"https://.*\.vercel\.app|http://localhost:\d+|http://127\.0\.0\.1:\d+",
         allow_credentials=True,
         allow_methods=["*"],
-        allow_headers=["*"],
+        # Explicit (not "*"): browsers reject wildcard allow-headers on
+        # credentialed requests, which would break preflights carrying the
+        # Authorization bearer header used for auth.
+        allow_headers=["Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"],
     )

@@ -10,10 +10,10 @@ const AuthUser = async (eMail, fullName) => {
   try {
     const res = await api.post(API.ACCOUNTS.AUTHENTICATE_USER, data, { timeout: 60000 });
     invalidateAuthCache();
-    return res.status;
+    return { status: res.status, token: res.data?.token || "" };
   } catch (err) {
     invalidateAuthCache();
-    return err.response?.status || 0;
+    return { status: err.response?.status || 0, token: "" };
   }
 };
 
