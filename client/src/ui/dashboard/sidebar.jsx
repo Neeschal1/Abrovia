@@ -298,11 +298,11 @@ const Sidebar = ({
       title={collapsed ? `${label} — Premium${soon ? " · Coming soon" : ""}` : undefined}
       onClick={goPremium}
       className={`
-        group relative flex h-11 w-full items-center rounded-xl
+        group relative flex w-full items-center rounded-xl
         border border-transparent text-sm
         text-mutedtext transition-all duration-200
         hover:bg-primarylight hover:text-primary
-        sm:h-12 sm:text-[15px]
+        ${soon ? "h-auto py-2.5 sm:text-[15px]" : "h-11 sm:h-12 sm:text-[15px]"}
         ${collapsed
           ? "justify-center px-0"
           : "gap-3 px-3.5"
@@ -320,13 +320,12 @@ const Sidebar = ({
       />
 
       {!collapsed && (
-        <>
-          <span className="min-w-0 flex-1 truncate">
-            {label}
-          </span>
-
-          <span className="ml-auto flex shrink-0 items-center gap-1">
-            {soon ? (
+        soon ? (
+          <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+            <span className="truncate text-left">
+              {label}
+            </span>
+            <span className="flex items-center gap-1">
               <span
                 className="
                   rounded-md bg-purple-600 px-1.5 py-0.5
@@ -334,19 +333,40 @@ const Sidebar = ({
                   tracking-wide text-background
                 "
               >
-                PRO · Soon
-              </span>
-            ) : (
-              <span
-                className="
-                  rounded-md bg-purple-600 px-1.5 py-0.5
-                  text-[9px] font-semibold uppercase
-                  tracking-wide text-background
-                "
-              >
                 PRO
               </span>
-            )}
+              <span
+                className="
+                  rounded-md bg-secondary px-1.5 py-0.5
+                  text-[8px] font-semibold uppercase
+                  tracking-wide text-white
+                "
+              >
+                Soon
+              </span>
+              <LockKeyhole
+                size={12}
+                strokeWidth={2}
+                className="text-purple-600"
+              />
+            </span>
+          </span>
+        ) : (
+        <>
+          <span className="min-w-0 flex-1 truncate">
+            {label}
+          </span>
+
+          <span className="ml-auto flex shrink-0 items-center gap-1">
+            <span
+              className="
+                rounded-md bg-purple-600 px-1.5 py-0.5
+                text-[9px] font-semibold uppercase
+                tracking-wide text-background
+              "
+            >
+              PRO
+            </span>
 
             <LockKeyhole
               size={14}
@@ -355,6 +375,7 @@ const Sidebar = ({
             />
           </span>
         </>
+        )
       )}
 
       {collapsed && (
