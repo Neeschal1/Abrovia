@@ -1,4 +1,4 @@
-import { getConsent } from "./consent";
+import { getNotice } from "./notice";
 
 // Bearer token store. The login response carries the JWT; keeping a copy
 // here lets every API call authenticate via the Authorization header even
@@ -12,7 +12,7 @@ let memoryToken = "";
 
 export const saveToken = (token) => {
   if (!token) return;
-  if (getConsent() === "rejected") {
+  if (getNotice() === "rejected") {
     memoryToken = token;
     return;
   }

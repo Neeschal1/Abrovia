@@ -4,7 +4,7 @@ import { auth, googleProvider, fbProvider } from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
 import AuthUser from "../services/auth/authorize";
 import { saveToken } from "../utils/authToken";
-import { getConsent, CONSENT_CHANGED_EVENT } from "../utils/consent";
+import { getNotice, NOTICE_CHANGED_EVENT } from "../utils/notice";
 import api from "../constants/api";
 
 export const PrimaryButton = ({ btnText, navPath, action, busy = false, disabled = false }) => {
@@ -105,14 +105,14 @@ export const BorderedButton = ({ btnText, navPath, action }) => {
 export const OauthButton = ({ btnText = "Continue with Google" }) => {
   const navigation = useNavigate();
   const [busy, setBusy] = useState(false);
-  const [consent, setConsentState] = useState(getConsent);
+  const [consent, setConsentState] = useState(getNotice);
 
   useEffect(() => {
-    const sync = () => setConsentState(getConsent());
-    window.addEventListener(CONSENT_CHANGED_EVENT, sync);
+    const sync = () => setConsentState(getNotice());
+    window.addEventListener(NOTICE_CHANGED_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {
-      window.removeEventListener(CONSENT_CHANGED_EVENT, sync);
+      window.removeEventListener(NOTICE_CHANGED_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
   }, []);

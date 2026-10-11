@@ -1,21 +1,21 @@
 import { useEffect, useState } from "react";
-import { getConsent, setConsent, CONSENT_CHANGED_EVENT } from "../../utils/consent";
+import { getNotice, setNotice, NOTICE_CHANGED_EVENT } from "../../utils/notice";
 import { clearToken } from "../../utils/authToken";
 
-const CookieConsent = () => {
-  const [consent, setConsentState] = useState(getConsent);
+const Notice = () => {
+  const [notice, setNoticeState] = useState(getNotice);
 
   useEffect(() => {
-    const sync = () => setConsentState(getConsent());
-    window.addEventListener(CONSENT_CHANGED_EVENT, sync);
+    const sync = () => setNoticeState(getNotice());
+    window.addEventListener(NOTICE_CHANGED_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {
-      window.removeEventListener(CONSENT_CHANGED_EVENT, sync);
+      window.removeEventListener(NOTICE_CHANGED_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
   }, []);
 
-  if (consent) return null;
+  if (notice) return null;
 
   const choose = (value) => {
     if (value === "rejected") {
@@ -27,7 +27,7 @@ const CookieConsent = () => {
         /* storage unavailable */
       }
     }
-    setConsent(value);
+    setNotice(value);
   };
 
   return (
@@ -60,4 +60,4 @@ const CookieConsent = () => {
   );
 };
 
-export default CookieConsent;
+export default Notice;
