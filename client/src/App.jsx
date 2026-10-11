@@ -4,6 +4,10 @@ import smoothScroll from "./utils/smoothScroll";
 import { Template } from "./ui/dashboard/dashboardLayout";
 import PublicRoute from "./utils/publicRoutes";
 import ProtectedRoute from "./utils/protectedRoutes";
+// The sign-in page is bundled statically (not lazy): some content blockers
+// refuse the on-demand fetch of auth-related modules, which left visitors
+// stuck on a broken route. All other pages stay code-split.
+import Continue from "./pages/auth";
 
 // Route-level code splitting: each page becomes its own chunk loaded on
 // demand instead of one giant bundle. Falls back to the same loading look
@@ -11,7 +15,6 @@ import ProtectedRoute from "./utils/protectedRoutes";
 // duplicated "matches" route (second entry shadowed the first, so the
 // Matches page could never render) and the absolute blogs/:id path.
 const Home = lazy(() => import("./pages/home"));
-const Continue = lazy(() => import("./pages/auth"));
 const ProfileSetup = lazy(() => import("./pages/buildProfile"));
 const DashboardHome = lazy(() => import("./pages/dashboardHome"));
 const Research = lazy(() => import("./pages/research"));
