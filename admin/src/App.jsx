@@ -10,11 +10,13 @@ import Reviews from "./pages/Reviews.jsx";
 import Notifications from "./pages/Notifications.jsx";
 import Analytics from "./pages/Analytics.jsx";
 import Admins from "./pages/Admins.jsx";
+import Services from "./pages/Services.jsx";
 
 const LINKS = [
   ["Dashboard", "/"],
   ["Users", "/users"],
   ["Payments", "/payments"],
+  ["Services", "/services"],
   ["Reviews", "/reviews"],
   ["Notifications", "/notifications"],
   ["API Analytics", "/analytics"],
@@ -232,6 +234,7 @@ function Shell({ admin, onLogout }) {
             <Route path="/users" element={<Users />} />
             <Route path="/users/:id" element={<UserDetail />} />
             <Route path="/payments" element={<Payments />} />
+            <Route path="/services" element={<Services />} />
             <Route path="/reviews" element={<Reviews />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/analytics" element={<Analytics />} />

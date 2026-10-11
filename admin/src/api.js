@@ -76,5 +76,9 @@ export const fetchReceiptUrl = async (id) => {
 export const fetchAdmins = () => wrap(() => api.get("/admin/list"));
 export const createAdmin = (username, password) =>
   wrap(() => api.post("/admin/create", { username, password }));
+export const fetchServices = (params = {}) => wrap(() => api.get("/services", { params }));
+export const createService = (payload) => wrap(() => api.post("/services", payload));
+export const updateService = (id, payload) => wrap(() => api.put(`/services/${id}`, payload));
+export const deleteService = (id) => wrap(() => api.delete(`/services/${id}`));
 
 export default api;

@@ -23,6 +23,7 @@ const pageTitles = {
   "/dashboard/applications": "Applications",
   "/dashboard/documents": "Documents",
   "/dashboard/matches": "Matches",
+  "/dashboard/services": "Services",
   "/dashboard/countries": "Countries",
   "/dashboard/profile": "Profile",
   "/dashboard/notifications": "Notifications",

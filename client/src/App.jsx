@@ -31,6 +31,7 @@ const Blogs = lazy(() => import("./pages/blogs"));
 const BlogDetails = lazy(() => import("./pages/blogDetails"));
 const Matches = lazy(() => import("./pages/matches"));
 const MatchDetailsPage = lazy(() => import("./pages/matchDetails"));
+const Services = lazy(() => import("./pages/services"));
 const Community = lazy(() => import("./pages/community"));
 const UniversityDetailPage = lazy(() => import("./pages/universityDetails"));
 const Subjects = lazy(() => import("./pages/subjects"));
@@ -84,6 +85,7 @@ const App = () => {
               <Route path="subjects" element={<Subjects />} />
               <Route path="matches" element={<Matches />} />
               <Route path="matches/:id" element={<MatchDetailsPage />} />
+              <Route path="services" element={<Services />} />
               <Route path="matched-universities" element={<MatchedUniversities />} />
               <Route path="applications" element={<Applications />} />
               <Route path="documents" element={<Documents />} />

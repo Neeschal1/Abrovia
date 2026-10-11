@@ -77,10 +77,9 @@ const navItems = [
   },
   {
     label: "Services",
-    path: "/dashboard/consult-experts",
+    path: "/dashboard/services",
     icon: BriefcaseBusiness,
-    // premium: true,
-    soon: true,
+    premium: true,
   },
   // {
   //   label: "Research",
