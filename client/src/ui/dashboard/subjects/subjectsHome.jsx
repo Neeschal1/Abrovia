@@ -51,9 +51,32 @@ const SUBJECT_ICONS = {
   "natural-sciences": FlaskConical,
 };
 
+const SUBJECT_IMAGES = {
+  "computer-science":
+    "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80",
+  "data-ai":
+    "https://images.unsplash.com/photo-1555255707-c07966088b7b?auto=format&fit=crop&w=800&q=80",
+  business:
+    "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80",
+  engineering:
+    "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
+  medicine:
+    "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80",
+  law: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80",
+  "arts-design":
+    "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=800&q=80",
+  economics:
+    "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=800&q=80",
+  "social-sciences":
+    "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
+  "natural-sciences":
+    "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80",
+};
+
 const SubjectCard = ({ entry, price, onSelect }) => {
   const { subject, universities } = entry;
   const Icon = SUBJECT_ICONS[subject.id] || BookOpen;
+  const image = SUBJECT_IMAGES[subject.id];
   const countries = new Set(universities.map((u) => u.country)).size;
   const minTuition = Math.min(
     ...universities.map((u) => u.tuitionUSD).filter(Number.isFinite)
@@ -64,12 +87,24 @@ const SubjectCard = ({ entry, price, onSelect }) => {
     <button
       type="button"
       onClick={() => onSelect(subject.id)}
-      className="group flex h-full w-full cursor-pointer flex-col rounded-2xl border border-border bg-surface p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+      className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-surface text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
     >
-      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primarylight text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-        <Icon size={20} />
-      </span>
-      <h3 className="mt-3 text-[15px] font-bold text-text">{subject.name}</h3>
+      {image && (
+        <div className="relative h-32 w-full shrink-0 overflow-hidden">
+          <img
+            src={image}
+            alt={subject.name}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+          <span className="absolute bottom-2.5 left-3 flex h-9 w-9 items-center justify-center rounded-xl bg-white/90 text-primary backdrop-blur-sm transition-colors group-hover:bg-primary group-hover:text-white">
+            <Icon size={18} />
+          </span>
+        </div>
+      )}
+      <div className="flex flex-1 flex-col p-5">
+      <h3 className="text-[15px] font-bold text-text">{subject.name}</h3>
       <p className="mt-1 text-[12px] leading-5 text-mutedtext">{subject.tagline}</p>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
@@ -97,6 +132,7 @@ const SubjectCard = ({ entry, price, onSelect }) => {
         View universities
         <GoIcon size={14} className="transition-transform duration-200 group-hover:translate-x-1" />
       </span>
+      </div>
     </button>
   );
 };

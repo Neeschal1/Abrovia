@@ -139,6 +139,12 @@ section,
   .sb-content {
     margin-left: var(--sbw, 16rem);
   }
+  /* Wide sidebar squeezes the content: keep blogs and universities
+     readable at two columns instead of three/four. */
+  .sb-wide .blogs-grid,
+  .sb-wide .unis-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 /* Trending countries marquee */
 @keyframes abrovia-marquee {

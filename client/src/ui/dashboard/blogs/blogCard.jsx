@@ -7,7 +7,7 @@ import { NormalTags, SmallDescription, SubTitle } from "../../../components/comp
 const BlogCard = () => {
   const navigate = useNavigate();
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="blogs-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {BlogsData.map((blog) => (
         <article
           onClick={() => navigate(`/dashboard/blogs/${blog.id}`)}

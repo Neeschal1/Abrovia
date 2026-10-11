@@ -120,7 +120,9 @@ const Template = () => {
         onWidthChange={handleWidthChange}
       />
       <div
-        className={`sb-content min-h-screen ${resizing ? "" : "transition-[margin] duration-200"}`}
+        className={`sb-content min-h-screen ${resizing ? "" : "transition-[margin] duration-200"} ${
+          !collapsed && sidebarWidth >= 420 ? "sb-wide" : ""
+        }`}
       >
         <DashboardHeader
           collapsed={collapsed}

@@ -289,7 +289,7 @@ const Sidebar = ({
           {/* =========================
               MAIN NAVIGATION
           ========================= */}
-          <nav className="sidebar-scroll flex-1 space-y-1.5 overflow-y-auto">
+          <nav className="scrollbar-none flex-1 space-y-1.5 overflow-y-auto">
             {navItems.map(({ label, path, icon: Icon, premium, soon }) =>
   ((premium && !isPro) || soon) ? (
     <button
@@ -353,7 +353,7 @@ const Sidebar = ({
           </span>
         ) : (
         <>
-          <span className="min-w-0 flex-1 truncate">
+          <span className="min-w-0 flex-1 truncate text-left">
             {label}
           </span>
 
@@ -429,7 +429,7 @@ const Sidebar = ({
           />
 
           {!collapsed && (
-            <span className="truncate">
+            <span className="truncate text-left">
               {label}
             </span>
           )}
