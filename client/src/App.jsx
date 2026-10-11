@@ -8,6 +8,7 @@ import ProtectedRoute from "./utils/protectedRoutes";
 // refuse the on-demand fetch of auth-related modules, which left visitors
 // stuck on a broken route. All other pages stay code-split.
 import Continue from "./pages/auth";
+import Countries from "./pages/countries";
 
 // Route-level code splitting: each page becomes its own chunk loaded on
 // demand instead of one giant bundle. Falls back to the same loading look
@@ -74,6 +75,7 @@ const App = () => {
             <Route path="/dashboard" element={<Template />}>
               <Route index element={<DashboardHome />} />
               <Route path="research" element={<Research />} />
+              <Route path="countries" element={<Countries />} />
               <Route path="universities" element={<Universities />} />
               <Route path="universities/:id" element={<UniversityDetailPage />} />
               <Route path="subjects" element={<Subjects />} />

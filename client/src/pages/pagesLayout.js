@@ -11,6 +11,7 @@ import Profile from "./profile";
 import Saved from "./saved";
 import MatchedUniversities from "./matchedUni";
 import Settings from "./settings";
+import Countries from "./countries";
 import Blogs from "./blogs";
 import BlogDetails from "./blogDetails";
 import Matches from "./matches";
@@ -25,6 +26,7 @@ import About from "./about";
 export {
   Home,
   Continue,
+  Countries,
   ProfileSetup,
   About,
   DashboardHome,

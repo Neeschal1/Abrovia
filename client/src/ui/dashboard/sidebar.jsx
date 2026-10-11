@@ -42,7 +42,7 @@ const navItems = [
   },
   {
     label: "Countries",
-    path: "/dashboard",
+    path: "/dashboard/countries",
     icon: LocateIcon,
   },
   {
