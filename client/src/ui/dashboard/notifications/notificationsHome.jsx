@@ -179,15 +179,14 @@ const NotificationsHome = () => {
   }
 
   return (
-    <section className="mx-auto flex w-full flex-col gap-5 lg:w-[80%]">
+    <section className="mx-auto flex w-full flex-col gap-5">
       <div className="flex flex-col items-start gap-2">
-        <Tags tagText="Notifications" />
         <div className="flex flex-wrap items-center gap-2">
           <Title text="Your" />
           <span className="text-2xl font-bold text-primary">Alerts :)</span>
         </div>
-        <div className="w-full lg:w-[80%]">
-          <Description text="Deadlines, activation status and nudges — generated live from your saved list, profile and preferences." />
+        <div className="w-full lg:w-full -mt-6">
+          <SmallDescription text="Deadlines, activation status and nudges — generated live from your saved list, profile and preferences." />
         </div>
       </div>
 

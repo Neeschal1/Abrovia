@@ -322,13 +322,12 @@ const SubjectsHome = () => {
   return (
     <section className="w-full">
       <div className="flex flex-col items-start gap-2">
-        <Tags tagText="Subjects" />
         <div className="flex flex-wrap items-center gap-2">
           <Title text="Pick Your" />
           <span className="text-2xl font-bold text-primary">Subject :)</span>
         </div>
-        <div className="w-full lg:w-[80%]">
-          <Description text="Browse the world's most pursued subjects and see the best universities teaching each one — ranked by rating, priced in your chosen currency." />
+        <div className="w-full lg:w-full -mt-6">
+          <SmallDescription text="Browse the world's most pursued subjects and see the best universities teaching each one — ranked by rating, priced in your chosen currency." />
         </div>
       </div>
 

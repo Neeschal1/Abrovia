@@ -1,5 +1,8 @@
 import { useNavigate } from "react-router-dom";
-import { CountriesDetail, FALLBACK_COUNTRY_IMAGE } from "../../../constants/countriesDetail";
+import {
+  CountriesDetail,
+  FALLBACK_COUNTRY_IMAGE,
+} from "../../../constants/countriesDetail";
 import {
   Description,
   PrimaryButton,
@@ -45,10 +48,18 @@ const CountryCard = ({ country }) => {
         </div>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-mutedtext">
           <span>
-            Avg tuition <strong className="text-text">${country.facts.avgTuitionUSD.toLocaleString()}</strong>/yr
+            Avg tuition{" "}
+            <strong className="text-text">
+              ${country.facts.avgTuitionUSD.toLocaleString()}
+            </strong>
+            /yr
           </span>
           <span>
-            Living <strong className="text-text">${country.facts.avgLivingUSD.toLocaleString()}</strong>/yr
+            Living{" "}
+            <strong className="text-text">
+              ${country.facts.avgLivingUSD.toLocaleString()}
+            </strong>
+            /yr
           </span>
         </div>
         <div className="mt-4">
@@ -66,13 +77,14 @@ const CountriesHome = () => {
   return (
     <section className="w-full">
       <div className="flex flex-col items-start gap-2">
-        <Tags tagText="Countries" />
         <div className="flex flex-wrap items-center gap-2">
           <Title text="Research Your" />
-          <span className="text-2xl font-bold text-primary">Destination :)</span>
+          <span className="text-2xl font-bold text-primary">
+            Destination :)
+          </span>
         </div>
-        <div className="w-full lg:w-[80%]">
-          <Description text="Compare the world's top study-abroad destinations — costs, work rights, pros and cons — then dive into the full guide for each country." />
+        <div className="w-full lg:w-full -mt-6">
+          <SmallDescription text="Compare the world's top study-abroad destinations — costs, work rights, pros and cons — then dive into the full guide for each country." />
         </div>
       </div>
 

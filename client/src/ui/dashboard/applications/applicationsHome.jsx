@@ -212,13 +212,12 @@ const ApplicationsHome = () => {
   return (
     <section className="w-full">
       <div className="flex flex-col items-start gap-2">
-        <Tags tagText="Applications" />
         <div className="flex flex-wrap items-center gap-2">
           <Title text="Apply to Your" />
           <span className="text-2xl font-bold text-primary">Dream School :)</span>
         </div>
-        <div className="w-full lg:w-[80%]">
-          <Description text="Every university below carries its official application portal link. Hit Apply Now to open the portal, then mark it Applied to track your progress." />
+        <div className="w-full lg:w-full -mt-6">
+          <SmallDescription text="Every university below carries its official application portal link. Hit Apply Now to open the portal, then mark it Applied to track your progress." />
         </div>
       </div>
 

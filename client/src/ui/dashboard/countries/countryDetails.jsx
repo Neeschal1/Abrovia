@@ -59,11 +59,11 @@ const CountryDetails = () => {
             alt={`${country.name} photo ${activeImg + 1}`}
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/55 via-transparent to-transparent" />
           <div className="absolute bottom-4 left-4 right-4 sm:left-6">
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               <Tags tagText={`${country.flag} ${country.name}`} />
-            </div>
+            </div> */}
             <h1 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
               Study in {country.name}
             </h1>
@@ -92,8 +92,8 @@ const CountryDetails = () => {
       {/* Overview */}
       <div className="mt-5 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
         <Title text="Overview" />
-        <div className="mt-1">
-          <Description text={country.overview} />
+        <div className="-mt-4">
+          <SmallDescription text={country.overview} />
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
           <span className="text-[13px] text-mutedtext">

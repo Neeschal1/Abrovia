@@ -387,7 +387,7 @@ const ProfileHome = () => {
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="h-44 animate-pulse rounded-2xl border border-border bg-surface"
+            className="h-44 w-full animate-pulse rounded-2xl border border-border bg-surface"
           />
         ))}
         <p className="text-center text-[12px] text-mutedtext">

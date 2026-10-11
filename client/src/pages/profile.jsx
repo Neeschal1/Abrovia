@@ -9,14 +9,14 @@ const Profile = () => {
   return (
     <div className="min-h-screen w-full bg-background px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto w-full">
-        <button
+        {/* <button
           type="button"
           onClick={() => navigate(-1)}
           className="mb-5 flex cursor-pointer items-center gap-1.5 text-xs font-medium text-mutedtext transition hover:text-primary"
         >
           <ArrowLeft size={15} />
           <Description text="Back to Dashboard" />
-        </button>
+        </button> */}
         <ProfileHome />
       </div>
     </div>
