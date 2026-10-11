@@ -14,6 +14,7 @@ from routes.review import reviewrouter
 from routes.notification import notificationrouter
 from routes.universities import university
 from routes.admin import adminrouter, seed_initial_admin
+from routes.services import servicesrouter
 from middleware.analytics_middleware import AnalyticsMiddleware
 from core.database import Base, engine
 from env_config import Config
@@ -21,6 +22,7 @@ from middleware.auth import get_user_id
 # Imported for side effect: registers the table so create_all creates it.
 from models.profiledesc import ProfileDescription  # noqa: F401
 from models.revocation import RevokedToken  # noqa: F401
+from models.services import Service  # noqa: F401
 
 document, redocument, openapiurl = None, None, None
 # Browsers only send cookies cross-site when SameSite=None + Secure are set,
@@ -72,6 +74,7 @@ app.include_router(savedrouter)
 app.include_router(reviewrouter)
 app.include_router(notificationrouter)
 app.include_router(adminrouter)
+app.include_router(servicesrouter)
 
 os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads", "receipts"), exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads")), name="uploads")
