@@ -22,6 +22,7 @@ import TermsAndConditions from "./TermsAndConditions";
 import HowAbroviaWorks from "./howAbroviaWorks";
 import Policies from "./privacy";
 import About from "./about";
+import Services from './services'
 
 export {
   Home,
@@ -44,6 +45,7 @@ export {
   Settings,
   Blogs,
   BlogDetails,
+  Services,
   Matches,
   Community,
   UniversityDetailPage,

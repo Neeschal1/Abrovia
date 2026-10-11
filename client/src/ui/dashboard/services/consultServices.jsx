@@ -81,8 +81,8 @@ const LockedServices = () => {
         Consultants are <span className="text-purple-700">Pro-only</span>
       </h2>
       <p className="relative mx-auto mt-2 max-w-xl text-[13px] leading-6 text-mutedtext">
-        Pro members can browse verified consultants and message them directly
-        on WhatsApp.
+        Pro members can browse verified consultants and message them directly on
+        WhatsApp.
       </p>
       <div className="relative mt-5 flex flex-wrap justify-center gap-2">
         <button
@@ -132,13 +132,12 @@ const ConsultServices = () => {
   return (
     <section className="w-full">
       <div className="flex flex-col items-start gap-2">
-        <Tags tagText="Services · Pro" />
         <div className="flex flex-wrap items-center gap-2">
           <Title text="Consult Our" />
           <span className="text-2xl font-bold text-primary">Experts :)</span>
         </div>
-        <div className="w-full lg:w-[80%]">
-          <Description text="Verified consultants for visas, applications and guidance — message them directly." />
+        <div className="w-full lg:w-full -mt-6">
+          <SmallDescription text="Verified consultants for visas, applications and guidance — message them directly." />
         </div>
       </div>
 
