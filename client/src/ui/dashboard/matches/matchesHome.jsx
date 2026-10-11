@@ -118,6 +118,8 @@ const UpgradeWall = () => {
 const MatchesHome = () => {
   const [subscription, setSubscription] = useState(getSubscription);
   const [results, setResults] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [stretched, setStretched] = useState(false);
 
   useEffect(() => {
     const syncSub = () => setSubscription(getSubscription());
@@ -137,7 +139,14 @@ const MatchesHome = () => {
     let active = true;
     setResults(null);
     getMatches().then(({ status, data }) => {
-      if (active) setResults(status === 200 ? data?.data || [] : []);
+      if (!active) return;
+      if (status === 200) {
+        setResults(data?.data || []);
+        setStretched(Boolean(data?.stretched));
+        setNotice(data?.stretched ? data?.message || "" : "");
+      } else {
+        setResults([]);
+      }
     });
     return () => {
       active = false;
@@ -209,6 +218,12 @@ const MatchesHome = () => {
           <Description text="Ranked by profile-to-university similarity — complete details included." />
         </div>
       </div>
+
+      {stretched && results !== null && results.length > 0 && (
+        <div className="mt-4 rounded-2xl border border-secondary/40 bg-secondary/10 p-4">
+          <p className="text-[13px] leading-6 text-text">{notice}</p>
+        </div>
+      )}
 
       {results === null ? (
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

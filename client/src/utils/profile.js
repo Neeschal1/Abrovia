@@ -85,6 +85,8 @@ export const EMPTY_PROFILE = {
   scholarshipPref: "",
   intake: "",
   passport: "",
+  // Display-only (not counted in completion): never persisted as pswImportance.
+  weather: "",
 };
 
 // Fields that count toward completion (tests = at least one complete row).

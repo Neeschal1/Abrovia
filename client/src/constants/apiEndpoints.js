@@ -10,6 +10,11 @@ export const API = {
         UPDATE: "/profile/update-profile",
         DELETE: "/profile/delete-profile",
     },
+    UNI: {
+        ALL: "/uni-details/usa-uni/",
+        ONE: (index) => `/uni-details/usa-uni/${index}`,
+        MATCHES: "/uni-details/matches",
+    },
     PAYMENTS: {
         SUBMIT: "/payments/submit",
         STATUS: "/payments/my-status",

@@ -1,25 +1,8 @@
 // Shared helpers for the Matches section: server CSV records carry
-// placeholder example.com images, so cards and details use this verified
+// placeholder example.com images, so cards and details use the verified
 // high-quality pool (by university index) with an onError safety net.
-
-const IMG = (id) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`;
-
-export const MATCH_IMAGES = [
-  IMG("photo-1562774053-701939374585"),
-  IMG("photo-1541339907198-e08756dedf3f"),
-  IMG("photo-1498243691581-b145c3f54a5a"),
-  IMG("photo-1523240795612-9a054b0db644"),
-  IMG("photo-1481627834876-b7833e8f5570"),
-  IMG("photo-1497633762265-9d179a990aa6"),
-  IMG("photo-1577896851231-70ef18881754"),
-  IMG("photo-1449824913935-59a10b8d2000"),
-];
-
-export const FALLBACK_MATCH_IMAGE = MATCH_IMAGES[0];
-
-export const matchImageFor = (index) =>
-  MATCH_IMAGES[(Number(index) || 0) % MATCH_IMAGES.length];
+export { MATCH_IMAGES, FALLBACK_MATCH_IMAGE, matchImageFor } from "../../../constants/universityImages";
+import { FALLBACK_MATCH_IMAGE } from "../../../constants/universityImages";
 
 export const MatchImage = ({ src, alt, className }) => (
   <img
@@ -42,12 +25,21 @@ const asText = (v) => {
   return String(v);
 };
 
-const asList = (v) => {
-  if (Array.isArray(v)) {
-    const flat = Array.isArray(v[0]) ? v[0] : v;
-    return flat.map((x) => (typeof x === "object" ? JSON.stringify(x) : String(x))).filter(Boolean);
+// Recursively flatten the CSV's mixed dict/list/string cells into plain
+// readable lines, so no [object Object] ever reaches the screen.
+export const flatLines = (v) => {
+  if (v === null || v === undefined) return [];
+  if (Array.isArray(v)) return v.flatMap((x) => flatLines(x));
+  if (typeof v === "object") {
+    return Object.entries(v).flatMap(([k, val]) => {
+      const inner = flatLines(val);
+      if (inner.length === 0) return [];
+      if (inner.length === 1) return [`${k}: ${inner[0]}`];
+      return [`${k}:`, ...inner.map((line) => `  ${line}`)];
+    });
   }
-  return v ? [String(v)] : [];
+  const s = String(v).trim();
+  return s ? [s] : [];
 };
 
 // Server record shape: { USA: [[{university_courses_details}, {expenses_details},
@@ -69,20 +61,20 @@ export const readMatchRecord = (rec) => {
   return {
     name: courses.university_name || "University",
     location: courses.location || "",
-    courses: asList(courses.available_courses),
-    duration: asList(courses.program_duration),
-    tuition: asList(courses.tuition_fees),
+    courses: flatLines(courses.available_courses),
+    duration: flatLines(courses.program_duration),
+    tuition: flatLines(courses.tuition_fees),
     living: asText(expenses.estimated_living_expenses),
-    admission: asList(enroll.admission_requirements),
-    gpa: enroll.academic_or_gpa_requirements || null,
-    language: enroll.language_requirements || null,
-    tests: asList(enroll.required_tests),
-    documents: asList(enroll.application_requirements_and_documents),
-    deadlines: asList(enroll.application_deadlines_and_intakes),
-    fees: asList(enroll.application_fees),
-    scholarships: asList(info.scholarships_and_aids),
-    opportunities: asList(info.opportunities),
-    housing: asList(info.housing_and_accomodation),
+    admission: flatLines(enroll.admission_requirements),
+    gpa: flatLines(enroll.academic_or_gpa_requirements),
+    language: flatLines(enroll.language_requirements),
+    tests: flatLines(enroll.required_tests),
+    documents: flatLines(enroll.application_requirements_and_documents),
+    deadlines: flatLines(enroll.application_deadlines_and_intakes),
+    fees: flatLines(enroll.application_fees),
+    scholarships: flatLines(info.scholarships_and_aids),
+    opportunities: flatLines(info.opportunities),
+    housing: flatLines(info.housing_and_accomodation),
     link: info.redirect_link || "",
   };
 };

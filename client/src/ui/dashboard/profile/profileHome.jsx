@@ -694,14 +694,14 @@ const ProfileHome = () => {
         />
         <Select
           label="Post-study work importance *"
-          value={profile.level}
+          value={profile.pswImportance}
           onChange={set("pswImportance")}
           options={PSW_LEVELS}
         />
         <Select
-          label="Favourable Weather *"
-          value={profile.level}
-          onChange={set("pswImportance")}
+          label="Favourable Weather"
+          value={profile.weather}
+          onChange={set("weather")}
           options={WEATHER}
         />
         <div className="sm:col-span-2 rounded-xl bg-background p-4">

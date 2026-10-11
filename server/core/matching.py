@@ -227,6 +227,30 @@ def _long_tokens(text) -> list:
     return [t for t in tokenize(text) if len(t) > 3]
 
 
+# Degree abbreviations mean the same thing ("MS" vs "Master's") but never
+# match as raw tokens — normalize both sides before comparing.
+DEGREE_SYNONYMS = {
+    "master": "masters",
+    "masters": "masters",
+    "ms": "masters",
+    "ma": "masters",
+    "msc": "masters",
+    "meng": "masters",
+    "bachelor": "bachelors",
+    "bachelors": "bachelors",
+    "bs": "bachelors",
+    "ba": "bachelors",
+    "bsc": "bachelors",
+    "beng": "bachelors",
+    "phd": "phd",
+    "mba": "mba",
+}
+
+
+def _norm_degree_token(token: str) -> str:
+    return DEGREE_SYNONYMS.get(token, token)
+
+
 def _gpa_to_4scale(value) -> float:
     gpa = _num(value)
     if gpa > 10:
@@ -246,11 +270,11 @@ def _slot_destination(want: str, hay: str) -> float:
 
 
 def _slot_field(want: str, hay: str) -> float:
-    tokens = _long_tokens(want)
+    tokens = [_norm_degree_token(t) for t in _long_tokens(want)]
     if not tokens:
         return 50.0
-    hay = (hay or "").lower()
-    hits = [t for t in tokens if t in hay]
+    hay_tokens = {_norm_degree_token(t) for t in tokenize(hay or "")}
+    hits = [t for t in tokens if t in hay_tokens or t in (hay or "").lower()]
     if not hits:
         return 10.0
     return round(100.0 * len(hits) / len(tokens), 1)

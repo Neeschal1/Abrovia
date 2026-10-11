@@ -83,6 +83,9 @@ try:
         _conn.execute(_sa_text('ALTER TABLE "Payments" ADD COLUMN IF NOT EXISTS receipt_mime VARCHAR(50)'))
         _conn.execute(_sa_text('ALTER TABLE "Payments" ADD COLUMN IF NOT EXISTS expires_at TIMESTAMP'))
         _conn.execute(_sa_text('ALTER TABLE "OthersDetail" ADD COLUMN IF NOT EXISTS budget VARCHAR(20)'))
+        # Legacy type fix: phonenumber was created as INTEGER, which rejects
+        # real 10-digit numbers (out of int4 range) and crashed profile saves.
+        _conn.execute(_sa_text('ALTER TABLE "BasicInfo" ALTER COLUMN phonenumber TYPE VARCHAR(50) USING phonenumber::text'))
 except Exception:
     pass
 

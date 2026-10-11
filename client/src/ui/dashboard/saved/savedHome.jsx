@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
 import { usePrices } from "../../../utils/currency";
+import { fetchUniversities } from "../../../services/universities/universityCatalog";
 import { useTheme } from "../../../utils/theme";
 import {
   PREMIUM_PRICE_NPR,
@@ -420,7 +421,45 @@ const SavedUniversitiesSection = ({
   priceText,
 }) => {
   const navigate = useNavigate();
-  const saved = UniversityDataStatic.filter((u) => savedIds.includes(u.id));
+  const [catalog, setCatalog] = useState([]);
+  const [catalogReady, setCatalogReady] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchUniversities().then((rows) => {
+      if (active) {
+        setCatalog(rows);
+        setCatalogReady(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Server catalog first (csv-N ids), static array only for legacy numeric saves.
+  const byId = useMemo(() => {
+    const map = new Map();
+    catalog.forEach((u) => map.set(String(u.id), u));
+    UniversityDataStatic.forEach((u) => {
+      if (!map.has(String(u.id))) map.set(String(u.id), u);
+    });
+    return map;
+  }, [catalog]);
+  const saved = savedIds.map((id) => byId.get(String(id))).filter(Boolean);
+
+  if (!catalogReady && savedIds.length > 0) {
+    return (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {[1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="h-72 animate-pulse rounded-2xl border border-border bg-surface"
+          />
+        ))}
+      </div>
+    );
+  }
 
   if (saved.length === 0) {
     return (
@@ -532,15 +571,16 @@ const SavedHome = () => {
     window.addEventListener(SUBSCRIPTION_CHANGED_EVENT, syncSub);
     window.addEventListener("storage", syncSub);
     refreshSubscription();
-    // Merge server favourites once — union with local hearts.
+    // Merge server favourites once — union with local hearts (string ids,
+    // so both csv-N and legacy numeric ids sync across devices).
     const merge = async () => {
       const { status, data } = await listSavedUniversities();
       if (status !== 200) return;
       const rows = data?.data || [];
       primeRowIdCache(rows);
       const serverIds = rows
-        .map((r) => Number(r.university_id))
-        .filter((n) => Number.isFinite(n) && n > 0);
+        .map((r) => String(r.university_id || ""))
+        .filter((s) => s.length > 0);
       if (serverIds.length === 0) return;
       const local = getSavedUniversityIds();
       const merged = [...new Set([...local, ...serverIds])];
@@ -560,11 +600,14 @@ const SavedHome = () => {
     };
   }, []);
 
-  const handleToggleSave = (id) => {
+  const handleToggleSave = async (id) => {
     const next = toggleSaveUniversity(id);
     setSavedIds(next);
-    if (next.includes(Number(id))) {
-      const u = UniversityDataStatic.find((item) => item.id === Number(id));
+    if (next.includes(String(id))) {
+      const rows = await fetchUniversities();
+      const u =
+        rows.find((item) => String(item.id) === String(id)) ||
+        UniversityDataStatic.find((item) => String(item.id) === String(id));
       if (u) {
         saveUniversity({
           university_id: String(u.id),

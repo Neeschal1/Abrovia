@@ -13,6 +13,7 @@ import {
   Search,
 } from "lucide-react";
 import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
+import { fetchUniversities } from "../../../services/universities/universityCatalog";
 import {
   BorderedButton,
   Description,
@@ -73,10 +74,12 @@ const ApplicationRow = ({ university, saved, applied, price, priceText, onToggle
           className="cursor-pointer"
         >
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="flex items-center gap-1 text-[10px] font-semibold text-success">
-              <BadgeCheck size={11} />
-              {university.matchScore}% Match
-            </span>
+            {university.matchScore !== null && university.matchScore !== undefined && (
+              <span className="flex items-center gap-1 text-[10px] font-semibold text-success">
+                <BadgeCheck size={11} />
+                {university.matchScore}% Match
+              </span>
+            )}
             {applied && (
               <span className="flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
                 <CircleCheck size={11} />
@@ -172,6 +175,10 @@ const ApplicationsHome = () => {
   };
   const [savedIds, setSavedIds] = useState(getSavedUniversityIds());
   const [appliedIds, setAppliedIds] = useState(getAppliedUniversityIds());
+  // Server catalog first; static array only fills legacy numeric saves and
+  // de-dupes by name so catalog universities don't appear twice.
+  const [pool, setPool] = useState([]);
+  const [poolReady, setPoolReady] = useState(false);
 
   useEffect(() => {
     const syncSaved = () => setSavedIds(getSavedUniversityIds());
@@ -180,7 +187,18 @@ const ApplicationsHome = () => {
     window.addEventListener("applied-universities-changed", syncApplied);
     window.addEventListener("storage", syncSaved);
     window.addEventListener("storage", syncApplied);
+    let active = true;
+    fetchUniversities().then((rows) => {
+      if (!active) return;
+      const names = new Set(rows.map((u) => String(u.name || "").toLowerCase()));
+      setPool([
+        ...rows,
+        ...UniversityDataStatic.filter((u) => !names.has(String(u.name || "").toLowerCase())),
+      ]);
+      setPoolReady(true);
+    });
     return () => {
+      active = false;
       window.removeEventListener("saved-universities-changed", syncSaved);
       window.removeEventListener("applied-universities-changed", syncApplied);
       window.removeEventListener("storage", syncSaved);
@@ -190,9 +208,9 @@ const ApplicationsHome = () => {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return UniversityDataStatic.filter((u) => {
-      if (tab === "saved" && !savedIds.includes(u.id)) return false;
-      if (tab === "applied" && !appliedIds.includes(u.id)) return false;
+    return pool.filter((u) => {
+      if (tab === "saved" && !savedIds.includes(String(u.id))) return false;
+      if (tab === "applied" && !appliedIds.includes(String(u.id))) return false;
       if (
         q &&
         ![u.name, u.location, u.city, u.country, ...(u.programs || [])]
@@ -203,7 +221,7 @@ const ApplicationsHome = () => {
         return false;
       return true;
     });
-  }, [query, tab, savedIds, appliedIds]);
+  }, [pool, query, tab, savedIds, appliedIds]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -258,7 +276,16 @@ const ApplicationsHome = () => {
         />
       </label>
 
-      {pageItems.length === 0 ? (
+      {!poolReady ? (
+        <div className="mt-5 flex flex-col gap-3">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-28 animate-pulse rounded-2xl border border-border bg-surface"
+            />
+          ))}
+        </div>
+      ) : pageItems.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface p-10 text-center">
           <SubTitle text={`No ${tab} universities yet`} />
           <SmallDescription
@@ -278,8 +305,8 @@ const ApplicationsHome = () => {
             <ApplicationRow
               key={university.id}
               university={university}
-              saved={savedIds.includes(university.id)}
-              applied={appliedIds.includes(university.id)}
+              saved={savedIds.includes(String(university.id))}
+              applied={appliedIds.includes(String(university.id))}
               price={price}
               priceText={priceText}
               onToggleSave={(id) => setSavedIds(toggleSaveUniversity(id))}

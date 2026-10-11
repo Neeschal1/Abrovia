@@ -13,7 +13,8 @@ import {
   SlidersHorizontal,
   Wallet,
 } from "lucide-react";
-import { UniversityDataStatic } from "../../../constants/UniversityDataStatic";
+import { usePrices } from "../../../utils/currency";
+import { usePreferences } from "../../../utils/preferences";
 import {
   BorderedButton,
   NormalTags,
@@ -22,12 +23,11 @@ import {
   SubTitle,
   Title,
 } from "../../../components/componentsLayout";
+import { fetchUniversities } from "../../../services/universities/universityCatalog";
 import {
   getSavedUniversityIds,
   toggleSaveUniversity,
 } from "../../../utils/savedUniversities";
-import { usePrices } from "../../../utils/currency";
-import { usePreferences } from "../../../utils/preferences";
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
 export const LearningCornerUniversityCard = ({ university, saved, onToggleSave, onOpen, price, priceText }) => (
@@ -46,10 +46,12 @@ export const LearningCornerUniversityCard = ({ university, saved, onToggleSave, 
         {university.countryFlag} {university.country}
       </span>
       <div className="absolute right-3 top-3 flex items-center gap-1.5">
-        <span className="flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-success backdrop-blur-sm">
-          <BadgeCheck size={11} />
-          {university.matchScore}%
-        </span>
+        {university.matchScore !== null && university.matchScore !== undefined && (
+          <span className="flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-success backdrop-blur-sm">
+            <BadgeCheck size={11} />
+            {university.matchScore}%
+          </span>
+        )}
         <button
           type="button"
           aria-label={saved ? "Remove from saved" : "Save university"}
@@ -188,6 +190,10 @@ const UniversityCard = () => {
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(prefs.explorePerPage);
   const [savedIds, setSavedIds] = useState(getSavedUniversityIds());
+  // Server catalog (CSV) replaces the old static array; everything below
+  // (filters, sort, pagination, cards) works unchanged on adapted records.
+  const [catalog, setCatalog] = useState([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
 
   // Reset to first page from the event that changed a filter (no effect needed).
   const bindFilter = (setter) => (v) => {
@@ -214,32 +220,40 @@ const UniversityCard = () => {
     const sync = () => setSavedIds(getSavedUniversityIds());
     window.addEventListener("saved-universities-changed", sync);
     window.addEventListener("storage", sync);
+    let active = true;
+    fetchUniversities().then((rows) => {
+      if (active) {
+        setCatalog(rows);
+        setCatalogLoading(false);
+      }
+    });
     return () => {
+      active = false;
       window.removeEventListener("saved-universities-changed", sync);
       window.removeEventListener("storage", sync);
     };
   }, []);
 
   const countries = useMemo(
-    () => [...new Set(UniversityDataStatic.map((u) => u.country))].sort(),
-    []
+    () => [...new Set(catalog.map((u) => u.country))].sort(),
+    [catalog]
   );
   const cities = useMemo(() => {
-    const pool = UniversityDataStatic.filter((u) => !country || u.country === country);
+    const pool = catalog.filter((u) => !country || u.country === country);
     return [...new Set(pool.map((u) => u.city).filter(Boolean))].sort();
-  }, [country]);
+  }, [catalog, country]);
   const domains = useMemo(
-    () => [...new Set(UniversityDataStatic.flatMap((u) => u.domains || []))].sort(),
-    []
+    () => [...new Set(catalog.flatMap((u) => u.domains || []))].sort(),
+    [catalog]
   );
   const languages = useMemo(
-    () => [...new Set(UniversityDataStatic.flatMap((u) => u.teachingLanguages || ["English"]))].sort(),
-    []
+    () => [...new Set(catalog.flatMap((u) => u.teachingLanguages || ["English"]))].sort(),
+    [catalog]
   );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    let list = UniversityDataStatic.filter((u) => {
+    let list = catalog.filter((u) => {
       if (country && u.country !== country) return false;
       if (city && u.city !== city) return false;
       if (domain && !(u.domains || []).includes(domain)) return false;
@@ -261,7 +275,7 @@ const UniversityCard = () => {
       return (b.matchScore ?? 0) - (a.matchScore ?? 0);
     });
     return list;
-  }, [query, country, city, domain, language, budget, sort]);
+  }, [catalog, query, country, city, domain, language, budget, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const safePage = Math.min(page, totalPages);
@@ -298,7 +312,7 @@ const UniversityCard = () => {
         </div>
         <div className="w-full lg:w-full -mt-6">
           <SmallDescription
-            text={`Browse ${UniversityDataStatic.length} handpicked universities across the globe. Every fee is shown in USD with Nepali Rupees. Tap a card for full admission, cost and visa details.`}
+            text={`Browse ${catalog.length} universities from the live catalog. Every fee is shown in USD with Nepali Rupees. Tap a card for full admission, cost and visa details.`}
           />
         </div>
       </div>
@@ -390,7 +404,16 @@ const UniversityCard = () => {
         </div>
       </div>
 
-      {pageItems.length === 0 ? (
+      {catalogLoading ? (
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="h-80 animate-pulse rounded-2xl border border-border bg-surface"
+            />
+          ))}
+        </div>
+      ) : pageItems.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-border bg-surface p-8 text-center">
           <SmallDescription text="No universities match these filters. Try widening the budget or resetting." />
           <div className="mt-4 flex justify-center">

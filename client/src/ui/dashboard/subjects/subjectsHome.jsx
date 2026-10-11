@@ -279,7 +279,7 @@ const SubjectsHome = () => {
               <LearningCornerUniversityCard
                 key={university.id}
                 university={university}
-                saved={savedIds.includes(university.id)}
+                saved={savedIds.includes(String(university.id))}
                 onToggleSave={(id) => setSavedIds(toggleSaveUniversity(id))}
                 onOpen={() => navigate(`/dashboard/universities/${university.id}`)}
                 price={price}

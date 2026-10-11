@@ -135,6 +135,18 @@ def get_usa_universities(
     )
 
 
+@university.get("/usa-uni/{index}", status_code=status.HTTP_200_OK)
+def get_usa_university(index: int):
+    # Stable-enough detail address: the CSV position. Clients use "csv-{index}".
+    if index < 0 or index >= len(_UNIVERSITY_DATA):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="University not found.")
+    return JSONResponse(
+        status_code=status.HTTP_200_OK,
+        content={"message": "University retrieved.", "data": _UNIVERSITY_DATA[index], "index": index, "total": len(_UNIVERSITY_DATA)},
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
 @university.get("/matches", status_code=status.HTTP_200_OK)
 def match_universities(db: db_dependencies, request: Request):
     """Profile-to-university similarity for the Matches section.
@@ -161,12 +173,35 @@ def match_universities(db: db_dependencies, request: Request):
         return {"message": "Complete your profile for matches.", "data": [], "count": 0}
 
     prof = serialize_profile(db, profile)
+    academics = prof.get("academics") or {}
+    goals = prof.get("goals") or {}
+    other = prof.get("other") or {}
+    has_signal = any(
+        [
+            academics.get("education_level"),
+            academics.get("cgpa_or_percent"),
+            goals.get("preferred_destination"),
+            goals.get("degree"),
+            goals.get("field_of_study"),
+            goals.get("country_priorities"),
+            other.get("budget"),
+            other.get("test1"),
+            other.get("test2"),
+            other.get("test3"),
+        ]
+    )
+    if not has_signal:
+        return {
+            "message": "Save your profile first — matches need your goals, GPA, tests or budget.",
+            "threshold": SLOT_THRESHOLD,
+            "stretched": False,
+            "count": 0,
+            "data": [],
+        }
     vec = profile_vector(profile.id, text)
     scored = []
     for idx, record in enumerate(_UNIVERSITY_DATA):
         fit = compute_fit(prof.get("academics") or {}, prof.get("goals") or {}, prof.get("other") or {}, record)
-        if fit["total"] < SLOT_THRESHOLD:
-            continue
         sem = 0.0
         try:
             sem = cosine(vec, STORE["universities"][idx])
@@ -174,10 +209,25 @@ def match_universities(db: db_dependencies, request: Request):
             pass
         scored.append((idx, fit, sem))
     scored.sort(key=lambda kv: (kv[1]["total"], kv[2]), reverse=True)
+
+    strong = [s for s in scored if s[1]["total"] >= SLOT_THRESHOLD]
+    if strong:
+        picked, stretched, message = strong, False, "Matches retrieved."
+    else:
+        # Honest fallback: nothing clears the 80 bar (e.g. a non-USA goal
+        # against this USA-only catalog), so show the closest fits above 50
+        # and say so — instead of an empty screen hiding real scores.
+        picked = [s for s in scored if s[1]["total"] >= 50]
+        stretched = True
+        message = (
+            "No university clears the 80 bar for this profile — "
+            "showing the closest fits instead."
+        )
     return {
-        "message": "Matches retrieved.",
+        "message": message,
         "threshold": SLOT_THRESHOLD,
-        "count": len(scored),
+        "stretched": stretched,
+        "count": len(picked),
         "data": [
             {
                 "similarity_percent": fit["total"],
@@ -186,6 +236,6 @@ def match_universities(db: db_dependencies, request: Request):
                 "index": idx,
                 "university": _UNIVERSITY_DATA[idx],
             }
-            for idx, fit, sem in scored
+            for idx, fit, sem in picked
         ],
     }
