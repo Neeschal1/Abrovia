@@ -35,7 +35,7 @@ const Notice = () => {
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 rounded-2xl border border-border bg-surface p-4 shadow-lg sm:flex-row sm:items-center sm:p-5">
         <p className="flex-1 text-[12px] leading-6 text-mutedtext sm:text-[13px]">
           <span className="font-semibold text-text">Cookies & sign-in. </span>
-          Abrovia uses cookies and local storage to keep you signed in and remember
+          Abrovia uses cookies to keep you signed in and remember
           your preferences. Accept for the full experience, or reject to use a
           tab-only session with nothing saved on this device.
         </p>

@@ -22,18 +22,28 @@ import {
   BookOpen,
   Video,
   Award,
+  LocateIcon,
 } from "lucide-react";
 
 import PNGlogo from "../../assets/images/logo/pngLogo.png";
 import Logout from "../../services/auth/logout";
 import { ConfirmModal } from "../../components/componentsLayout";
-import { SUBSCRIPTION_CHANGED_EVENT, getSubscription, isProUser } from "../../utils/subscription";
+import {
+  SUBSCRIPTION_CHANGED_EVENT,
+  getSubscription,
+  isProUser,
+} from "../../utils/subscription";
 
 const navItems = [
   {
     label: "Home",
     path: "/dashboard",
     icon: House,
+  },
+  {
+    label: "Countries",
+    path: "/dashboard",
+    icon: LocateIcon,
   },
   {
     label: "Universities",
@@ -49,7 +59,7 @@ const navItems = [
     label: "Matches (12)",
     path: "/dashboard/matches",
     icon: Handshake,
-    premium: true
+    premium: true,
   },
   {
     label: "Interview Practice",
@@ -217,11 +227,7 @@ const Sidebar = ({
           lg:block
           lg:shadow-none
 
-          ${
-            mobileOpen
-              ? "translate-x-0"
-              : "-translate-x-full lg:translate-x-0"
-          }
+          ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
       >
         {/* Drag handle — desktop only */}
@@ -237,18 +243,13 @@ const Sidebar = ({
           <span className="h-10 w-1 rounded-full bg-border transition-colors hover:bg-primary" />
         </div>
         <div className="flex h-full flex-col px-4 py-5 sm:py-6">
-
           {/* =========================
               LOGO HEADER
           ========================= */}
           <div
             className={`
               mb-6 flex shrink-0 items-center
-              ${
-                collapsed
-                  ? "justify-center"
-                  : "justify-between px-2"
-              }
+              ${collapsed ? "justify-center" : "justify-between px-2"}
             `}
           >
             <a
@@ -291,120 +292,118 @@ const Sidebar = ({
           ========================= */}
           <nav className="scrollbar-none flex-1 space-y-1.5 overflow-y-auto">
             {navItems.map(({ label, path, icon: Icon, premium, soon }) =>
-  ((premium && !isPro) || soon) ? (
-    <button
-      key={path}
-      type="button"
-      title={collapsed ? `${label} — Premium${soon ? " · Coming soon" : ""}` : undefined}
-      onClick={goPremium}
-      className={`
-        group relative flex w-full items-center rounded-xl
+              (premium && !isPro) || soon ? (
+                <button
+                  key={path}
+                  type="button"
+                  title={
+                    collapsed
+                      ? `${label} — Premium${soon ? " · Coming soon" : ""}`
+                      : undefined
+                  }
+                  onClick={goPremium}
+                  className={`
+        group relative flex h-11 w-full items-center rounded-xl
         border border-transparent text-sm
         text-mutedtext transition-all duration-200
         hover:bg-primarylight hover:text-primary
-        ${soon ? "h-auto py-2.5 sm:text-[15px]" : "h-11 sm:h-12 sm:text-[15px]"}
-        ${collapsed
-          ? "justify-center px-0"
-          : "gap-3 px-3.5"
-        }
+        sm:h-12 sm:text-[15px]
+        ${collapsed ? "justify-center px-0" : "gap-3 px-3.5"}
       `}
-    >
-      <Icon
-        size={20}
-        strokeWidth={1.6}
-        className="
+                >
+                  <Icon
+                    size={20}
+                    strokeWidth={1.6}
+                    className="
           shrink-0 text-mutedtext
           transition-colors
           group-hover:text-primary
         "
-      />
+                  />
 
-      {!collapsed && (
-        soon ? (
-          <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
-            <span className="truncate text-left">
-              {label}
-            </span>
-            <span className="flex items-center gap-1">
-              <span
-                className="
+                  {!collapsed &&
+                    (soon ? (
+                      <>
+                        <span className="min-w-0 flex-1 truncate text-left">
+                          {label}
+                        </span>
+
+                        <span className="ml-auto flex shrink-0 items-center gap-1">
+                          <span
+                            className="
                   rounded-md bg-purple-600 px-1.5 py-0.5
                   text-[8px] font-semibold uppercase
                   tracking-wide text-background
                 "
-              >
-                PRO
-              </span>
-              <span
-                className="
+                          >
+                            PRO
+                          </span>
+                          <span
+                            className="
                   rounded-md bg-secondary px-1.5 py-0.5
                   text-[8px] font-semibold uppercase
                   tracking-wide text-white
                 "
-              >
-                Soon
-              </span>
-              <LockKeyhole
-                size={12}
-                strokeWidth={2}
-                className="text-purple-600"
-              />
-            </span>
-          </span>
-        ) : (
-        <>
-          <span className="min-w-0 flex-1 truncate text-left">
-            {label}
-          </span>
+                          >
+                            Soon
+                          </span>
+                          <LockKeyhole
+                            size={12}
+                            strokeWidth={2}
+                            className="shrink-0 text-purple-600"
+                          />
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="min-w-0 flex-1 truncate text-left">
+                          {label}
+                        </span>
 
-          <span className="ml-auto flex shrink-0 items-center gap-1">
-            <span
-              className="
+                        <span className="ml-auto flex shrink-0 items-center gap-1">
+                          <span
+                            className="
                 rounded-md bg-purple-600 px-1.5 py-0.5
                 text-[9px] font-semibold uppercase
                 tracking-wide text-background
               "
-            >
-              PRO
-            </span>
+                          >
+                            PRO
+                          </span>
 
-            <LockKeyhole
-              size={14}
-              strokeWidth={2}
-              className="shrink-0 text-purple-600"
-            />
-          </span>
-        </>
-        )
-      )}
+                          <LockKeyhole
+                            size={14}
+                            strokeWidth={2}
+                            className="shrink-0 text-purple-600"
+                          />
+                        </span>
+                      </>
+                    ))}
 
-      {collapsed && (
-        <LockKeyhole
-          size={11}
-          strokeWidth={2.2}
-          className="
+                  {collapsed && (
+                    <LockKeyhole
+                      size={11}
+                      strokeWidth={2.2}
+                      className="
             absolute right-1.5 top-1.5
             text-mutedtext
           "
-        />
-      )}
-    </button>
-  ) : (
-    <NavLink
-      key={path}
-      to={path}
-      end={path === "/dashboard"}
-      title={collapsed ? label : undefined}
-      onClick={onClose}
-      className={({ isActive }) => `
+                    />
+                  )}
+                </button>
+              ) : (
+                <NavLink
+                  key={path}
+                  to={path}
+                  end={path === "/dashboard"}
+                  title={collapsed ? label : undefined}
+                  onClick={onClose}
+                  className={({ isActive }) => `
         group flex h-11 items-center rounded-xl
         border text-sm transition-all duration-200
         sm:h-12 sm:text-[15px]
 
-        ${collapsed
-          ? "justify-center px-0"
-          : "gap-3 px-3.5"
-        }
+        ${collapsed ? "justify-center px-0" : "gap-3 px-3.5"}
 
         ${
           isActive
@@ -412,13 +411,13 @@ const Sidebar = ({
             : "border-transparent font-normal text-mutedtext hover:bg-primarylight hover:text-primary"
         }
       `}
-    >
-      {({ isActive }) => (
-        <>
-          <Icon
-            size={20}
-            strokeWidth={isActive ? 2.4 : 1.6}
-            className={`
+                >
+                  {({ isActive }) => (
+                    <>
+                      <Icon
+                        size={20}
+                        strokeWidth={isActive ? 2.4 : 1.6}
+                        className={`
               shrink-0 transition-colors
               ${
                 isActive
@@ -426,69 +425,58 @@ const Sidebar = ({
                   : "text-mutedtext group-hover:text-primary"
               }
             `}
-          />
+                      />
 
-          {!collapsed && (
-            <span className="truncate text-left">
-              {label}
-            </span>
-          )}
+                      {!collapsed && (
+                        <span className="truncate text-left">{label}</span>
+                      )}
 
-          {!collapsed && premium && isPro && (
-            <span className="ml-auto rounded-md bg-gradient-to-r from-purple-600 to-purple-700 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
-              PRO
-            </span>
-          )}
-        </>
-      )}
-    </NavLink>
-  )
-)}
+                      {!collapsed && premium && isPro && (
+                        <span className="ml-auto rounded-md bg-linear-to-r from-purple-600 to-purple-700 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
+                          PRO
+                        </span>
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              ),
+            )}
           </nav>
 
           {/* =========================
               BOTTOM NAVIGATION
           ========================= */}
-          <div className="mt-4 shrink-0 border-t border-border pt-4">
+          <div className="mt-2 shrink-0 border-t border-border pt-4">
             <nav className="space-y-1.5">
-              {bottomNavItems.map(
-                ({ label, path, icon: Icon }) => (
-                  label === "Logout" ? (
-                    <button
-                      key={path}
-                      type="button"
-                      title={collapsed ? label : undefined}
-                      onClick={() => {
-                        onClose();
-                        setShowLogoutConfirm(true);
-                      }}
-                      className={`
+              {bottomNavItems.map(({ label, path, icon: Icon }) =>
+                label === "Logout" ? (
+                  <button
+                    key={path}
+                    type="button"
+                    title={collapsed ? label : undefined}
+                    onClick={() => {
+                      onClose();
+                      setShowLogoutConfirm(true);
+                    }}
+                    className={`
                       group flex h-11 w-full cursor-pointer items-center rounded-xl
                       border text-sm transition-all duration-200
                       sm:h-12 sm:text-[15px]
 
-                      ${
-                        collapsed
-                          ? "justify-center px-0"
-                          : "gap-3 px-3.5"
-                      }
+                      ${collapsed ? "justify-center px-0" : "gap-3 px-3.5"}
 
                       border-transparent font-normal text-mutedtext hover:bg-primarylight hover:text-primary
                       `}
-                    >
-                      <Icon
-                        size={20}
-                        strokeWidth={1.6}
-                        className="shrink-0 transition-colors text-mutedtext group-hover:text-primary"
-                      />
+                  >
+                    <Icon
+                      size={20}
+                      strokeWidth={1.6}
+                      className="shrink-0 transition-colors text-mutedtext group-hover:text-primary"
+                    />
 
-                      {!collapsed && (
-                        <span className="truncate">
-                          {label}
-                        </span>
-                      )}
-                    </button>
-                  ) : (
+                    {!collapsed && <span className="truncate">{label}</span>}
+                  </button>
+                ) : (
                   <NavLink
                     key={path}
                     to={path}
@@ -500,11 +488,7 @@ const Sidebar = ({
                       border text-sm transition-all duration-200
                       sm:h-12 sm:text-[15px]
 
-                      ${
-                        collapsed
-                          ? "justify-center px-0"
-                          : "gap-3 px-3.5"
-                      }
+                      ${collapsed ? "justify-center px-0" : "gap-3 px-3.5"}
 
                       ${
                         isActive
@@ -518,9 +502,7 @@ const Sidebar = ({
                       <>
                         <Icon
                           size={20}
-                          strokeWidth={
-                            isActive ? 2.4 : 1.6
-                          }
+                          strokeWidth={isActive ? 2.4 : 1.6}
                           className={`
                             shrink-0 transition-colors
                             ${
@@ -532,15 +514,12 @@ const Sidebar = ({
                         />
 
                         {!collapsed && (
-                          <span className="truncate">
-                            {label}
-                          </span>
+                          <span className="truncate">{label}</span>
                         )}
                       </>
                     )}
                   </NavLink>
-                  )
-                )
+                ),
               )}
             </nav>
           </div>
